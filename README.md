@@ -35,7 +35,8 @@ then update the wrapper's pins.
 
 For an existing checkout, run `git submodule update --init --recursive` to
 populate member checkouts, including the compiler's nested specification and
-core. The wrapper's specification and core pins match those nested pins.
+core. The wrapper pins its own specification and core revisions independently
+of the compiler's nested copies, which may name different revisions.
 
 The compiler's Cargo workspace is `hgl-compiler/Cargo.toml`; its
 [README](hgl-compiler/README.md) describes the build and CLI commands.
