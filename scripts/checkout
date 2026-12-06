@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Clone or update the member projects listed in projects.toml.
+
+usage: scripts/checkout [--root DIR] [NAME ...]
+
+Missing projects are cloned. Existing clean ones are fast-forwarded to their
+`ref` (default `main`): a branch follows origin, a tag or SHA is checked out
+detached. Each project's own submodules are then updated recursively.
+A project with uncommitted or untracked changes is skipped and reported; no
+local change is discarded. Safe to rerun. Exit status is 1 if any project
+failed to update; skipped dirty trees alone do not fail. Needs Python 3.11+.
+"""
+import argparse
+import os
+import subprocess
+import sys
+import tomllib
+
+
+def git(cwd, *args):
+    """Run git; return (ok, stripped stdout+stderr)."""
+    r = subprocess.run(["git", *args], cwd=cwd, text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    out = "\n".join(l for l in r.stdout.splitlines() if not l.startswith("hint:"))
+    return r.returncode == 0, out.strip()
+
+
+def load(root):
+    with open(os.path.join(root, "projects.toml"), "rb") as f:
+        projects = tomllib.load(f).get("project", [])
+    seen = set()
+    for p in projects:
+        for key in ("name", "url", "path"):
+            if not isinstance(p.get(key), str) or not p[key]:
+                sys.exit(f"projects.toml: project needs `{key}`: {p}")
+        ref = p.setdefault("ref", "main")
+        if not isinstance(ref, str) or not ref or ref.startswith("-"):
+            sys.exit(f"projects.toml: bad ref for {p['name']}: {ref!r}")
+        path = os.path.normpath(p["path"])
+        if os.path.isabs(path) or path.split(os.sep)[0] in ("..", "."):
+            sys.exit(f"projects.toml: path must stay inside the wrapper: {p['path']}")
+        if p["name"] in seen or path in seen:
+            sys.exit(f"projects.toml: duplicate project {p['name']}")
+        seen.update((p["name"], path))
+        p["path"] = path
+    return projects
+
+
+def update(root, p):
+    """Return (status, detail); status is ok, skipped or failed."""
+    dest = os.path.join(root, p["path"])
+    ref = p["ref"]
+    if not os.path.exists(dest):
+        ok, out = git(root, "clone", "--", p["url"], p["path"])
+        if not ok:
+            return "failed", f"clone: {out}"
+        action = "cloned"
+    else:
+        ok, top = git(dest, "rev-parse", "--show-toplevel")
+        if not ok or os.path.realpath(top) != os.path.realpath(dest):
+            return "failed", "exists but is not a git repository"
+        ok, out = git(dest, "status", "--porcelain")
+        if not ok:
+            return "failed", f"status: {out}"
+        if out:
+            return "skipped", "dirty tree; commit or stash its changes"
+        action = "updated"
+    ok, out = git(dest, "fetch", "--tags", "--prune", "origin")
+    if not ok:
+        return "failed", f"fetch: {out}"
+    if git(dest, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{ref}")[0]:
+        steps = [("checkout", ref, "--"), ("merge", "--ff-only", f"refs/remotes/origin/{ref}")]
+    elif git(dest, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")[0]:
+        steps = [("checkout", "--detach", f"{ref}^{{commit}}")]
+    else:
+        return "failed", f"unknown ref {ref!r}"
+    for step in steps:
+        ok, out = git(dest, *step)
+        if not ok:
+            return "failed", f"{step[0]} {ref}: {out}"
+    if os.path.isfile(os.path.join(dest, ".gitmodules")):
+        ok, out = git(dest, "submodule", "update", "--init", "--recursive")
+        if not ok:
+            return "failed", f"submodules: {out}"
+    return "ok", f"{action} at {ref} ({git(dest, 'rev-parse', '--short', 'HEAD')[1]})"
+
+
+def main():
+    default_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ap = argparse.ArgumentParser(description="Clone or update projects from projects.toml.")
+    ap.add_argument("--root", default=default_root, help="wrapper directory (default: this checkout)")
+    ap.add_argument("names", nargs="*", metavar="NAME", help="only these projects (default: all)")
+    args = ap.parse_args()
+    root = os.path.abspath(args.root)
+    projects = load(root)
+    unknown = set(args.names) - {p["name"] for p in projects}
+    if unknown:
+        sys.exit(f"unknown project: {', '.join(sorted(unknown))}")
+    failed = 0
+    for p in projects:
+        if args.names and p["name"] not in args.names:
+            continue
+        status, detail = update(root, p)
+        failed += status == "failed"
+        print(f"{status:7} {p['name']}: {detail}", flush=True)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

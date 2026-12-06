@@ -1,4 +1,11 @@
 /build/
+# Member projects, cloned by scripts/checkout
+/hgl_spec/
+/hgl_core/
+/hgl_std/
+/hgl-compiler/
+/hgl-runtime/
+/hgl-ai/
 /cmake-build-*/
 /.idea/
 /.venv/

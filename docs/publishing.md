@@ -1,14 +1,15 @@
 # Publishing the specification
 
 Read the Docs builds the public specification from `hhenson/hgl-project`.
-The wrapper pins `hgl_spec`, `hgl_core`, and `hgl_std`; member Markdown remains
+The wrapper lists `hgl_spec`, `hgl_core`, and `hgl_std` in `projects.toml`;
+the build publishes their `main` unless a project sets a `ref`. Member Markdown remains
 authoritative. Build configuration and generated navigation live in this
 wrapper, so member repositories need no publishing code.
 
 ## Local preview
 
 ```sh
-git submodule update --init --recursive
+scripts/checkout hgl_spec hgl_core hgl_std
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install -r docs/requirements.txt
 .venv-docs/bin/python -m sphinx -n -W --keep-going docs build/docs/html
@@ -26,7 +27,7 @@ commit it. History, audit material, agent rules, and wrapper context are exclude
    if available. Connect the GitHub repository integration.
 3. Keep `main` as the intended default branch and use `.readthedocs.yaml` at
    the repository root. The configuration installs the documentation tools and
-   checks out the pinned public submodules.
+   runs `scripts/checkout` for the public member projects.
 4. Before the documentation PR is merged, build its branch as described below.
    A build of `main` cannot use configuration that exists only on the PR branch.
 5. Under **Settings → Pull request builds**, verify **Build pull requests for
@@ -51,8 +52,8 @@ and verify it succeeds. The temporary branch version can then be deactivated.
 The `latest` version remains the project's default.
 
 The project URL is confirmed after import; no account credentials or tokens
-belong in this repository. Publishing a member change requires committing that
-member revision and updating the wrapper pin.
+belong in this repository. A member change is published by the next build after it lands on
+the member's `main`; a project with a `ref` needs `projects.toml` updated.
 
 Reference: [Read the Docs configuration](https://docs.readthedocs.com/platform/stable/config-file/v2.html).
 See also [version activation](https://docs.readthedocs.com/platform/stable/versions.html)

@@ -1,0 +1,32 @@
+# Member projects. Each tracks `main` unless `ref` names a branch, tag, or SHA.
+# `scripts/checkout` clones or updates them into the wrapper.
+
+[[project]]
+name = "hgl_spec"
+url = "https://github.com/hhenson/hgl_spec.git"
+path = "hgl_spec"
+
+[[project]]
+name = "hgl_core"
+url = "https://github.com/hhenson/hgl_core.git"
+path = "hgl_core"
+
+[[project]]
+name = "hgl_std"
+url = "https://github.com/hhenson/hgl_std.git"
+path = "hgl_std"
+
+[[project]]
+name = "hgl-compiler"
+url = "https://github.com/hhenson/hgl-compiler.git"
+path = "hgl-compiler"
+
+[[project]]
+name = "hgl-runtime"
+url = "https://github.com/hhenson/hgl-runtime.git"
+path = "hgl-runtime"
+
+[[project]]
+name = "hgl-ai"
+url = "https://github.com/hhenson/hgl-ai.git"
+path = "hgl-ai"

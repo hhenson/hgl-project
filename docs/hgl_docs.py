@@ -85,7 +85,7 @@ def prepare_sources(site: Path) -> None:
     for name in MEMBERS:
         member = root / name
         if not (member / "README.md").is_file():
-            raise RuntimeError(f"Missing {name}; run git submodule update --init --recursive")
+            raise RuntimeError(f"Missing {name}; run scripts/checkout")
         paths = [member / "README.md"]
         for directory in ("spec", "explanations"):
             folder = member / directory
