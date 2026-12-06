@@ -5,7 +5,8 @@ mandatory core, and optional standard library. Agreed rules and proposals retain
 the status stated on each page; document examples do not establish executable
 conformance.
 
-This site follows the member revisions pinned by the HGL workspace. Each page
+This site follows the member revisions named by the workspace's `projects.toml`
+(`main` by default). Each page
 links to its repository source. Historical projects and audit records are not
 part of the published specification.
 

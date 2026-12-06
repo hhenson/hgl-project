@@ -1,4 +1,4 @@
-"""Build the public specification from the wrapper's pinned member sources."""
+"""Build the public specification from the wrapper's member sources."""
 
 from pathlib import Path
 import sys

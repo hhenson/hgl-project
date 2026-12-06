@@ -24,19 +24,23 @@ On Apple silicon with macOS 26.0 or later, install the compiler and its SDK with
 ## Checkout and CLion
 
 ```sh
-git clone --recurse-submodules https://github.com/hhenson/hgl-project.git
+git clone https://github.com/hhenson/hgl-project.git
+hgl-project/scripts/checkout
 cmake -S hgl-project -B hgl-project/build
 ```
 
 Open `hgl-project` in CLion and load its root `CMakeLists.txt`. The CMake target
-lists workspace files; it builds no compiler or runtime. Each submodule pins
-one reviewed revision. Commit member changes in their owning repository,
-then update the wrapper's pins.
+lists workspace files; it builds no compiler or runtime.
 
-For an existing checkout, run `git submodule update --init --recursive` to
-populate member checkouts, including the compiler's nested specification and
-core. The wrapper pins its own specification and core revisions independently
-of the compiler's nested copies, which may name different revisions.
+[`projects.toml`](projects.toml) lists the member projects. Each tracks `main`
+unless it sets `ref` (a branch, tag, or SHA), e.g. for a release.
+`scripts/checkout` (Python 3.11+) clones missing members, fast-forwards clean
+ones to their `ref`, and updates their own submodules, including the compiler's
+nested specification and core. It skips and reports a member with local changes,
+and is safe to rerun. Rerun it to pick up member commits; commit member changes
+in their owning repository. Members are ignored by the wrapper's Git.
+The wrapper's specification and core checkouts are independent of the
+compiler's nested copies, which may name different revisions.
 
 The compiler's Cargo workspace is `hgl-compiler/Cargo.toml`; its
 [README](hgl-compiler/README.md) describes the build and CLI commands.
@@ -50,7 +54,7 @@ records the C++ mechanisms that informed those proposals.
 
 ## Documentation site
 
-The Read the Docs configuration builds one specification site from this wrapper's
-pinned member documents. [Publishing and local preview](docs/publishing.md)
+The Read the Docs configuration builds one specification site from the member
+documents at their `projects.toml` refs (`main` by default). [Publishing and local preview](docs/publishing.md)
 describes the configuration and account setup. Generated pages are not committed;
 edit each document in its owning repository.

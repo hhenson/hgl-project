@@ -10,8 +10,9 @@
   tracker, outside specification and explanation documents.
 - Keep historical knowledge in this wrapper. Member projects must be usable alone.
 - Reuse reviewed ideas. Existing behavior does not silently become a rule.
-- Member repositories own their contracts and files. Update submodule pins after
-  member commits; never edit generated copies of their sources.
+- Member repositories own their contracts and files. After member commits there
+  is nothing to pin unless `projects.toml` sets a `ref`; never edit generated
+  copies of their sources.
 - Spec documents contain rules, example code/APIs, and diagrams where useful.
   Explanations justify complex concepts only when needed. Executable HGL and
   required native implementation code live in core or library repositories.
