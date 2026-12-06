@@ -30,12 +30,14 @@ def load(root):
     try:
         with open(path, "rb") as f:
             projects = tomllib.load(f).get("project")
-    except (OSError, tomllib.TOMLDecodeError) as e:
+    except (OSError, ValueError) as e:  # ValueError: bad TOML or encoding
         sys.exit(f"{path}: {e}")
     if not isinstance(projects, list) or not projects:
         sys.exit(f"{path}: no [[project]] entries")
     seen = set()
     for p in projects:
+        if not isinstance(p, dict):
+            sys.exit(f"{path}: each [[project]] must be a table: {p!r}")
         for key in ("name", "url", "path"):
             if not isinstance(p.get(key), str) or not p[key]:
                 sys.exit(f"projects.toml: project needs `{key}`: {p}")
