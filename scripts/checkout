@@ -26,8 +26,14 @@ def git(cwd, *args):
 
 
 def load(root):
-    with open(os.path.join(root, "projects.toml"), "rb") as f:
-        projects = tomllib.load(f).get("project", [])
+    path = os.path.join(root, "projects.toml")
+    try:
+        with open(path, "rb") as f:
+            projects = tomllib.load(f).get("project")
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        sys.exit(f"{path}: {e}")
+    if not isinstance(projects, list) or not projects:
+        sys.exit(f"{path}: no [[project]] entries")
     seen = set()
     for p in projects:
         for key in ("name", "url", "path"):
@@ -56,7 +62,7 @@ def update(root, p):
             return "failed", f"clone: {out}"
         action = "cloned"
     else:
-        ok, top = git(dest, "rev-parse", "--show-toplevel")
+        ok, top = git(dest, "rev-parse", "--show-toplevel") if os.path.isdir(dest) else (False, "")
         if not ok or os.path.realpath(top) != os.path.realpath(dest):
             return "failed", "exists but is not a git repository"
         ok, out = git(dest, "status", "--porcelain")
