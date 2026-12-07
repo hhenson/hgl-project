@@ -42,7 +42,9 @@ these apply to work across them.
 
 - Review across model families: an author's own family does not review it.
 - A clean receipt binds one exact head. It carries across a merge of `main`
-  that resolved no conflict in code or tests.
+  only when `main`'s changes since the merge base touch no file the pull
+  request changed (documentation excepted). A conflict-free merge can still
+  change what a reviewed edit means; it needs a merge-only review.
 - Re-reviews are focused: the open findings plus the diff since the reviewed
   head. Reviewers read build results; they do not run builds.
 - A reviewer may propose a follow-up issue instead of growing a pull request.
@@ -57,8 +59,9 @@ these apply to work across them.
 
 ## Fleet
 
-- Agents do not call GitHub or the forge directly. The bridge and hub own
-  checkouts, pushes, pull requests and status reads.
+- Agents do not call GitHub directly. The bridge and hub own GitHub
+  checkouts, pushes, pull requests and status reads. Seats use the forge
+  directly through the forge skill.
 - Fleet tooling stays generic: repositories, hosts, forges, publish targets
   and labels come from configuration, never from code.
 - Put judgement (design, scoping, convergence) on the strongest model; put
