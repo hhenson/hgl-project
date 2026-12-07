@@ -25,7 +25,7 @@ file(GLOB_RECURSE HGL_MEMBER_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/hgl-ai/crates/*.rs"
     "${CMAKE_CURRENT_SOURCE_DIR}/hgl-ai/crates/*.toml")
 set(HGL_WORKSPACE_FILES
-    README.md AGENTS.md FOUNDATION.md
+    README.md AGENTS.md FOUNDATION.md projects.toml scripts/checkout
     hgl-runtime/README.md hgl-runtime/AGENTS.md hgl-runtime/LICENSE
     hgl-compiler/README.md hgl-compiler/AGENTS.md hgl-compiler/LICENSE
     hgl-compiler/Cargo.toml hgl-compiler/Cargo.lock hgl-compiler/rust-toolchain.toml

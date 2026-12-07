@@ -36,7 +36,7 @@ def local_links(text: str, destination: Path, site: Path) -> str:
 
 
 def repository_links(text: str, source: Path, destination: Path, repository: Path, base_url: str) -> str:
-    """Link to the pinned source when a member file is outside the published pages."""
+    """Link to the source when a member file is outside the published pages."""
     def replace(match: re.Match[str]) -> str:
         path, separator, fragment = match["target"].partition("#")
         if not path or "://" in path or path.startswith("/") or (destination.parent / path).is_file():
@@ -85,7 +85,7 @@ def prepare_sources(site: Path) -> None:
     for name in MEMBERS:
         member = root / name
         if not (member / "README.md").is_file():
-            raise RuntimeError(f"Missing {name}; run git submodule update --init --recursive")
+            raise RuntimeError(f"Missing {name}; run scripts/checkout")
         paths = [member / "README.md"]
         for directory in ("spec", "explanations"):
             folder = member / directory

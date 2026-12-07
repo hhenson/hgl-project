@@ -29,8 +29,9 @@ Date: 2026-11-01. Status: agreed direction; proposed details remain labelled.
   Trials stay in their existing locations and are not normative dependencies.
 - **FND-8 — Writing.** Keep documentation and discussion terse. Add a separate
   explanation only when a concept needs sustained justification.
-- **FND-9 — Workspace.** Use public, independent repositories, pinned as Git
-  submodules in this wrapper. The wrapper provides one CLion entry point.
+- **FND-9 — Workspace.** Use public, independent repositories listed in
+  `projects.toml` and checked out by `scripts/checkout`, tracking `main` unless
+  an entry sets a `ref`. The wrapper provides one CLion entry point.
 - **FND-10 — Decisions.** Keep open questions and decision checklists in the
   owning repository's issue tracker, outside specification and explanation
   documents.
