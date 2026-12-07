@@ -1,0 +1,84 @@
+# Agent working rules
+
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-04. Each rule
+was set or confirmed by the owner. Member repositories keep their own rules;
+these apply to work across them.
+
+## Decisions
+
+- Search earlier rulings before asking the owner. A ruling that states a
+  principle covers every construct the principle reaches. Spec text that
+  contradicts a ruling is fixed, not re-asked.
+- A language rule holds everywhere it can. Do not propose a construct-scoped
+  variant. If "apply uniformly" has two coherent readings, or needs carve-outs
+  elsewhere, ask; prefer the reading with none.
+- A design that the owner commissioned, that passed its cross-family reviews,
+  and that has no open owner question goes straight to implementation.
+- Fix forward. Revert only when a change is fundamentally wrong and its fix
+  would largely remove it.
+- Each owner question names its options and a suggestion. Once answered,
+  record the answer where the work lives and close the question.
+
+## Changes
+
+- Every task ends as a pull request; unpushed finished work is lost work.
+- Keep open pull requests per repository capped. Finishing beats starting:
+  landing, not seat count, is the bottleneck.
+- Work in separate areas, or stack a pull request on its predecessor's exact
+  head. Land one at a time, each tested on the `main` it lands on.
+- Unit tests use virtual time and no real processes. Real-time and
+  real-process tests live in a path-gated integration tier. Fix a flaky test
+  by moving it, never by widening its timeout.
+- Bound every build and test run in memory and time.
+- Reference an issue a change does not close as "part of #N" or "see #N".
+  Closing keywords act across repositories on merge.
+- Release versions are `YEAR.MONTH.COUNT` (`2026.12.1`), with no prefix.
+  The tag, the package version and the Homebrew version are one string.
+  macOS targets are arm64 only.
+- Remove a change's worktrees, builds and caches once it lands.
+- A recurring error gets a tooling or consistency fix, not a workaround.
+
+## Reviews
+
+- Review across model families: an author's own family does not review it.
+- A clean receipt binds one exact head. It carries across a merge of `main`
+  only when `main`'s changes since the merge base touch no file the pull
+  request changed (documentation excepted). A conflict-free merge can still
+  change what a reviewed edit means; it needs a merge-only review.
+- Re-reviews are focused: the open findings plus the diff since the reviewed
+  head. Reviewers read build results; they do not run builds.
+- A reviewer may propose a follow-up issue instead of growing a pull request.
+  A P1 finding always blocks.
+- Spec changes get the strongest reviewers, the architect's sign-off and no
+  open owner question; then they merge without the owner.
+- When review rounds do not converge, ask the architect for a convergence
+  decision: what must hold to land, and a stopping rule.
+- Tooling must not re-implement compiler semantics. A checker that infers
+  operator selection on its own diverges from the compiler with every round;
+  have the compiler report what it decided (hgl_core#213).
+
+## Fleet
+
+- Agents do not call GitHub directly. The bridge and hub own GitHub
+  checkouts, pushes, pull requests and status reads. Seats use the forge
+  directly through the forge skill.
+- Fleet tooling stays generic: repositories, hosts, forges, publish targets
+  and labels come from configuration, never from code.
+- Put judgement (design, scoping, convergence) on the strongest model; put
+  first review rounds on cheaper families; keep the costliest seats for final
+  checks.
+- A broadcast note does not start a seat's turn. Anything a seat must act on
+  goes to that seat directly.
+- Upgrading a bridge drains running turns; never kill a turn to restart.
+- Before maintenance: sync the public copy, back up the forge, the hub's store
+  and every configuration off-host, verify the copy restores, and keep the
+  recovery steps beside it.
+
+## Reports to the owner
+
+- Link every issue and pull request in full, with its repository in the label.
+- State the scope of every validation: what ran, where, at which head.
+- Lead a status report with what each landing lets the owner do.
+- A step the owner must run is one self-contained command: it starts from a
+  neutral directory, finds tools as the target user's login shell does, checks
+  its prerequisites, and ends with one result line.
