@@ -1,6 +1,6 @@
 # Agent working rules
 
-Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-04. Each rule
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-11. Each rule
 was set or confirmed by the owner. Member repositories keep their own rules;
 these apply to work across them.
 
@@ -37,6 +37,21 @@ these apply to work across them.
   macOS targets are arm64 only.
 - Remove a change's worktrees, builds and caches once it lands.
 - A recurring error gets a tooling or consistency fix, not a workaround.
+- Land reviewed pull requests together: merge those ready in one repository
+  into one batch at their reviewed heads, replay any hand resolution in
+  review, gate the batch once on the exact merge tree, and land it as one
+  (owner 2026-12-11: "This was something I had been asking for").
+- A small change lands in minutes, not an hour. Start the gate with the
+  review, gate only what the changed paths affect, and remove hand-offs
+  that only wait (hgl-ai#1721).
+
+## Recording what works
+
+- Record what the owner approves of as well as what he corrects. Either becomes
+  a shared rule, in the owning repository's role rules or here, with his words
+  and the date. A private note or a seat's own instructions alone is not a
+  record (owner 2026-12-11: "We need these good outcomes / behaviours tracked
+  and captured for shared use").
 
 ## Reviews
 
@@ -82,3 +97,7 @@ these apply to work across them.
 - A step the owner must run is one self-contained command: it starts from a
   neutral directory, finds tools as the target user's login shell does, checks
   its prerequisites, and ends with one result line.
+- Give the owner one command per message when steps run in order. He pastes
+  a whole block, so commands shown together run together. Send the next step
+  after checking the output of the last; never put a placeholder in a
+  runnable line.
