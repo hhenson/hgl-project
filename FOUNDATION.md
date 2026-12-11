@@ -35,6 +35,12 @@ Date: 2026-11-01. Status: agreed direction; proposed details remain labelled.
 - **FND-10 — Decisions.** Keep open questions and decision checklists in the
   owning repository's issue tracker, outside specification and explanation
   documents.
+- **FND-11 — Release pairing.** Each compiler release tags the `hgl_spec` and
+  `hgl_core` revisions it implements, and the compiler names that pair.
+  Development keeps commit pins. A release pair is the published contract; a
+  `projects.toml` checkout (FND-9) is workspace configuration and claims no
+  pairing. Owner ruling, 2026-11-27, recorded in
+  [#2](https://github.com/hhenson/hgl-project/issues/2).
 
 ## Agreed specification work order
 
