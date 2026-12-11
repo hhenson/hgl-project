@@ -91,7 +91,13 @@ these apply to work across them.
 
 ## Reports to the owner
 
-- Link every issue and pull request in full, with its repository in the label.
+- Say what each item is in plain words: what was done and what it changes for
+  the owner (the improvement, the impact, or the correction). A number or a
+  release name alone is not a report; the owner must not have to open links to
+  learn what happened (owner 2026-12-11).
+- Link every issue and pull request in full, to the forge where the work lives,
+  with its repository in the label. Never write a bare `#N`: viewers link it to
+  the wrapper's GitHub repository, not to the item.
 - State the scope of every validation: what ran, where, at which head.
 - Lead a status report with what each landing lets the owner do.
 - A step the owner must run is one self-contained command: it starts from a
