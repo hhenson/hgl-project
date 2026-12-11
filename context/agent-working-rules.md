@@ -25,7 +25,8 @@ these apply to work across them.
 - Keep open pull requests per repository capped. Finishing beats starting:
   landing, not seat count, is the bottleneck.
 - Work in separate areas, or stack a pull request on its predecessor's exact
-  head. Land one at a time, each tested on the `main` it lands on.
+  head. Each landing, a single pull request or a batch, is tested on the
+  `main` it lands on.
 - Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
   by moving it, never by widening its timeout.
@@ -38,9 +39,12 @@ these apply to work across them.
 - Remove a change's worktrees, builds and caches once it lands.
 - A recurring error gets a tooling or consistency fix, not a workaround.
 - Land reviewed pull requests together: merge those ready in one repository
-  into one batch at their reviewed heads, replay any hand resolution in
-  review, gate the batch once on the exact merge tree, and land it as one
-  (owner 2026-12-11: "This was something I had been asking for").
+  into one batch at their reviewed heads, gate the batch once on the exact
+  merge tree, and land it as one (owner 2026-12-11: "This was something I had
+  been asking for"). A reviewer from another family reviews the batch itself:
+  how its members interact, and every hand resolution. A member's own review
+  carries only when `main`'s changes since its review touch none of its files
+  and no global path.
 - A small change lands in minutes, not an hour. Start the gate with the
   review, gate only what the changed paths affect, and remove hand-offs
   that only wait (hgl-ai#1721).
