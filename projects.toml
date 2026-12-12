@@ -20,7 +20,7 @@ path = "hgl_std"
 name = "hgl-compiler"
 url = "https://github.com/hhenson/hgl-compiler.git"
 path = "hgl-compiler"
-ref = "a0987809cd65c3d2d7d7d4e3d5953cc40636bceb"
+ref = "480102a3367ea6571e01cf2f44638ab769ae3036"
 
 [[project]]
 name = "hgl-runtime"
