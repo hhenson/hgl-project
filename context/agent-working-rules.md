@@ -1,6 +1,6 @@
 # Agent working rules
 
-Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-11. Each rule
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-15. Each rule
 was set or confirmed by the owner. Member repositories keep their own rules;
 these apply to work across them.
 
@@ -27,7 +27,10 @@ these apply to work across them.
   controller balances new implementation against actual landings and downstream
   capacity. Only recorded fixes to a current general landing fault or the specific
   work's blocker may exceed caps (owner 2026-12-15; hgl-ai#2268). This supersedes
-  the historical rule freeing slots at a clean review.
+  the historical rule freeing slots at a clean review. The tracked policy is
+  [hgl-ai#2270](https://hg-linux192.tail30a992.ts.net/forge/hhenson/hgl-ai/pulls/2270);
+  live accounting and enforcement remain pending
+  [hgl-ai#2268](https://hg-linux192.tail30a992.ts.net/forge/hhenson/hgl-ai/issues/2268).
 - On Ready, add each PR to its repository's linear delivery stack and resolve
   conflicts promptly with its author. Refresh affected successors when predecessors
   change or land; each element retains its slot. Preserve exact-head review and
@@ -37,8 +40,8 @@ these apply to work across them.
   Restack successors; dependent items remain blocked. Re-enter on Ready at the
   corrected head with the required reviews and gates, refreshing affected stack
   evidence (owner 2026-12-15; hgl-ai#2268).
-- Work in separate areas, or stack a pull request on its predecessor's exact
-  head. Each landing, a single pull request or a batch, is tested on the
+- Before Ready, implement in separate areas or stack a pull request on its
+  predecessor's exact head. Every PR enters the delivery stack on Ready. Each landing, a single pull request or a batch, is tested on the
   `main` it lands on.
 - Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
