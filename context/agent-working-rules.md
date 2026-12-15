@@ -32,6 +32,11 @@ these apply to work across them.
   conflicts promptly with its author. Refresh affected successors when predecessors
   change or land; each element retains its slot. Preserve exact-head review and
   exact-tree gates (owner reaffirmed 2026-12-15; hgl-ai#2268).
+- If integration reveals a fundamental issue requiring rework, remove the item
+  from the landing stack and return it for correction. It keeps its work slot.
+  Restack successors; dependent items remain blocked. Re-enter on Ready at the
+  corrected head with the required reviews and gates, refreshing affected stack
+  evidence (owner 2026-12-15; hgl-ai#2268).
 - Work in separate areas, or stack a pull request on its predecessor's exact
   head. Each landing, a single pull request or a batch, is tested on the
   `main` it lands on.
