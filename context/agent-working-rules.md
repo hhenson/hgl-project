@@ -22,8 +22,16 @@ these apply to work across them.
 ## Changes
 
 - Every task ends as a pull request; unpushed finished work is lost work.
-- Keep open pull requests per repository capped. Finishing beats starting:
-  landing, not seat count, is the bottleneck.
+- Keep work per repository capped. A feature holds its work slot from assignment
+  until landing, including review-clean and build, gate or landing waits. The
+  controller balances new implementation against actual landings and downstream
+  capacity. Only recorded fixes to a current general landing fault or the specific
+  work's blocker may exceed caps (owner 2026-12-15; hgl-ai#2268). This supersedes
+  the historical rule freeing slots at a clean review.
+- On Ready, add each PR to its repository's linear delivery stack and resolve
+  conflicts promptly with its author. Refresh affected successors when predecessors
+  change or land; each element retains its slot. Preserve exact-head review and
+  exact-tree gates (owner reaffirmed 2026-12-15; hgl-ai#2268).
 - Work in separate areas, or stack a pull request on its predecessor's exact
   head. Each landing, a single pull request or a batch, is tested on the
   `main` it lands on.
