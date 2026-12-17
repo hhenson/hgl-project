@@ -1,6 +1,6 @@
 # Agent working rules
 
-Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-11. Each rule
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-15. Each rule
 was set or confirmed by the owner. Member repositories keep their own rules;
 these apply to work across them.
 
@@ -22,10 +22,28 @@ these apply to work across them.
 ## Changes
 
 - Every task ends as a pull request; unpushed finished work is lost work.
-- Keep open pull requests per repository capped. Finishing beats starting:
-  landing, not seat count, is the bottleneck.
-- Work in separate areas, or stack a pull request on its predecessor's exact
-  head. Each landing, a single pull request or a batch, is tested on the
+- Keep work per repository capped. A feature holds its work slot from assignment
+  until landing, including review-clean and build, gate or landing waits. The
+  controller balances new implementation against actual landings and downstream
+  capacity. Only recorded fixes for a current general landing fault or a
+  current blocker to landing a specific in-flight item may exceed caps
+  (owner 2026-12-15, hgl-ai#2268). This supersedes the historical rule
+  freeing slots at a clean review.
+  The policy proposed in hgl-ai#2270 landed in hgl-ai#2301 and hgl-ai#2328.
+  Live accounting and enforcement remain tracked in hgl-ai#2268.
+- On Ready, add each PR to its repository's linear delivery stack and resolve
+  conflicts promptly with its author. Refresh affected successors when predecessors
+  change or land; each element retains its slot. Preserve exact-head review and
+  exact-tree gates (owner reaffirmed 2026-12-15; hgl-ai#2268).
+- If integration reveals a fundamental issue requiring rework, remove the item
+  from the landing stack and return it for correction. It keeps its work slot.
+  Record the withdrawal, reason, exact head and dependent successors so the
+  old Ready cannot be reused. Withdraw affected landing requests and restack
+  independent successors. Keep dependents blocked. Re-enter on Ready at the
+  corrected head with the required reviews and gates, refreshing affected stack
+  evidence (owner 2026-12-15; hgl-ai#2268).
+- Before Ready, implement in separate areas or stack a pull request on its
+  predecessor's exact head. Every PR enters the delivery stack on Ready. Each landing, a single pull request or a batch, is tested on the
   `main` it lands on.
 - Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
