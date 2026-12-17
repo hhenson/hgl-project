@@ -25,9 +25,10 @@ these apply to work across them.
 - Keep work per repository capped. A feature holds its work slot from assignment
   until landing, including review-clean and build, gate or landing waits. The
   controller balances new implementation against actual landings and downstream
-  capacity. Only recorded fixes to a current general landing fault or the specific
-  work's blocker may exceed caps (owner 2026-12-15; hgl-ai#2268). This supersedes
-  the historical rule freeing slots at a clean review.
+  capacity. Only recorded fixes for a current general landing fault or a
+  current blocker to landing a specific in-flight item may exceed caps
+  (owner 2026-12-15, hgl-ai#2268). This supersedes the historical rule
+  freeing slots at a clean review.
   The policy proposed in hgl-ai#2270 landed in hgl-ai#2301 and hgl-ai#2328.
   Live accounting and enforcement remain tracked in hgl-ai#2268.
 - On Ready, add each PR to its repository's linear delivery stack and resolve
@@ -36,7 +37,9 @@ these apply to work across them.
   exact-tree gates (owner reaffirmed 2026-12-15; hgl-ai#2268).
 - If integration reveals a fundamental issue requiring rework, remove the item
   from the landing stack and return it for correction. It keeps its work slot.
-  Restack successors; dependent items remain blocked. Re-enter on Ready at the
+  Record the withdrawal, reason, exact head and dependent successors so the
+  old Ready cannot be reused. Withdraw affected landing requests and restack
+  independent successors. Keep dependents blocked. Re-enter on Ready at the
   corrected head with the required reviews and gates, refreshing affected stack
   evidence (owner 2026-12-15; hgl-ai#2268).
 - Before Ready, implement in separate areas or stack a pull request on its
