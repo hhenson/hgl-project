@@ -27,10 +27,9 @@ these apply to work across them.
   controller balances new implementation against actual landings and downstream
   capacity. Only recorded fixes to a current general landing fault or the specific
   work's blocker may exceed caps (owner 2026-12-15; hgl-ai#2268). This supersedes
-  the historical rule freeing slots at a clean review. The tracked policy is
-  [hgl-ai#2270](https://hg-linux192.tail30a992.ts.net/forge/hhenson/hgl-ai/pulls/2270);
-  live accounting and enforcement remain pending
-  [hgl-ai#2268](https://hg-linux192.tail30a992.ts.net/forge/hhenson/hgl-ai/issues/2268).
+  the historical rule freeing slots at a clean review.
+  The policy proposed in hgl-ai#2270 landed in hgl-ai#2301 and hgl-ai#2328.
+  Live accounting and enforcement remain tracked in hgl-ai#2268.
 - On Ready, add each PR to its repository's linear delivery stack and resolve
   conflicts promptly with its author. Refresh affected successors when predecessors
   change or land; each element retains its slot. Preserve exact-head review and
