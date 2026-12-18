@@ -1,0 +1,132 @@
+# Libraries
+
+Date: 2026-12-18. Status: LIB-1 to LIB-5 agreed by the owner on 2026-12-18.
+Their records are on the forge: `hgl_std` issue 32, comment 83974 (LIB-1), and
+`hgl-project` issue 401, comment 84559 (LIB-2 to LIB-5). LIB-6 to LIB-15 are
+proposed: they are the detail of the proposal in `hgl-project` issue 401, whose
+keys and command names the owner's answer did not name.
+
+A library is HGL source that a project uses and the compiler does not carry.
+Core is not a library: it is in the compiler (FND-2, FND-11). `hgl_std` is the
+first library.
+
+## Agreed
+
+- **LIB-1 — Not carried.** The compiler carries core and no library. A library
+  reaches a project by a package mechanism, as source. A project that does not
+  name a library has none of it.
+- **LIB-2 — One manifest.** `hgl.toml`, at the top of a project or of a
+  library, is its one manifest. It names the libraries used. A library's
+  manifest has a `[library]` table. There is no `library.toml`, and `hgl.toml`
+  takes over from the plugin's `hgl.json`.
+- **LIB-3 — A requirement is a minimum.** A requirement names one release of
+  a library. A build uses, for each library, the greatest release that any
+  manifest in the build names.
+- **LIB-4 — Finding a library.** A library is found by the git address that
+  its requirement gives. `std` is found by its name. There is no index of
+  names yet.
+- **LIB-5 — The starter.** A new project's manifest names `std`.
+
+## Proposed
+
+- **LIB-6 — The manifest's keys.** Proposed: `source` and `tests` are lists of
+  directories, relative to the manifest, and are the project's source roots
+  and test roots. `[library]` has `name`, the name others list the library
+  under, and `compiler` (FND-12). `[dependencies]` has one entry for each
+  library used, and `[test-dependencies]` those that only `hgl test` uses and
+  that a library's users do not get. A key that the compiler does not know is
+  a warning and is otherwise ignored.
+- **LIB-7 — The forms of an entry.** Proposed: `NAME = "RELEASE"` for a
+  library found by name; `{ git = "ADDRESS", release = "RELEASE" }`;
+  `{ git = "ADDRESS", rev = "COMMIT" }` for a commit that has no tag; and
+  `{ path = "DIRECTORY" }` for a tree on the machine. The entry's name is the
+  `name` of the library's own manifest, and another name there is refused.
+- **LIB-8 — A release is a tag.** Proposed: a library is one git repository
+  with `hgl.toml` at its top, and a release of it is a tag in the project's
+  release format, `YEAR.MONTH.COUNT`. Publishing is the tag: nothing is built
+  and nothing is uploaded. The manifest holds no release number. Releases
+  compare number by number.
+- **LIB-9 — Which tree is used.** Proposed: LIB-3 is taken over every
+  manifest in the build, the project's and each library's, so no solver is
+  needed and the same manifests give the same build. A `path` or `rev` entry
+  counts only in the project's own manifest, and there it decides that
+  library whatever a library names. Without such an entry, a library named
+  under two addresses, or by `rev` or `path` in a library's manifest, is
+  refused, and the manifests that name it are given.
+- **LIB-10 — The lock.** Proposed: `hgl.lock`, beside the manifest, has for
+  each library of the build that is not a `path` entry its name, its release
+  or `rev`, its address and its commit. Only `hgl fetch`, `hgl add` and
+  `hgl update` write it. It is in step when resolving the manifests gives
+  what it holds. Where it is not, a build stops and says to run `hgl fetch`.
+  A tag found at another commit than the lock's is refused, and both commits
+  are named.
+- **LIB-11 — The cache.** Proposed: a fetched tree is kept at
+  `libraries/NAME/RELEASE/`, or `libraries/NAME/COMMIT/` for a `rev`, beside
+  the compiler's build cache. It is shared by every project on the machine
+  and never edited. With the lock and the cache in place a build uses no
+  network. A locked tree that is missing is fetched at its commit, and under
+  `--offline` the build stops instead.
+- **LIB-12 — Commands.** Proposed: `hgl check`, `test`, `build`, `run` and
+  `doc` given no root find `hgl.toml` from the current directory upward. They
+  use its `source`, for `hgl test` also its `tests`, and the `source` of each
+  library of the build. Given a root they work as before and read no
+  manifest. `hgl fetch` brings the lock and the cache in step with the
+  manifest. `hgl add NAME` and `hgl add --git ADDRESS` add an entry at the
+  newest release that fits the installed compiler, and `hgl update [NAME]`
+  raises entries to it; both then fetch. `hgl libraries --json` prints each
+  library's name, release, path and state, for a tool to read.
+- **LIB-13 — The compiler check.** Proposed: a build checks each library of
+  the build against FND-12, and so does `hgl fetch`. A build chooses nothing:
+  it refuses a library that needs a later compiler and names both releases.
+  Only `hgl add` and `hgl update` choose by the installed compiler.
+- **LIB-14 — std.** Proposed: the compiler knows the address of `hgl_std`,
+  so `std = "RELEASE"` needs no address. An entry that gives `std` an address
+  or a path uses that. A program that uses a `std` module in a project that
+  does not name `std` is told to run `hgl add std`.
+- **LIB-15 — Not covered.** Proposed: a library with native code, and more
+  than one library in a repository.
+
+## Example
+
+Proposed illustration (LIB-6, LIB-7). A project:
+
+```toml
+source = ["src"]
+tests = ["tests"]
+
+[dependencies]
+std = "2026.12.1"
+pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.11.2" }
+```
+
+The manifest of `hgl_std`:
+
+```toml
+source = ["hgl"]
+tests = ["tests"]
+
+[library]
+name = "std"
+compiler = "2026.12.6"
+```
+
+The project's `hgl.lock` after `hgl fetch`:
+
+```toml
+[[library]]
+name = "std"
+release = "2026.12.1"
+git = "https://github.com/hhenson/hgl_std"
+commit = "0000000000000000000000000000000000000001"
+
+[[library]]
+name = "pricing"
+release = "2026.11.2"
+git = "https://github.com/acme/hgl_pricing"
+commit = "0000000000000000000000000000000000000002"
+```
+
+With compiler 2026.12.6 or later, `hgl check` in the project's directory
+checks `src` with std 2026.12.1 and pricing 2026.11.2. Compiler 2026.12.5
+refuses std and names both releases (FND-12). If pricing's own manifest named
+`std = "2026.12.3"`, the build would use std 2026.12.3 (LIB-3).
