@@ -2,8 +2,9 @@
 
 Date: 2026-12-18. Status: agreed by the owner on 2026-12-18. The records are
 on the forge: `hgl_std` issue 32, comment 83974 (LIB-1), and `hgl-project`
-issue 401, comment 84559 (LIB-2 to LIB-5) and comment 85508 (LIB-6 to LIB-15,
-with what LIB-9 and LIB-12 say of a library's own libraries). LIB-16, and
+issue 401, comment 84559 (LIB-2 to LIB-5), comment 85508 (what LIB-9 and
+LIB-12 say of a library's own libraries) and comment 85536 (the rest of LIB-6
+to LIB-15, as comment 85508 revises them). LIB-16, and
 the six changes of `hgl-project` issue 404 to LIB-6, LIB-7, LIB-9, LIB-10 and
 LIB-12, are the architect's, of the same day.
 
