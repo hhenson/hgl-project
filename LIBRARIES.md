@@ -55,17 +55,18 @@ first library.
   manifest only `[dependencies]` counts: its `[test-dependencies]` are for
   its own tests. So no solver is needed, and the same manifests give the same
   result in any order. Then a library is left out where no manifest names it,
-  of the project or of a library that stays. A `rev` entry counts in any
-  manifest, and the library is used at that commit. A library that LIB-3's
-  manifests name at two different commits is refused: by two `rev` entries,
-  or by a `rev` entry and a release, the greatest that is named, whose tag is
-  at another commit. The message gives both commits and the manifests that
-  name them. Where a `rev` entry and that release name one commit, the
-  library is that release, in the lock too. A `path` entry counts
-  only in the project's own manifest, and there it decides that library
-  whatever a library names: no commit is compared with it. Without one, a
-  library named under two addresses, or by `path` in a library's manifest, is
-  refused, and the manifests that name it are given.
+  of the project or of a library that stays. A `path` or `rev` entry in the
+  project's own manifest decides that library whatever a library names.
+  Without such an entry, a `rev` entry in a library's manifest counts, and
+  the library is used at that commit. A library that LIB-3's manifests then
+  name at two different commits is refused: by two `rev` entries, or by a
+  `rev` entry and a release, the greatest that is named, whose tag is at
+  another commit. The message gives both commits and the manifests that name
+  them. Where a `rev` entry and that release name one commit, the library is
+  that release, in the lock too. A `path` entry counts only in the project's
+  own manifest. Without such an entry of the project, a library named under
+  two addresses, or by `path` in a library's manifest, is refused, and the
+  manifests that name it are given.
 - **LIB-10 — The lock.** `hgl.lock`, beside the manifest, has one
   entry for each library of the build, in name order: its name, and its
   release or `rev` with its address and its commit, or its `path`. It is
@@ -218,12 +219,14 @@ entry for calendars under the project's `[dependencies]`, at the same address
 and at 2026.10.1 or an earlier release, it is accepted, and the lock's entry
 for calendars is the same.
 
-If the project named calendars at a commit instead:
+If pricing named calendars at a commit instead:
 
 ```toml
 calendars = { git = "https://github.com/acme/hgl_calendars", rev = "0000000000000000000000000000000000000009" }
 ```
 
-`hgl fetch` would refuse, since the tag `2026.10.1` that pricing names is at
-another commit. The message gives both commits, and the project's manifest
-and pricing's as the two that name them (LIB-9).
+and the project named calendars at the same address by release 2026.10.1,
+whose tag is at the commit that ends in 3, `hgl fetch` would refuse. The
+message gives both commits, and the project's manifest and pricing's as the
+two that name them. A `rev` or a `path` entry for calendars in the project's
+manifest decides it instead, and nothing is refused (LIB-9).
