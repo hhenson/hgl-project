@@ -43,15 +43,16 @@ Date: 2026-11-01. Status: agreed direction; proposed details remain labelled.
   [#2](https://github.com/hhenson/hgl-project/issues/2).
 - **FND-12 — Library compiler release.** A library states the compiler
   release it was built on. Owner, 2026-12-18, recorded on the forge in
-  `hgl_std` issue 32, comment 83804. Proposed, from the operator's reading in
-  the same record and not the owner's words: the statement is the key
-  `compiler` of `library.toml`, at the top of the library's source tree,
-  holding that release's number, `YEAR.MONTH.COUNT`. That release is the
-  library's minimum. Releases compare number by number. A compiler of an
-  earlier release refuses the tree and names both releases, unless the build
-  tells it to go on. A later release is not refused. A tree with no
-  `library.toml`, or with no `compiler` in it, is used as given, and a
-  compiler ignores a key it does not know.
+  `hgl_std` issue 32, comment 83804. It states it in the `[library]` table of
+  its `hgl.toml`, the one manifest of a project and of a library; there is no
+  `library.toml`. Owner, 2026-12-18, recorded on the forge in `hgl-project`
+  issue 401, comment 84559. Proposed, from the operator's reading in the
+  first record and not the owner's words: the statement is the key `compiler`
+  of that table, holding that release's number, `YEAR.MONTH.COUNT`. That
+  release is the library's minimum. Releases compare number by number. A
+  compiler of an earlier release refuses the library and names both releases,
+  unless the build tells it to go on. A later release is not refused. A
+  library whose manifest has no `compiler` is used as given.
 
 ## Agreed specification work order
 
