@@ -3,7 +3,9 @@
 Date: 2026-12-18. Status: agreed by the owner on 2026-12-18. The records are
 on the forge: `hgl_std` issue 32, comment 83974 (LIB-1), and `hgl-project`
 issue 401, comment 84559 (LIB-2 to LIB-5) and comment 85508 (LIB-6 to LIB-15,
-with what LIB-9 and LIB-12 say of a library's own libraries).
+with what LIB-9 and LIB-12 say of a library's own libraries). LIB-16, and
+the six changes of `hgl-project` issue 404 to LIB-6, LIB-7, LIB-9, LIB-10 and
+LIB-12, are the architect's, of the same day.
 
 A library is HGL source that a project uses and the compiler does not carry.
 Core is not a library: it is in the compiler (FND-2, FND-11). `hgl_std` is the
@@ -31,7 +33,11 @@ first library.
   under, and `compiler` (FND-12). `[dependencies]` has one entry for each
   library used, and `[test-dependencies]` those that only `hgl test` uses and
   that a library's users do not get. A key that the compiler does not know is
-  a warning and is otherwise ignored.
+  a warning and is otherwise ignored. A `source` or `tests` directory that is
+  absolute, or that leaves the manifest's directory, is refused: a project
+  that shares source with another names it as a `path` library. There is no
+  default directory: a command that needs the project's source and finds no
+  `source` key refuses and names the key.
 - **LIB-7 — The forms of an entry.** `NAME = "RELEASE"` for a library
   found by name; `{ git = "ADDRESS", release = "RELEASE" }`; `{ git =
   "ADDRESS", rev = "COMMIT" }` for a commit that has no tag; and `{ path =
@@ -40,7 +46,9 @@ first library.
   `rev`, or with `path` and one of `git`, `release` and `rev`, is refused. A
   key that is not one of these four gets the warning of LIB-6. The entry's name
   is the `name` of the library's own manifest, and another name there is
-  refused.
+  refused. No library is named `core`. A `rev` is the whole commit id, and a
+  shorter one is refused. An address is an `https` or `ssh` address or a
+  directory, and one that begins with `-` is refused.
 - **LIB-8 — A release is a tag.** A library is one git repository
   with `hgl.toml` at its top, and a release of it is a tag in the project's
   release format, `YEAR.MONTH.COUNT`. Publishing is the tag: nothing is built
@@ -55,18 +63,22 @@ first library.
   manifest only `[dependencies]` counts: its `[test-dependencies]` are for
   its own tests. So no solver is needed, and the same manifests give the same
   result in any order. Then a library is left out where no manifest names it,
-  of the project or of a library that stays. A `path` or `rev` entry in the
-  project's own manifest decides that library whatever a library names.
-  Without such an entry, a `rev` entry in a library's manifest counts, and
-  the library is used at that commit. A library that LIB-3's manifests then
-  name at two different commits is refused: by two `rev` entries, or by a
-  `rev` entry and a release, the greatest that is named, whose tag is at
-  another commit. The message gives both commits and the manifests that name
-  them. Where a `rev` entry and that release name one commit, the library is
-  that release, in the lock too. A `path` entry counts only in the project's
-  own manifest. Without such an entry of the project, a library named under
-  two addresses, or by `path` in a library's manifest, is refused, and the
-  manifests that name it are given.
+  of the project or of a library that stays. A `rev` entry counts in every
+  manifest, and a `path` entry only in the project's own. The project's own
+  `path` or `rev` entry decides that library whatever a library names.
+  Otherwise a library has one commit: that of the tag of the greatest release
+  named, and each `rev` named. Two different commits are refused, and the
+  message names both and the manifests that name each. Where a `rev` and that
+  release name one commit, the library is that release, in the lock too. A
+  `path` entry in a library's manifest is refused unless the project's own
+  entry decides that library. Where the project's own manifest names a
+  library, its address is used for that library whatever a library names,
+  and the release is still the greatest that any manifest names. A library
+  that libraries alone name, under two addresses, is refused, and the
+  manifests that name it are given. Both tables of the project's manifest
+  may name one library only by release and at one address. Any other pair is
+  refused where the manifest is read, since neither entry could be the one
+  that decides.
 - **LIB-10 — The lock.** `hgl.lock`, beside the manifest, has one
   entry for each library of the build, in name order: its name, and its
   release or `rev` with its address and its commit, or its `path`. It is
@@ -83,7 +95,9 @@ first library.
   `hgl fetch`, and `hgl fetch` resolves anew from the manifests. What the
   lock chose before decides nothing, so the same manifests give the same lock
   whatever lock came before. A tag found at another commit than the lock's is
-  refused, and both commits are named.
+  refused, and both commits are named. A manifest that names no library needs
+  no lock: a missing `hgl.lock` is in step with it. A library's own
+  `hgl.lock` is not read by a project that uses it.
 - **LIB-11 — The cache.** A fetched tree is kept at
   `libraries/NAME/COMMIT/`, under the commit that the lock holds, beside the
   compiler's build cache. It is shared by every project on the machine and
@@ -94,20 +108,19 @@ first library.
   the lock and the cache in place a build uses no network. A locked tree that
   is missing is fetched at its commit, and under `--offline` the build stops
   instead.
-- **LIB-12 — Commands.** `hgl check`, `test`, `build`, `run` and
-  `doc` given no root find `hgl.toml` from the current directory upward. They
+- **LIB-12 — Commands.** `hgl check`, `test`, `build`, `run`, `doc` and
+  `emit` given no root find `hgl.toml` from the current directory upward. They
   use its `source` and the `source` of each library of the build whose lock
   entry is not marked `test`. `hgl test` also uses the manifest's `tests` and
-  the libraries that are marked. An import (UNIT-2 of `hgl_spec`) may name a
-  library's module only where the manifest of the file's own project or
-  library names that library, and in a test also where `[test-dependencies]`
-  names it: a library of the build is a source root, and is not seen by every
-  file. An import of a library that the build has and that manifest does not
-  name is refused, and the message says to name it. What a library exports is
-  used through it: where an exported type or signature mentions a declaration
-  of a library that the exporting library's manifest names, a file that uses
-  the export needs no entry for that library and no import of it. Only an
-  import that a file itself writes needs the entry.
+  the libraries that are marked. A `use` of a library's module (UNIT-2 of
+  `hgl_spec`) is accepted only where the manifest of the file's own project
+  or library names that library, and in a test also where its
+  `[test-dependencies]` names it. A module of the file's own tree, and core,
+  need no entry. A library that a named library uses is in the build
+  (LIB-9). What a named library's exported declarations reach of it, a type,
+  a field, an operator's candidates, is used with no entry. A file that
+  writes a `use` of its module needs the entry, and the refusal says that
+  the build has the library and how to name it.
   Given a root the commands work as before and read no manifest. `hgl fetch`
   brings the lock and the cache in step with the manifest. `hgl add NAME` and
   `hgl add --git ADDRESS` add an entry at the newest release that fits the
@@ -128,6 +141,10 @@ first library.
   does not name `std` is told to run `hgl add std`.
 - **LIB-15 — Not covered.** A library with native code, and more
   than one library in a repository.
+- **LIB-16 — A module has one tree.** Every file of a module is in the source
+  of one project or of one library. A module with files in two is refused,
+  and both are named. A library's source holds no file of the module `core`.
+  The project's own source may hold them.
 
 ## Example
 
@@ -203,30 +220,33 @@ brings it (LIB-9). The `[project]` tables are the manifest's entries as they
 were resolved. After an edit of an entry in `hgl.toml` they differ, and the
 next build says to run `hgl fetch` (LIB-10).
 
-Two imports in a file of the project (LIB-12):
+Two `use` declarations in a file of the project (LIB-12):
 
 ```text
-use pricing.curve::{discount}
-use calendars.days::{is_holiday}
+use pricing.curve::{discount}       # taken: the project's manifest names pricing
+use calendars.days::{is_holiday}    # refused: the build has calendars through pricing, and hgl.toml does not name it
 ```
 
-The first is accepted: the project's manifest names pricing. `discount` takes
-a calendar, a type that calendars declares. The file calls it with a calendar
-that another function of pricing gives, and needs no entry for calendars and
-no import of it. The second is refused, though the build has calendars: the
-project's manifest does not name it, and the message says to name it. With an
-entry for calendars under the project's `[dependencies]`, at the same address
-and at 2026.10.1 or an earlier release, it is accepted, and the lock's entry
-for calendars is the same.
+`discount` takes a calendar, a type that calendars declares. The file calls
+it with a calendar that another function of pricing gives, and needs no
+entry for calendars. With an entry for calendars under the project's
+`[dependencies]`, at pricing's address and at 2026.10.1 or an earlier
+release, the second `use` is taken, and the lock's entry for calendars is
+the same.
 
-If pricing named calendars at a commit instead:
+One commit for a library (LIB-9), with libraries `a`, `b` and `c`:
 
-```toml
-calendars = { git = "https://github.com/acme/hgl_calendars", rev = "0000000000000000000000000000000000000009" }
+```text
+a names c by rev X, b names c by rev Y                       refused: X and Y, a's manifest and b's
+a names c by rev X, b names c = "2026.12.2", tag at X        taken: c 2026.12.2 at X
+a names c by rev X, b names c = "2026.12.2", tag at Y        refused: X and Y, a's manifest and b's
+the first case, and the project names c by rev Z or by path  taken: the project's entry
+a names c by path, the project does not name c               refused
 ```
 
-and the project named calendars at the same address by release 2026.10.1,
-whose tag is at the commit that ends in 3, `hgl fetch` would refuse. The
-message gives both commits, and the project's manifest and pricing's as the
-two that name them. A `rev` or a `path` entry for calendars in the project's
-manifest decides it instead, and nothing is refused (LIB-9).
+X, Y and Z stand for whole commit ids (LIB-7).
+
+The address (LIB-9): if the project named std at a mirror, by
+`{ git = "https://git.example.com/mirror/hgl_std", release = "2026.12.1" }`,
+std 2026.12.3 would be fetched from the mirror, though pricing names std
+with no address.
