@@ -51,9 +51,11 @@ first library.
   and nothing is uploaded. The manifest holds no release number. Releases
   compare number by number.
 - **LIB-9 — Which tree is used.** Proposed: LIB-3's manifests are every
-  manifest that `hgl fetch` reaches: the project's, and that of each release
-  that a manifest it has reached names, also of a release that a greater one
-  then replaces. So no solver is needed, and the same manifests give the same
+  manifest that `hgl fetch` reaches: the project's, and that of each library
+  that a manifest it has reached names, at the release, `rev` or `path`
+  named, also of a release that a greater one then replaces. Of a library's
+  manifest only `[dependencies]` counts: its `[test-dependencies]` are for
+  its own tests. So no solver is needed, and the same manifests give the same
   result in any order. Then a library is left out where no manifest names it,
   of the project or of a library that stays. A `path` or `rev` entry counts
   only in the project's own manifest, and there it decides that library
@@ -61,28 +63,32 @@ first library.
   addresses, or by `rev` or `path` in a library's manifest, is refused, and the
   manifests that name it are given.
 - **LIB-10 — The lock.** Proposed: `hgl.lock`, beside the manifest, has one
-  entry for each library of the build that is not a `path` entry, in name
-  order: its name, its release or `rev`, its address and its commit. It is
+  entry for each library of the build, in name order: its name, and its
+  release or `rev` with its address and its commit, or its `path`. It is
   resolved once over `[dependencies]` and `[test-dependencies]` together, so a
   library has one release for every command. An entry that is reached only
-  through the project's `[test-dependencies]` is marked `test`. Only `hgl
-  fetch`, `hgl add` and `hgl update` write it. It is in step when it satisfies
-  every manifest of the build, the project's and that of each locked library at
-  its locked commit, and has no entry that none of them names. A manifest is
-  satisfied when each library it names is locked from the address it gives, at
-  the release it names or a greater one, or at the `rev` it names. So a build
-  checks the lock against the trees it has, with no network, and `hgl fetch`
-  changes an entry only where the lock is not in step. Where it is not, a build
-  stops and says to run `hgl fetch`. A tag found at another commit than the
-  lock's is refused, and both commits are named.
+  through the project's `[test-dependencies]` is marked `test`. The lock also
+  holds what it was resolved from, where that can change: the two tables of
+  the project's manifest, and with each `path` entry the `[dependencies]` of
+  that library's manifest. A release is fixed by its tag and a `rev` by its
+  commit, so their manifests are not held. Only `hgl fetch`, `hgl add` and
+  `hgl update` write the lock. It is in step when the tables it holds have
+  the same entries as those manifests have now. So a build checks the lock
+  with no network. Where it is not in step, a build stops and says to run
+  `hgl fetch`, and `hgl fetch` resolves anew from the manifests. What the
+  lock chose before decides nothing, so the same manifests give the same lock
+  whatever lock came before. A tag found at another commit than the lock's is
+  refused, and both commits are named.
 - **LIB-11 — The cache.** Proposed: a fetched tree is kept at
   `libraries/NAME/COMMIT/`, under the commit that the lock holds, beside the
   compiler's build cache. It is shared by every project on the machine and
   never edited. A tree is used only for a lock entry of that name and that
-  commit, so two projects that lock one name from different repositories never
-  share a tree. With the lock and the cache in place a build uses no network. A
-  locked tree that is missing is fetched at its commit, and under `--offline`
-  the build stops instead.
+  commit. So two different commits never share a tree, and two repositories
+  that hold one commit under one name share its tree, which is the same
+  source. A `path` library is read where it lies and is not kept here. With
+  the lock and the cache in place a build uses no network. A locked tree that
+  is missing is fetched at its commit, and under `--offline` the build stops
+  instead.
 - **LIB-12 — Commands.** Proposed: `hgl check`, `test`, `build`, `run` and
   `doc` given no root find `hgl.toml` from the current directory upward. They
   use its `source` and the `source` of each library of the build whose lock
@@ -140,6 +146,10 @@ compiler = "2026.12.6"
 The project's `hgl.lock` after `hgl fetch`:
 
 ```toml
+[project.dependencies]
+std = "2026.12.1"
+pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.11.2" }
+
 [[library]]
 name = "pricing"
 release = "2026.11.2"
@@ -158,4 +168,6 @@ checks `src` with std 2026.12.1 and pricing 2026.11.2, each from its tree
 under `libraries/`, in a directory named by its commit (LIB-11). Compiler
 2026.12.5 refuses std and names both releases (FND-12). If pricing's own
 manifest named `std = "2026.12.3"`, `hgl fetch` would lock std 2026.12.3 and
-the build would use it (LIB-3).
+the build would use it (LIB-3). The `[project]` tables are the manifest's
+entries as they were resolved. After an edit of an entry in `hgl.toml` they
+differ, and the next build says to run `hgl fetch` (LIB-10).
