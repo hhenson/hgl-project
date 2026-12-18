@@ -76,10 +76,11 @@ first library.
   library, its address is used for that library whatever a library names,
   and the release is still the greatest that any manifest names. A library
   that libraries alone name, under two addresses, is refused, and the
-  manifests that name it are given. Both tables of the project's manifest
-  may name one library only by release and at one address. Any other pair is
-  refused where the manifest is read, since neither entry could be the one
-  that decides.
+  manifests that name it are given. Where both tables of the project's
+  manifest name one library, the two entries are the same, or they name two
+  releases at one address and the greater is used. Any other pair is refused
+  where the manifest is read, since neither entry could be the one that
+  decides.
 - **LIB-10 — The lock.** `hgl.lock`, beside the manifest, has one
   entry for each library of the build, in name order: its name, and its
   release or `rev` with its address and its commit, or its `path`. It is
