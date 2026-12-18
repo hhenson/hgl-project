@@ -7,8 +7,9 @@ LIB-12 say of a library's own libraries), comment 85536 (the rest of LIB-6
 to LIB-15, as comment 85508 revises them) and comment 85547 (LIB-9: the
 project's own `rev` or `path` entry decides a library, with no error).
 LIB-16, the six changes of `hgl-project` issue 404 to LIB-6, LIB-7, LIB-9,
-LIB-10 and LIB-12, and the last sentence of LIB-12 are the architect's, of
-the same day.
+LIB-10 and LIB-12, what comment 85514 of that issue adds to LIB-9 (a `rev`
+at the commit of the greatest release, and the project's two tables), and
+the last sentence of LIB-12 are the architect's, of the same day.
 
 A library is HGL source that a project uses and the compiler does not carry.
 Core is not a library: it is in the compiler (FND-2, FND-11). `hgl_std` is the
@@ -70,14 +71,14 @@ first library.
   manifest, and a `path` entry only in the project's own. The project's own
   `path` or `rev` entry decides that library whatever a library names.
   Otherwise a library has one commit: that of the tag of the greatest release
-  named, and each `rev` named. Two different commits are refused, and the
-  message names both and the manifests that name each. Where a `rev` and that
-  release name one commit, the library is that release, in the lock too. A
-  `path` entry in a library's manifest is refused unless the project's own
-  entry decides that library. Where the project's own manifest names a
-  library, its address is used for that library whatever a library names,
-  and the release is still the greatest that any manifest names. A library
-  that libraries alone name, under two addresses, is refused, and the
+  named, and each `rev` named in LIB-3's manifests. Two different commits are
+  refused, and the message names both and the manifests that name each. Where
+  a `rev` and that release name one commit, the library is that release, in
+  the lock too. A `path` entry in a library's manifest is refused unless the
+  project's own entry decides that library. Where the project's own manifest
+  names a library, its address is used for that library whatever a library
+  names, and the release is still the greatest that any manifest names. A
+  library that libraries alone name, under two addresses, is refused, and the
   manifests that name it are given. Where both tables of the project's
   manifest name one library, the two entries are the same, or they name two
   releases at one address and the greater is used. Any other pair is refused
@@ -163,7 +164,7 @@ tests = ["tests"]
 
 [dependencies]
 std = "2026.12.1"
-pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.11.2" }
+pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.12.4" }
 ```
 
 The manifest of `hgl_std`:
@@ -196,7 +197,7 @@ The project's `hgl.lock` after `hgl fetch`:
 ```toml
 [project.dependencies]
 std = "2026.12.1"
-pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.11.2" }
+pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.12.4" }
 
 [[library]]
 name = "calendars"
@@ -206,7 +207,7 @@ commit = "0000000000000000000000000000000000000003"
 
 [[library]]
 name = "pricing"
-release = "2026.11.2"
+release = "2026.12.4"
 git = "https://github.com/acme/hgl_pricing"
 commit = "0000000000000000000000000000000000000002"
 
@@ -218,7 +219,7 @@ commit = "0000000000000000000000000000000000000001"
 ```
 
 With compiler 2026.12.6 or later, `hgl check` in the project's directory
-checks `src` with std 2026.12.3, pricing 2026.11.2 and calendars 2026.10.1,
+checks `src` with std 2026.12.3, pricing 2026.12.4 and calendars 2026.10.1,
 each from its tree under `libraries/`, in a directory named by its commit
 (LIB-11). Compiler 2026.12.5 refuses std and names both releases (FND-12).
 The project names std 2026.12.1 and pricing names std 2026.12.3, so the build
@@ -237,9 +238,9 @@ use calendars.days::{is_holiday}    # refused: the build has calendars through p
 `discount` takes a calendar, a type that calendars declares. The file calls
 it with a calendar that another function of pricing gives, and needs no
 entry for calendars. With an entry for calendars under the project's
-`[dependencies]`, at pricing's address and at 2026.10.1 or an earlier
-release, the second `use` is taken, and the lock's entry for calendars is
-the same.
+`[dependencies]`, at the address that pricing names for it and at 2026.10.1
+or an earlier release, the second `use` is taken, and the lock's entry for
+calendars is the same.
 
 One commit for a library (LIB-9), with libraries `a`, `b` and `c`:
 
