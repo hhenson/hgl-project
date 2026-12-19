@@ -15,6 +15,7 @@ specification, mandatory core, standard library, compiler, and Rust runtime toge
 Start with the [foundation charter](FOUNDATION.md). Historical context stays
 in [existing work](context/existing-work.md); member repositories stand alone.
 Track [open decisions](https://github.com/hhenson/hgl-project/issues/2) in issues.
+[Libraries](LIBRARIES.md) says how a project names and fetches its libraries.
 The [language baseline review](context/language-baseline-review.md) summarizes
 the initial thirteen-chapter specification and its improvement priorities.
 

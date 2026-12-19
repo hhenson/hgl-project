@@ -53,6 +53,12 @@ Date: 2026-11-01. Status: agreed direction; proposed details remain labelled.
   compiler of an earlier release refuses the library and names both releases,
   unless the build tells it to go on. A later release is not refused. A
   library whose manifest has no `compiler` is used as given.
+- **FND-13 — Libraries.** The compiler carries core and no library. A
+  project names the libraries it uses in `hgl.toml`, and they reach it as
+  source by a package mechanism. `std` is found by its name.
+  [LIBRARIES.md](LIBRARIES.md) holds the rules. Owner, 2026-12-18, recorded
+  on the forge in `hgl_std` issue 32, comment 83974, and `hgl-project` issue
+  401, comment 84559.
 
 ## Agreed specification work order
 
