@@ -1,20 +1,28 @@
 # Libraries
 
-Date: 2026-12-18. Status: LIB-1 to LIB-15 agreed by the owner on 2026-12-18.
-The records are on the forge: `hgl_std` issue 32, comment 83974 (LIB-1), and
-`hgl-project` issue 401, comment 84559 (LIB-2 to LIB-5), comment 85508 (what
-LIB-1, LIB-9 and LIB-12 say of a library's own libraries), comment 85536
+Date: 2026-12-19. Status: LIB-1 to LIB-15 agreed by the owner on 2026-12-18,
+and LIB-16 on 2026-12-19. The records are on the forge: `hgl_std` issue 32,
+comment 83974 (LIB-1), `hgl-project` issue 401, comment 84559 (LIB-2 to
+LIB-5), comment 85508 (what LIB-1, LIB-9 and LIB-12 say of a library's own
+libraries), comment 85536
 (the rest of LIB-6 to LIB-15, as comment 85508 revises them) and comment
 85547 (LIB-9: the project's own `rev` or `path` entry decides a library,
-with no error). Not agreed by the owner, and the architect's working design
-of the same day: LIB-16, the six changes of `hgl-project` issue 404 to
+with no error), and `hgl-project` issue 404, comment 86504 (LIB-16: every
+module of a library starts with the library's name, the standard library is
+`std` and a repository's name is not a library's name, and a library's file
+in another library's module or in `core` is refused). Not agreed by the
+owner, and the architect's working design. Of 2026-12-19, the four readings
+of comment 86504 in LIB-16: a name is one identifier, the rule is on
+`source` and not on `tests`, it holds for the project where the project is a
+library, and the project names no module under the name of a library of its
+build. Of 2026-12-18: the six changes of `hgl-project` issue 404 to
 LIB-6, LIB-7, LIB-9, LIB-10 and LIB-12, what comment 85514 of that issue
 adds to LIB-9 (a `rev` at the commit of the greatest release, and the
 project's two tables), and the last two sentences of LIB-12.
 
 A library is HGL source that a project uses and the compiler does not carry.
-Core is not a library: it is in the compiler (FND-2, FND-11). `hgl_std` is the
-first library.
+Core is not a library: it is in the compiler (FND-2, FND-11). The standard
+library, `std`, is the first library.
 
 ## Agreed
 
@@ -150,25 +158,32 @@ first library.
   lock and names each library that this compiler would refuse, so a build that
   is told to go on has its lock. Only `hgl add` and `hgl update` choose by the
   installed compiler.
-- **LIB-14 — std.** The compiler knows the address of `hgl_std`,
+- **LIB-14 — std.** The compiler knows the address of std's repository,
   so `std = "RELEASE"` needs no address. An entry that gives `std` an address
   or a path uses that. A program that uses a `std` module in a project that
   does not name `std` is told to run `hgl add std`.
 - **LIB-15 — Not covered.** A library with native code, and more
   than one library in a repository.
-
-## Working design
-
-The architect's, of 2026-12-18. Not agreed by the owner.
-
-- **LIB-16 — A module has one tree.** Every file of a module is in the source
-  of one project or of one library. A module with files in two is refused,
-  and both are named. A library's source holds no file of the module `core`.
-  The project's own source may hold them.
+- **LIB-16 — A library's modules.** A library's name is one name of a module
+  path (`IDENTIFIER`, UNIT-1 of `hgl_spec`): `pricing`, not `acme.pricing`
+  and not `hgl-pricing`. It is the `name` of the library's manifest and
+  nothing else: not the name of its repository or of its directory. The
+  standard library is `std`, and `hgl_std` is its repository. Every module of
+  a library is its name, or its name, a dot and more: the library `pricing`
+  holds `pricing` and `pricing.curve`. A file under a library's `source` that
+  names any other module is refused, and the library, the file and the module
+  are named. This holds for every library of the build, and for the project
+  where its own manifest has `[library]`. So no library adds a file to
+  another library's module or to `core` (no library is named `core`, LIB-7),
+  and no two libraries of a build hold one module. A file of the project,
+  under `source` or `tests`, names no module whose first name is the name of
+  a library of the build. One that does is refused, and the library is named.
+  The source of a project whose manifest has no `[library]` may hold files of
+  `core`. Given a root, nothing of this is checked (LIB-12).
 
 ## Example
 
-Illustration (LIB-6, LIB-7, LIB-9, LIB-10, LIB-12). A project:
+Illustration (LIB-6, LIB-7, LIB-9, LIB-10, LIB-12, LIB-16). A project:
 
 ```toml
 source = ["src"]
@@ -179,7 +194,7 @@ std = "2026.12.1"
 pricing = { git = "https://github.com/acme/hgl_pricing", release = "2026.12.4" }
 ```
 
-The manifest of `hgl_std`:
+The manifest of std:
 
 ```toml
 source = ["hgl"]
@@ -254,6 +269,22 @@ entry for calendars. With an entry for calendars under the project's
 `[dependencies]`, at the address that pricing names for it and at 2026.10.1
 or an earlier release, the second `use` is taken, and the lock's entry for
 calendars is the same.
+
+The `module` lines of files (LIB-16):
+
+```text
+# files under the source of the library pricing
+module pricing                  # taken
+module pricing.curve            # taken
+module curve                    # refused: every module of pricing is pricing or starts with pricing.
+module pricingx.curve           # refused: the first name is compared whole
+module std.stream part extra    # refused, with the same message
+module core part extra          # refused, with the same message
+
+# files of a project whose build has pricing
+module app.main                 # taken
+module pricing.extra            # refused: pricing is a library of the build
+```
 
 One commit for a library (LIB-9), with libraries `a`, `b` and `c`:
 
