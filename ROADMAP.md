@@ -53,7 +53,7 @@ takes one effect a cycle: removal, then result, then time-out.
   struct's lost fields itself, with no hgraph feature (hgraph#2232 is on
   hold). Owner choice later: whether hgraph keeps cancelling a tick
   (hgraph#2234).
-- Next: the fix head of #512 (six P2 findings), then core's rows.
+- Next: #512 lands, then core's rows.
 
 ### Services and adaptors — agreed 2026-12-13 and 2026-12-20
 
@@ -65,12 +65,13 @@ step behind.
 
 - Tracking: hgl_spec#481, hgl_core#566
 - Text: hgl_spec#505 and hgl_core#626 landed; hgl_spec#506 and hgl_core#629
-  (`publish`) are in sign-off.
+  (`publish`) are signed off.
 - Work: hgl-compiler#1993 to #2001 (services), #2008 to #2012 (`publish`) ·
   hgraph#2230. hgraph#2229 asks hgraph for a feature, so it is in the
   designer's review under *The compiler off the hgraph SDK*.
 - Next: services stage 1a (#1994) and the pin raise (#1993) are under way.
-  The `publish` stages start once #506 and #629 land.
+  hgl_spec#506 and hgl_core#629 (`publish`) are signed off; the `publish`
+  stages start once they land.
 
 ### The compiler off the hgraph SDK — agreed direction 2026-12-20
 
@@ -103,7 +104,8 @@ into them. `check-core` runs them; `unsupported_cases.toml` lists the cases
 the hgraph target does not run.
 
 - Tracking: hgl_core#244
-- Next: the unsupported list shrinks with each step of hgl-compiler#2029.
+- Next: the list shrinks as each compiler stage lands the cases it was filed
+  with. hgl-compiler#2029's steps keep Core's packs passing.
 
 ### Libraries — agreed 2026-12-19
 
@@ -113,9 +115,13 @@ How a project names, locks and fetches its libraries
 - Tracking: hgl-project#404 · hgl-compiler#1928, #1933 to #1936 (the
   rootless commands landed as #2007) · the solver later (hgl-project#405).
 
-### The standard library — open
+### The standard library — agreed 2026-12-11
 
-hgl_std: the optional contracts, HGL code and tests beside core.
+hgl_std: the optional contracts, HGL code and tests beside core. Its shape,
+modules and first example are agreed; how it ships was decided on 2026-12-18
+(hgl_std#32, hgl-project#401).
+
+- Tracking: hgl_std#1 (open decisions). Next: hgl_std#27.
 
 ### Rules a person can read — agreed
 
@@ -123,7 +129,7 @@ The rewrite of the generics chapter, an owner priority.
 
 - Tracking: hgl_spec#365
 
-### Examples, release notes and platforms — agreed
+### Examples, release notes and platforms — agreed; platforms open
 
 - Tracking: hgl-compiler#1216. Windows support is an open owner decision
   (hgl-compiler#1241).
