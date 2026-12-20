@@ -22,6 +22,24 @@ objective holds on `main`. Record the date and move it to *Done*.
 
 ## Language and compiler
 
+### Compiler clean-up and refactor: two streams — agreed
+
+Make the compiler simpler to change and ready for a second runtime. At least
+two seats work on it at all times (owner 2026-12-20). The files at each
+stage's choke point are frozen ahead of it, and feature work keeps clear of
+them.
+
+- **Stream A: architecture.** Layering, the lowered form (Graph IR),
+  analysis complexity and engine portability. Tracking: hgl-compiler#1942.
+  Stage 1, the printed lowered form with goldens and a checker (#1949), has
+  landed. Next: `run_plan` (#1950).
+- **Stream B: the analyser.** Its layers, cycles and complexity, cut stage
+  by stage with no change in behaviour. Tracking: hgl-compiler#1951. Stage 1
+  (pass order, #1958) and stage 2 (typing state into its own layer, #1959)
+  have landed. Next: stage 3 (#2016).
+- Stream A's engine portability is the compiler's half of *The compiler off
+  the hgraph SDK*.
+
 ### One cycle, one change — agreed 2026-12-20
 
 Writing to an output builds one delta, applied when the cycle ends. An empty
@@ -68,15 +86,6 @@ the hgl-runtime repository. A new runtime design starts as a live discussion
 with the owner.
 
 - Next: after the SDK inventory, the owner decides when to start.
-
-### Compiler architecture clean-up — agreed
-
-Track A covers lowering, Graph IR and engine portability. Track B covers the
-analyser's layers and cycles. At least two seats work on it at all times, and
-the files at each stage's choke point are frozen ahead of it.
-
-- Tracking: hgl-compiler#1942 (A), hgl-compiler#1951 (B)
-- Next: A's `run_plan` (#1950), B's stage 3 (#2016).
 
 ## hgraph
 
