@@ -1,6 +1,6 @@
 # Agent working rules
 
-Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-15. Each rule
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-20. Each rule
 was set or confirmed by the owner. Member repositories keep their own rules;
 these apply to work across them.
 
@@ -12,7 +12,8 @@ these apply to work across them.
 - A language rule holds everywhere it can. Do not propose a construct-scoped
   variant. If "apply uniformly" has two coherent readings, or needs carve-outs
   elsewhere, ask; prefer the reading with none.
-- A design that the owner commissioned, that passed its cross-family reviews,
+- A design that the owner commissioned, that passed the reviews the rule in
+  force requires,
   and that has no open owner question goes straight to implementation.
 - Fix forward. Revert only when a change is fundamentally wrong and its fix
   would largely remove it.
@@ -59,7 +60,7 @@ these apply to work across them.
 - Land reviewed pull requests together: merge those ready in one repository
   into one batch at their reviewed heads, gate the batch once on the exact
   merge tree, and land it as one (owner 2026-12-11: "This was something I had
-  been asking for"). A reviewer from another family reviews the batch itself:
+  been asking for"). A reviewer the review rule in force allows reviews the batch itself:
   how its members interact, and every hand resolution. A member's own review
   carries only when `main`'s changes since its review touch none of its files
   and no global path.
@@ -78,8 +79,10 @@ these apply to work across them.
 ## Reviews
 
 - Which families review whom is a situational rule the owner sets and changes
-  with capacity: a final from another family, or the same family when that
-  family's availability calls for it. Follow the rule in force.
+  with capacity: a final from another family, or from the author's own family
+  when availability calls for it. Follow the rule in force (owner 2026-12-20:
+  "The last rule is also dynamic"; "When I run out of availability I may
+  choose to change that rule").
 - A clean receipt binds one exact head. It carries across a merge of `main`
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
@@ -103,11 +106,14 @@ these apply to work across them.
   directly through the forge skill.
 - Fleet tooling stays generic: repositories, hosts, forges, publish targets
   and labels come from configuration, never from code.
-- Rules exist to keep the fleet flexible to the situation. Tooling enforces
-  the rule in force, read as data; it checks facts (a receipt is authentic, at
-  this head, from this seat, family and model) and never bakes in the rule's
-  current content: model names, families, stage order or caps. A rule change
-  takes one owner step, needs no deploy, and is recorded (hgl-ai#2526).
+- Rules exist to keep the fleet flexible to the situation (owner 2026-12-20:
+  "The point of having rules is to keep things flexible based on situation").
+  Tooling enforces the rule in force, read as data. It checks facts (a receipt
+  is authentic, at this head, with its seat, family, model, runtime and
+  verdict) and treats every runtime alike. It never bakes in the rule's
+  current content: model names, runtimes, families, stage order or caps. A
+  rule change takes one owner step, needs no deploy, and is recorded
+  (hgl-ai#2526; owner: "a real abstraction failure").
 - Put judgement (design, scoping, convergence) on the strongest model; put
   first review rounds on cheaper families; keep the costliest seats for final
   checks.
