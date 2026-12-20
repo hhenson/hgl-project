@@ -77,7 +77,9 @@ these apply to work across them.
 
 ## Reviews
 
-- Review across model families: an author's own family does not review it.
+- Which families review whom is a situational rule the owner sets and changes
+  with capacity: a final from another family, or the same family when that
+  family's availability calls for it. Follow the rule in force.
 - A clean receipt binds one exact head. It carries across a merge of `main`
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
@@ -101,6 +103,11 @@ these apply to work across them.
   directly through the forge skill.
 - Fleet tooling stays generic: repositories, hosts, forges, publish targets
   and labels come from configuration, never from code.
+- Rules exist to keep the fleet flexible to the situation. Tooling enforces
+  the rule in force, read as data; it checks facts (a receipt is authentic, at
+  this head, from this seat, family and model) and never bakes in the rule's
+  current content: model names, families, stage order or caps. A rule change
+  takes one owner step, needs no deploy, and is recorded (hgl-ai#2526).
 - Put judgement (design, scoping, convergence) on the strongest model; put
   first review rounds on cheaper families; keep the costliest seats for final
   checks.
