@@ -87,6 +87,10 @@ these apply to work across them.
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
   change what a reviewed edit means; it needs a merge-only review.
+- Review starts at a pull request's first push, alongside its builds, not
+  after them (owner, 2026-12-20). The land still needs both the clean review
+  and the passing builds at the same head. A fix for a build failure gets a
+  focused re-review.
 - Re-reviews are focused: the open findings plus the diff since the reviewed
   head. Reviewers read build results; they do not run builds.
 - A reviewer may propose a follow-up issue instead of growing a pull request.
