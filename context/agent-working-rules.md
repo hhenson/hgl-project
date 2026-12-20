@@ -57,6 +57,15 @@ these apply to work across them.
   macOS targets are arm64 only.
 - Remove a change's worktrees, builds and caches once it lands.
 - A recurring error gets a tooling or consistency fix, not a workaround.
+- A passing gate carries across `main` changes that touch nothing the pull
+  request builds or checks against. In hgl-ai, v3 units and the kit build in
+  their own workspaces: a unit's gate carries across `crates/` source edits
+  and across landings of other units. A unit needs a fresh gate when the kit
+  or contracts change ahead of it, and a kit change needs one when a unit
+  that uses the kit lands ahead of it. A `crates/` gate carries across
+  changes only under `units/` or `kit/`. A shared input that a check reads,
+  such as the root `Cargo.lock` or `recipes/`, counts as a change to that
+  check (owner, 2026-12-20).
 - Land reviewed pull requests together: merge those ready in one repository
   into one batch at their reviewed heads, gate the batch once on the exact
   merge tree, and land it as one (owner 2026-12-11: "This was something I had
@@ -87,6 +96,10 @@ these apply to work across them.
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
   change what a reviewed edit means; it needs a merge-only review.
+- Review starts at a pull request's first push, alongside its builds, not
+  after them (owner, 2026-12-20). The land still needs both the clean review
+  and the passing builds at the same head. A fix for a build failure gets a
+  focused re-review.
 - Re-reviews are focused: the open findings plus the diff since the reviewed
   head. Reviewers read build results; they do not run builds.
 - A reviewer may propose a follow-up issue instead of growing a pull request.
