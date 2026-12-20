@@ -57,6 +57,12 @@ these apply to work across them.
   macOS targets are arm64 only.
 - Remove a change's worktrees, builds and caches once it lands.
 - A recurring error gets a tooling or consistency fix, not a workaround.
+- A passing gate carries across `main` changes that touch nothing the pull
+  request builds against. In hgl-ai, v3 units and the kit build in their own
+  workspaces: a unit's gate carries across changes outside `units/`, `kit/`
+  and `contracts/` and across other units' landings, and a `crates/` gate
+  carries across v3-only changes. A kit or contracts change ahead needs a
+  fresh gate (owner, 2026-12-20).
 - Land reviewed pull requests together: merge those ready in one repository
   into one batch at their reviewed heads, gate the batch once on the exact
   merge tree, and land it as one (owner 2026-12-11: "This was something I had
