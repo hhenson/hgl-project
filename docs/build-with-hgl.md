@@ -18,10 +18,14 @@ is not an implemented compiler feature.
 ## Check the version and run a small example
 
 Pick an [HGL compiler release](https://github.com/hhenson/hgl-compiler/releases)
-for your host. Use its paired specification and core revisions (FND-11) and
-its bundled hgraph SDK for native tests. Check `hgl --version`. If Context7
-serves a different version, verify the rule at the pinned source. Preserve
-**Agreed** and **Proposed** labels; a passing example does not settle a proposal.
+for your host. Confirm the compiler version with `hgl --version` and use the
+bundled hgraph SDK for native tests.
+
+In the compiler repository, select the matching release tag and follow the
+`spec/hgl_spec` and `spec/hgl_core` submodule links to the paired specification
+and core commits (FND-11). If Context7 serves a different revision, verify
+the rule at the pinned commit. Preserve **Agreed** and **Proposed** labels.
+A passing example does not settle a proposal.
 
 A small starting point is the [2026.12.7 quote withdrawal fixture](https://github.com/hhenson/hgl-compiler/blob/2026.12.7/docs/releases/2026.12.7/quotes.hgl).
 With that release's compiler on your path, run from the fixture's directory:
