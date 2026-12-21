@@ -10,9 +10,12 @@ This site follows the member revisions named by the workspace's `projects.toml`
 Historical projects and audit records are not part of the published
 specification.
 
+[Build with HGL](build-with-hgl.md) is the starting point for writing and testing programs.
+
 ```{toctree}
 :maxdepth: 3
 
+Build with HGL <build-with-hgl.md>
 Foundation <reference/FOUNDATION.md>
 Language <reference/hgl_spec/README.md>
 Core <reference/hgl_core/README.md>
