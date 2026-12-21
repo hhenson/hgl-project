@@ -3,6 +3,9 @@
 HGL is a language for temporal computation. This workspace brings its
 specification, mandatory core, standard library, compiler, and Rust runtime together.
 
+**New to HGL?** [Build with HGL](docs/build-with-hgl.md) routes you to the right
+reference and gives you a small example to check and run.
+
 | Repository | Owns |
 | --- | --- |
 | [hgl_spec](https://github.com/hhenson/hgl_spec) | Language, runtime concepts, and testing specifications; explanations |

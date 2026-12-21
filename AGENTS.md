@@ -1,5 +1,8 @@
 # Project rules
 
+For writing or testing HGL programs, start with [Build with HGL](docs/build-with-hgl.md).
+Use the exact Context7 ID for the owning repository and confirm the compiler/spec/core pair.
+
 - Work on the forge. GitHub is only the public mirror and the release target;
   do not open pull requests or issues there.
 - Before every push, check the branch's pull request on the forge. If it is
