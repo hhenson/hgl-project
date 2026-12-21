@@ -18,6 +18,7 @@ specification.
 Build with HGL <build-with-hgl.md>
 Foundation <reference/FOUNDATION.md>
 Language <reference/hgl_spec/README.md>
+Language status <reference/language-status.md>
 Core <reference/hgl_core/README.md>
 Standard library <reference/hgl_std/README.md>
 ```
