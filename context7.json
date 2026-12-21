@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "HGL Project Guide",
+  "description": "Entry point for using HGL. Routes language, core, standard library, and compiler questions to their owning repositories.",
+  "rules": [
+    "Use /hhenson/hgl_spec for language semantics, /hhenson/hgl_core for the mandatory contract, /hhenson/hgl_std for optional APIs, and /hhenson/hgl-compiler for the CLI and target support.",
+    "Preserve Agreed and Proposed labels. Check the spec and core paired with the selected compiler release.",
+    "A displayed example is not an executed test. Require the expected named executable cases to report passed."
+  ],
+  "excludeFolders": [
+    "context",
+    "docs/reference"
+  ]
+}
