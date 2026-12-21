@@ -24,6 +24,7 @@ DECLARATION = re.compile(
 )
 STATES = ("unscheduled", "planned", "partial", "done")
 COMPILER = {"lexer", "parser", "analyser", "lowering"}
+RUNTIME = {"hgraph", "transpiler"}
 STAGE = re.compile(r"^([a-z, ]+): (done|partial|planned|unscheduled)\s*$")
 
 
@@ -95,14 +96,14 @@ def support(markdown):
         for line in body.splitlines():
             match = STAGE.fullmatch(line)
             if match:
-                for stage in re.findall("[a-z]+", match[1]):
+                for stage in re.split(r",\s*|\s+and\s+", match[1]):
                     stages[stage].append(match[2])
 
         def least(names):
             return min((s for name in names for s in stages[name]),
                        key=STATES.index, default="unscheduled")
 
-        result[key] = Support(least(COMPILER), least(["hgraph"]))
+        result[key] = Support(least(COMPILER), least(RUNTIME))
     return result
 
 
@@ -270,7 +271,8 @@ def render(items, now):
         out.append(counts(f"[{chapter}](#status-{group[0].key.lower()})", group))
     out.extend([
         "", "Compiler shows the least complete listed stage among lexer, parser, analyser "
-        "and lowering. Runtime shows hgraph. Missing entries read unscheduled. "
+        "and lowering. Runtime shows hgraph, called `transpiler` in older tables. "
+        "Missing entries read unscheduled. "
         "Follow a partial cell for remaining work.", "",
         "Epoch complete marks the first month both columns read done. Stable requires "
         "an agreed rule with both done and no change to its text, label or support "

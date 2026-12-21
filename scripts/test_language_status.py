@@ -1,6 +1,8 @@
-"""Scripted rule snapshots and calendar epochs. No member checkouts required."""
+"""Scripted rule snapshots and calendar epochs, plus a check of the compiler pin."""
 
 from datetime import datetime
+from pathlib import Path
+import tomllib
 import unittest
 
 from language_status import History, Row, Rule, Support, commit_epoch, render, rules, support, title
@@ -62,7 +64,7 @@ Unrelated example.
 lexer: done
 parser: partial
 analyser: done
-lowering, transpiler: planned
+lowering, optimiser: planned
 hgraph: partial
 - Left: parser: unscheduled
 
@@ -70,7 +72,7 @@ hgraph: partial
 lowering and hgraph: done
 runner: unscheduled
 ## TYPE-3
-transpiler: done
+driver: done
 ## TYPE-4
 lexer: done
 analyser: unscheduled
@@ -83,8 +85,45 @@ hgraph: done
             "TYPE-4": Support("unscheduled", "done"),
         })
 
+    def test_2026_12_3_runtime_count(self):
+        root = Path(__file__).resolve().parents[1]
+        with (root / "projects.toml").open("rb") as stream:
+            projects = tomllib.load(stream)["project"]
+        compiler = next(p for p in projects if p["name"] == "hgl-compiler")
+        tables = root / compiler["path"] / "docs/rules"
+        if compiler.get("ref") != "480102a3367ea6571e01cf2f44638ab769ae3036" or not tables.is_dir():
+            self.skipTest("Requires the 2026.12.3 compiler checkout")
+        done = {key for path in tables.glob("*.md")
+                for key, entry in support(path.read_text(encoding="utf-8")).items()
+                if entry.runtime == "done"}
+        self.assertEqual(len(done), 96)
+
 
 class EpochTest(unittest.TestCase):
+    def test_transpiler_rename_preserves_completion(self):
+        legacy = """## CTRL-2
+transpiler: partial
+## CTRL-3
+analyser: done
+transpiler: done
+## CTRL-4
+lowering, transpiler: done
+## CTRL-5
+lowering and transpiler: partial
+"""
+        entries = support(legacy)
+        self.assertEqual(entries, {
+            "CTRL-2": Support("unscheduled", "partial"),
+            "CTRL-3": Support("done", "done"),
+            "CTRL-4": Support("done", "done"),
+            "CTRL-5": Support("partial", "partial"),
+        })
+        tables = History()
+        tables.record("2026.11", {"control": entries})
+        tables.record("2026.12", {"control": support(legacy.replace("transpiler", "hgraph"))})
+        self.assertEqual(tables.first, {"CTRL-3": "2026.11", "CTRL-4": "2026.11"})
+        self.assertEqual(tables.changed["CTRL-4"], "2026.11")
+
     def test_commit_month_and_stability_use_utc(self):
         for local, expected, stable in [
             ("2026-12-01T00:30:00+08:00", "2026.11", True),
