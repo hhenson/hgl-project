@@ -1,6 +1,6 @@
 # Agent working rules
 
-Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-15. Each rule
+Lessons from running the HGL agent fleet, 2026-11-23 to 2026-12-20. Each rule
 was set or confirmed by the owner. Member repositories keep their own rules;
 these apply to work across them.
 
@@ -12,7 +12,8 @@ these apply to work across them.
 - A language rule holds everywhere it can. Do not propose a construct-scoped
   variant. If "apply uniformly" has two coherent readings, or needs carve-outs
   elsewhere, ask; prefer the reading with none.
-- A design that the owner commissioned, that passed its cross-family reviews,
+- A design that the owner commissioned, that passed the reviews the rule in
+  force requires,
   and that has no open owner question goes straight to implementation.
 - Fix forward. Revert only when a change is fundamentally wrong and its fix
   would largely remove it.
@@ -56,10 +57,19 @@ these apply to work across them.
   macOS targets are arm64 only.
 - Remove a change's worktrees, builds and caches once it lands.
 - A recurring error gets a tooling or consistency fix, not a workaround.
+- A passing gate carries across `main` changes that touch nothing the pull
+  request builds or checks against. In hgl-ai, v3 units and the kit build in
+  their own workspaces: a unit's gate carries across `crates/` source edits
+  and across landings of other units. A unit needs a fresh gate when the kit
+  or contracts change ahead of it, and a kit change needs one when a unit
+  that uses the kit lands ahead of it. A `crates/` gate carries across
+  changes only under `units/` or `kit/`. A shared input that a check reads,
+  such as the root `Cargo.lock` or `recipes/`, counts as a change to that
+  check (owner, 2026-12-20).
 - Land reviewed pull requests together: merge those ready in one repository
   into one batch at their reviewed heads, gate the batch once on the exact
   merge tree, and land it as one (owner 2026-12-11: "This was something I had
-  been asking for"). A reviewer from another family reviews the batch itself:
+  been asking for"). A reviewer the review rule in force allows reviews the batch itself:
   how its members interact, and every hand resolution. A member's own review
   carries only when `main`'s changes since its review touch none of its files
   and no global path.
@@ -77,11 +87,19 @@ these apply to work across them.
 
 ## Reviews
 
-- Review across model families: an author's own family does not review it.
+- Which families review whom is a situational rule the owner sets and changes
+  with capacity: a final from another family, or from the author's own family
+  when availability calls for it. Follow the rule in force (owner 2026-12-20:
+  "The last rule is also dynamic"; "When I run out of availability I may
+  choose to change that rule").
 - A clean receipt binds one exact head. It carries across a merge of `main`
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
   change what a reviewed edit means; it needs a merge-only review.
+- Review starts at a pull request's first push, alongside its builds, not
+  after them (owner, 2026-12-20). The land still needs both the clean review
+  and the passing builds at the same head. A fix for a build failure gets a
+  focused re-review.
 - Re-reviews are focused: the open findings plus the diff since the reviewed
   head. Reviewers read build results; they do not run builds.
 - A reviewer may propose a follow-up issue instead of growing a pull request.
@@ -101,6 +119,14 @@ these apply to work across them.
   directly through the forge skill.
 - Fleet tooling stays generic: repositories, hosts, forges, publish targets
   and labels come from configuration, never from code.
+- Rules exist to keep the fleet flexible to the situation (owner 2026-12-20:
+  "The point of having rules is to keep things flexible based on situation").
+  Tooling enforces the rule in force, read as data. It checks facts (a receipt
+  is authentic, at this head, with its seat, family, model, runtime and
+  verdict) and treats every runtime alike. It never bakes in the rule's
+  current content: model names, runtimes, families, stage order or caps. A
+  rule change takes one owner step, needs no deploy, and is recorded
+  (hgl-ai#2526; owner: "a real abstraction failure").
 - Put judgement (design, scoping, convergence) on the strongest model; put
   first review rounds on cheaper families; keep the costliest seats for final
   checks.

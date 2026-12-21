@@ -12,7 +12,8 @@ specification, mandatory core, standard library, compiler, and Rust runtime toge
 | [hgl-runtime](https://github.com/hhenson/hgl-runtime) | Rust graph execution engine and native support for HGL core |
 | [hgl-ai](https://github.com/hhenson/hgl-ai) | Coordination of the agent fleet across hosts: hub, bridge, coordinator, owner console |
 
-Start with the [foundation charter](FOUNDATION.md). Historical context stays
+Start with the [foundation charter](FOUNDATION.md) and the [roadmap](ROADMAP.md) of core
+objectives and design themes. Historical context stays
 in [existing work](context/existing-work.md); member repositories stand alone.
 Track [open decisions](https://github.com/hhenson/hgl-project/issues/2) in issues.
 [Libraries](LIBRARIES.md) says how a project names and fetches its libraries.
