@@ -1,15 +1,15 @@
 # Publishing the specification
 
 Read the Docs builds the public specification from `hhenson/hgl-project`.
-The wrapper lists `hgl_spec`, `hgl_core`, and `hgl_std` in `projects.toml`;
-the build publishes their `main` unless a project sets a `ref`. Member Markdown remains
+The wrapper lists `hgl_spec`, `hgl_core`, `hgl_std` and `hgl-compiler` in `projects.toml`.
+The build follows `main` unless a project sets a `ref`. Member Markdown remains
 authoritative. Build configuration and generated navigation live in this
 wrapper, so member repositories need no publishing code.
 
 ## Local preview
 
 ```sh
-scripts/checkout hgl_spec hgl_core hgl_std
+scripts/checkout hgl_spec hgl_core hgl_std hgl-compiler
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install -r docs/requirements.txt
 .venv-docs/bin/python -m sphinx -n -W --keep-going docs build/docs/html
@@ -19,6 +19,12 @@ python3 -m http.server --directory build/docs/html 8000
 Open `http://localhost:8000`. `docs/reference/` is generated from the member
 checkouts, with local cross-repository links and navigation. Do not edit or
 commit it. History, audit material, agent rules, and wrapper context are excluded.
+
+Sphinx runs `scripts/language_status.py` after staging the pages. It needs full
+member histories. The first definition and first completed entry use commit
+months across all ancestors. Stability tracks changes along the first-parent
+history through the last full calendar month and the current month (UTC).
+Run `python3 -m unittest discover -s scripts` for the generator tests.
 
 ## Read the Docs project
 
