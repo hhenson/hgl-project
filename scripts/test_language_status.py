@@ -1,8 +1,9 @@
 """Scripted rule snapshots and calendar epochs. No member checkouts required."""
 
+from datetime import datetime
 import unittest
 
-from language_status import History, Row, Rule, Support, render, rules, support, title
+from language_status import History, Row, Rule, Support, commit_epoch, render, rules, support, title
 
 
 class ParsingTest(unittest.TestCase):
@@ -41,6 +42,21 @@ Unrelated example.
         self.assertEqual(title(parsed["TYPE-7"].text), "Older heading")
         self.assertEqual(title("Proposed: the `...` of [a | b](#terms). More."), r"the ... of a \| b")
 
+    def test_sibling_headings_restore_enclosing_status(self):
+        parsed = rules("""## Agreed
+### Proposed
+#### New operations
+- **X-1.** First.
+#### Reviewed
+- **X-2.** Second.
+#### More operations
+- **X-3.** Third.
+### Existing operations
+- **X-4.** Fourth.
+""")
+        self.assertEqual([r.label for r in parsed.values()],
+                         ["Proposed", "Reviewed", "Proposed", "Agreed"])
+
     def test_only_listed_stages_count(self):
         parsed = support("""## TYPE-1
 lexer: done
@@ -69,6 +85,19 @@ hgraph: done
 
 
 class EpochTest(unittest.TestCase):
+    def test_commit_month_and_stability_use_utc(self):
+        for local, expected, stable in [
+            ("2026-12-01T00:30:00+08:00", "2026.11", True),
+            ("2026-11-30T23:30:00-08:00", "2026.12", False),
+        ]:
+            with self.subTest(local=local):
+                timestamp = int(datetime.fromisoformat(local).timestamp())
+                changed = commit_epoch(str(timestamp))
+                self.assertEqual(changed, expected)
+                row = Row("X-1", Rule("Agreed", "Text.", "Types", 1), "spec", "2026.09",
+                          Support("done", "done"), "table", "2026.09", changed)
+                self.assertEqual(row.stable("2027.01"), stable)
+
     def test_first_definition_and_changes_follow_rule_across_moves(self):
         spec = History()
         original = rules("- **X-1.** Text.")

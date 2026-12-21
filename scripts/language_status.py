@@ -16,6 +16,7 @@ ID = r"[A-Z]+-[0-9]+"
 # Older chapter revisions also put a short title inside the bold span.
 HEAD = re.compile(rf"^- \*\*({ID})(?:\. | — |\.\*\* )")
 LABEL = re.compile(r"^(Agreed|Proposed|Reviewed):\s*")
+HEADING = re.compile(r"^(#{2,6})\s+(?:(Proposed|Agreed|Reviewed)\b)?")
 # Some mixed chapters label an ID or range in prose before the list.
 DECLARATION = re.compile(
     r"(?:^|[.:] )([A-Z]+)-(\d+)(?: (?:to|through) \1-(\d+))?"
@@ -55,13 +56,14 @@ def rules(markdown):
         declarations[family].append((int(first), int(last or first), label.title()))
     default = "Proposed" if re.search(r"^Status: proposed\b", markdown, re.M) else "Agreed"
     result = {}
-    section = default
+    sections = [(0, default)]
     for i, line in enumerate(lines):
-        if line.startswith("##"):
-            if line.startswith("## "):
-                section = default
-            if heading := re.match(r"^##+ (Proposed|Agreed|Reviewed)\b", line):
-                section = heading[1]
+        if heading := HEADING.match(line):
+            level = len(heading[1])
+            while sections[-1][0] >= level:
+                sections.pop()
+            if heading[2]:
+                sections.append((level, heading[2]))
         head = HEAD.match(line)
         if not head:
             continue
@@ -72,7 +74,7 @@ def rules(markdown):
         body = "\n".join([line[head.end():], *lines[i + 1:end]]).rstrip()
         if not head[0].endswith(".** "):
             body = body.replace(".**", ".", 1)
-        label = section
+        label = sections[-1][1]
         family, number = key.split("-")
         for first, last, status in declarations[family]:
             if first <= int(number) <= last:
@@ -127,12 +129,16 @@ def git(repo, *args):
     return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
 
 
+def commit_epoch(timestamp):
+    return datetime.fromtimestamp(int(timestamp), timezone.utc).strftime("%Y.%m")
+
+
 def history(repo, revision, directory, parse):
     """Read changed blobs in batches, without switching branches or walking submodules."""
     mainline = set(git(repo, "rev-list", "--first-parent", revision).splitlines())
     log = git(repo, "log", "--reverse", "--topo-order", "--full-history",
               "--diff-merges=first-parent", "--raw", "--no-renames", "--no-abbrev",
-              "--format=%H %cs", revision, "--", f":(glob){directory}/*.md")
+              "--format=%H %ct", revision, "--", f":(glob){directory}/*.md")
     result = History()
     with subprocess.Popen(["git", "cat-file", "--batch"], cwd=repo,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as batch:
@@ -157,8 +163,8 @@ def history(repo, revision, directory, parse):
                 if updates:
                     result.record(epoch, updates, commit in mainline)
                     updates = {}
-                commit, date = line.split()
-                epoch = date[:7].replace("-", ".")
+                commit, timestamp = line.split()
+                epoch = commit_epoch(timestamp)
         if updates:
             result.record(epoch, updates, commit in mainline)
     if batch.returncode or not any(result.files.values()):
@@ -168,8 +174,11 @@ def history(repo, revision, directory, parse):
 
 def member(root, project, directory, parse):
     repo = root / project["path"]
-    if not (repo / ".git").exists() or git(repo, "rev-parse", "--is-shallow-repository") == "true":
-        raise RuntimeError(f"Need a full checkout of {project['name']}. Run scripts/checkout")
+    if not (repo / ".git").exists():
+        raise RuntimeError(f"Missing {project['name']}. Run scripts/checkout")
+    if git(repo, "rev-parse", "--is-shallow-repository") == "true":
+        raise RuntimeError(f"{project['name']} is shallow. "
+                           f"Run git fetch --unshallow origin in {project['path']}.")
     revision = git(repo, "rev-parse", "HEAD")
     ref = project.get("ref", "main")
     if git(repo, "rev-parse", f"{ref}^{{commit}}") != revision:
