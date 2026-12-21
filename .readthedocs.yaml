@@ -6,7 +6,7 @@ build:
     python: "3.13"
   jobs:
     post_checkout:
-      - python3 scripts/checkout hgl_spec hgl_core hgl_std
+      - python3 scripts/checkout hgl_spec hgl_core hgl_std hgl-compiler
 
 python:
   install:

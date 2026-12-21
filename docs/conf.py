@@ -3,11 +3,15 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+site = Path(__file__).resolve().parent
+sys.path.insert(0, str(site))
+sys.path.insert(0, str(site.parent / "scripts"))
 
 from hgl_docs import prepare_sources, setup  # noqa: E402,F401
+import language_status  # noqa: E402
 
-prepare_sources(Path(__file__).resolve().parent)
+prepare_sources(site)
+language_status.generate(site)
 
 project = "HGL specification"
 author = "HGL contributors"
