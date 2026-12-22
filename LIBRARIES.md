@@ -1,6 +1,6 @@
 # Libraries
 
-Date: 2026-12-19. Status: LIB-1 to LIB-15 agreed by the owner on 2026-12-18,
+Date: 2026-12-22. Status: LIB-1 to LIB-15 agreed by the owner on 2026-12-18,
 and LIB-16 on 2026-12-19. The records are on the forge: `hgl_std` issue 32,
 comment 83974 (LIB-1), `hgl-project` issue 401, comment 84559 (LIB-2 to
 LIB-5), comment 85508 (what LIB-1, LIB-9 and LIB-12 say of a library's own
@@ -10,8 +10,14 @@ libraries), comment 85536
 with no error), and `hgl-project` issue 404, comment 86504 (LIB-16: every
 module of a library starts with the library's name, the standard library is
 `std` and a repository's name is not a library's name, and a library's file
-in another library's module or in `core` is refused). Not agreed by the
-owner, and the architect's working design. Of 2026-12-19, the four readings
+in another library's module or in `core` is refused). LIB-15a to LIB-15g, a
+library's native code, agreed by the owner on 2026-12-21: `hgl-project` issue
+417 (Q2 to Q5) and `hgl-compiler` issue 2106 (Q6). Each quotes its record:
+the owner's words for Q2 to Q5, and for Q6 the designer's account of the live
+discussion, which quotes none of his words. Not agreed by the
+owner, and the architect's working design. Of 2026-12-22: LIB-15h to
+LIB-15j, under Proposed, and one reading of Q2 in LIB-15a, that `native/` is
+beside the manifest. Of 2026-12-19, the four readings
 of comment 86504 in LIB-16: a name is one identifier, the rule is on
 `source` and not on `tests`, it holds for the project where the project is a
 library, and the project names no module under the name of a library of its
@@ -162,8 +168,52 @@ library, `std`, is the first library.
   so `std = "RELEASE"` needs no address. An entry that gives `std` an address
   or a path uses that. A program that uses a `std` module in a project that
   does not name `std` is told to run `hgl add std`.
-- **LIB-15 — Not covered.** A library with native code, and more
-  than one library in a repository.
+- **LIB-15 — Native code.** A provider is a library's native code for one
+  target. LIB-15a to LIB-15g hold for a library that has one. More than one
+  library in a repository is not covered.
+  - **LIB-15a — The directory.** A library holds the provider for a target
+    under `native/TARGET/`, beside its `hgl.toml`. TARGET is the compiler
+    target's name: `native/hgraph/`. For the module `std.socket` the files
+    are `native/hgraph/std/socket.hpp` and `native/hgraph/std/socket.cpp`.
+    The directory selects nothing: the target is selected explicitly, with no
+    search and no fallback (NATIVE-4 of `hgl_spec`). Owner, Q2: "we go with
+    the hgraph as suggested".
+  - **LIB-15b — Source, built with the program.** `hgl build`,
+    `hgl test --target hgraph` and `hgl run` compile the selected provider's
+    source and link it with the program. There is no prebuilt provider.
+    Owner, Q3: "For now, we ship source and require a build. I want to change
+    that eventually but that will be a later phase."
+  - **LIB-15c — External packages.** A library names its external native
+    dependencies in its `hgl.toml`. The build finds them as installed system
+    packages. The library does not vendor them. Owner, Q4: "Putting external
+    deps into the hgl.toml makes sense."
+  - **LIB-15d — The lock.** For a fetched library, `hgl add` pins the digest
+    of the provider's source in `hgl.lock`, beside the HGL. The commit of
+    LIB-10 stays. Owner, Q5: "Go with suggestion for now." The suggestion, in
+    the record: "`hgl add` pins the provider source digest in `hgl.lock`
+    alongside the HGL."
+  - **LIB-15e — The header.** `hgl prepare` writes a minimal, marked,
+    deterministic header from the checked declaration, and the author commits
+    it beside the provider. It refreshes only a marked header and reports a
+    collision with a handwritten one. It creates the `.cpp` once, where there
+    is none, and changes no byte of one that exists. It writes nothing to a
+    fetched library (LIB-11). Record, Q6, Authoring: "Refresh only a marked
+    header. Report a collision with a handwritten header. Create the `.cpp`
+    stub once if absent. Preserve every byte of an existing implementation."
+  - **LIB-15f — The build's check.** A build makes the same header in memory,
+    with the same generator, and compares it byte for byte with the committed
+    one before it compiles the provider. It compiles against the committed
+    file. A header that is missing, stale or edited by hand fails the build,
+    which names the file and the declaration and says to run `hgl prepare`.
+    A build writes no header, to the source tree or to its output. Record,
+    Q6, Building: "Compare its output byte for byte with the committed header
+    before compiling the provider." "A missing, stale or hand-edited header
+    fails the build."
+  - **LIB-15g — Before the program runs.** A signature that does not match, a
+    missing provider and an unimplemented stub are rejected before the
+    program runs. Checking the interface alone loads no provider (NATIVE-1,
+    NATIVE-7). Record, Q6, Before execution: "Reject a signature mismatch, a
+    missing provider or an unimplemented stub before the program runs."
 - **LIB-16 — A library's modules.** A library's name is one name of a module
   path (`IDENTIFIER`, UNIT-1 of `hgl_spec`): `pricing`, not `acme.pricing`
   and not `hgl-pricing`. It is the `name` of the library's manifest and
@@ -180,6 +230,21 @@ library, `std`, is the first library.
   a library of the build. One that does is refused, and the library is named.
   The source of a project whose manifest has no `[library]` may hold files of
   `core`. Given a root, nothing of this is checked (LIB-12).
+
+## Proposed
+
+Not agreed by the owner. Each names whose it is and its record.
+
+- **LIB-15h — The header's format.** Proposed, the architect's (`hgl-compiler`
+  issue 2106, comment 110340). The header carries a format number, and a
+  compiler keeps accepting earlier formats.
+- **LIB-15i — The stub.** Proposed, the architect's (the same comment). The
+  stub that `hgl prepare` creates holds no definitions, so an unimplemented
+  function fails the build.
+- **LIB-15j — A `path` library.** Proposed, the designer's (`hgl-project`
+  issue 417, the designer's proposals). For a `path` library, a digest of the
+  selected provider's source and build settings decides whether build output
+  is reused. It is not in `hgl.lock`.
 
 ## Example
 
@@ -305,3 +370,25 @@ The address (LIB-9): if the project named std at a mirror, by
 `{ git = "https://git.example.com/mirror/hgl_std", release = "2026.12.1" }`,
 std 2026.12.3 would be fetched from the mirror, though pricing names std
 with no address.
+
+A library with native code (LIB-15a, LIB-15e to LIB-15g). The tree of std,
+whose module `std.socket` declares natives:
+
+```text
+hgl.toml
+hgl/std/socket.hgl
+native/hgraph/std/socket.hpp    # written by hgl prepare, committed
+native/hgraph/std/socket.cpp    # the author's
+```
+
+```text
+hgl prepare, no socket.hpp or socket.cpp              both are written
+hgl prepare, a marked socket.hpp                      refreshed
+hgl prepare, a handwritten socket.hpp                 a collision is reported
+hgl prepare, a socket.cpp                             no byte of it is changed
+hgl prepare, the tree is a fetched library            nothing is written
+a build, socket.hpp as hgl prepare writes it          taken: socket.cpp is compiled and linked with the program
+a build, socket.hpp missing, stale or hand-edited     refused: the file and the declaration are named, run hgl prepare
+a build, a native of std.socket not implemented       refused before the program runs
+hgl check                                             loads no provider
+```
