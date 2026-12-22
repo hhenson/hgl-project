@@ -199,19 +199,17 @@ library, `std`, is the first library.
     the record: "`hgl add` pins the provider source digest in `hgl.lock`
     alongside the HGL." The architect's reading (`hgl-compiler` issue 2356),
     not the owner's words: `hgl fetch` and `hgl update` write the digest as
-    `hgl add` does. `hgl add` and `hgl update` write the lock by `hgl fetch`
-    (LIB-12), and the digest is of the tree at the entry's commit, so the
-    same manifests still give the same lock (LIB-10).
+    `hgl add` does. The provider's source is that of the entry's commit, and
+    the same manifests still give the same lock (LIB-10).
   - **LIB-15e — The header.** `hgl prepare` writes a minimal, marked,
     deterministic header from the checked declaration and the selected part,
     and the author commits it beside the provider. It refreshes only a marked
-    header and reports a collision with a handwritten one. For `hgraph` the
-    provider's source is the `.cpp` of LIB-15a: `hgl prepare` creates it
-    once, as a stub, where there is none, and changes no byte of one that
-    exists. It writes nothing to a fetched library (LIB-11). Record, Q6,
-    Authoring: "Refresh only a marked header. Report a collision with a
-    handwritten header. Create the `.cpp` stub once if absent. Preserve every
-    byte of an existing implementation."
+    header and reports a collision with a handwritten one. For `hgraph` it
+    also creates a `.cpp` beside the header once, as a stub, where there is
+    none, and changes no byte of one that exists. It writes nothing to a
+    fetched library (LIB-11). Record, Q6, Authoring: "Refresh only a marked
+    header. Report a collision with a handwritten header. Create the `.cpp`
+    stub once if absent. Preserve every byte of an existing implementation."
   - **LIB-15f — The build's check.** A build makes the same header in memory,
     with the same generator, from the checked declaration and the selected
     part. It compares it byte for byte with the committed one before it
