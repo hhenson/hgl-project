@@ -1,0 +1,36 @@
+# How hgl-project is built on v3 (hgl-ai#3535, hgl-ai#3547). There is no v2 recipe.
+# The check this repository has is the unit tests in scripts/ (docs/publishing.md):
+# tests.toml runs them on what this step packs. Nothing is tested here.
+repo = "hgl-project"
+unit = "repository"
+
+# The builder packs scripts/ and tests.toml itself. This step packs the other file the
+# tests read, projects.toml, and the program that the test step starts: the tester
+# starts a program by its path, never by a name on PATH.
+[[step]]
+name = "test-inputs"
+run = '''
+set -eu
+out="$HGL_AI_BUILD_DIR/test-inputs"
+rm -rf "$out"
+mkdir -p "$out"
+cp projects.toml "$out/"
+cat > "$out/run-tests" <<'EOF'
+#!/bin/sh
+set -eu
+exec python3 -B - <<'PY'
+import sys, unittest
+if sys.version_info < (3, 11):
+    sys.exit("ERROR: these tests need Python 3.11 or later, found " + sys.version.split()[0])
+suite = unittest.defaultTestLoader.discover("scripts")
+if not suite.countTestCases():
+    sys.exit("ERROR: no tests discovered in scripts/")
+sys.exit(not unittest.TextTestRunner().run(suite).wasSuccessful())
+PY
+EOF
+chmod +x "$out/run-tests"
+tar -cf "$out.tar" -C "$out" projects.toml run-tests
+'''
+platforms = ["linux"]
+needs = ["tool:tar"]
+artifacts = ["$HGL_AI_BUILD_DIR/test-inputs.tar"]

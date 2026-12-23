@@ -1,0 +1,13 @@
+# The release tests of hgl-project on v3 (hgl-ai#3535, hgl-ai#3547), run on scripts/
+# and on what recipe.toml packs. The packed program fails on a Python older than 3.11
+# and on a run that discovers no test.
+repo = "hgl-project"
+unit = "repository"
+
+[[step]]
+name = "scripts"
+run = "tar -xf artifacts/test-inputs/test-inputs.tar && ./run-tests"
+platforms = ["linux"]
+needs = ["tool:python3", "tool:tar"]
+parser = "lines"
+patterns = { error = ['^(ERROR|FAIL): (?P<message>.+)$'] }
