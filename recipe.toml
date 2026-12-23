@@ -18,13 +18,19 @@ cp projects.toml "$out/"
 cat > "$out/run-tests" <<'EOF'
 #!/bin/sh
 set -eu
-exec python3 -B -m unittest discover -s scripts
+exec python3 -B - <<'PY'
+import sys, unittest
+if sys.version_info < (3, 11):
+    sys.exit("ERROR: these tests need Python 3.11 or later, found " + sys.version.split()[0])
+suite = unittest.defaultTestLoader.discover("scripts")
+if not suite.countTestCases():
+    sys.exit("ERROR: no tests discovered in scripts/")
+sys.exit(not unittest.TextTestRunner().run(suite).wasSuccessful())
+PY
 EOF
 chmod +x "$out/run-tests"
 tar -cf "$out.tar" -C "$out" projects.toml run-tests
 '''
 platforms = ["linux"]
 needs = ["tool:tar"]
-memcap_gb = 4
-time = "5m"
 artifacts = ["$HGL_AI_BUILD_DIR/test-inputs.tar"]
