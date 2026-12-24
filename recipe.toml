@@ -22,10 +22,26 @@ exec python3 -B - <<'PY'
 import sys, unittest
 if sys.version_info < (3, 11):
     sys.exit("ERROR: these tests need Python 3.11 or later, found " + sys.version.split()[0])
+class Result(unittest.TextTestResult):
+    # testsRun counts skipped tests, and a skipped class adds a skip that it never counted.
+    passed = 0
+    def addSuccess(self, test):
+        self.passed += 1
+        super().addSuccess(test)
+    def addExpectedFailure(self, test, err):
+        self.passed += 1
+        super().addExpectedFailure(test, err)
+    def addSubTest(self, test, subtest, err):
+        self.passed += err is None
+        super().addSubTest(test, subtest, err)
 suite = unittest.defaultTestLoader.discover("scripts")
 if not suite.countTestCases():
     sys.exit("ERROR: no tests discovered in scripts/")
-sys.exit(not unittest.TextTestRunner().run(suite).wasSuccessful())
+result = unittest.TextTestRunner(resultclass=Result).run(suite)
+if not result.wasSuccessful():
+    sys.exit(1)
+if not result.passed:
+    sys.exit("ERROR: every test in scripts/ was skipped")
 PY
 EOF
 chmod +x "$out/run-tests"
