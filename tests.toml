@@ -1,6 +1,6 @@
 # The release tests of hgl-project on v3 (hgl-ai#3535, hgl-ai#3547), run on scripts/
-# and on what recipe.toml packs. The packed program fails on a Python older than 3.11
-# and on a run that discovers no test.
+# and on what recipe.toml packs. The packed program fails on a Python older than 3.11,
+# on a run that discovers no test and on a run that skips every test.
 repo = "hgl-project"
 unit = "repository"
 
