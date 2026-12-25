@@ -3,7 +3,7 @@
 
 ## Records
 
-- A layer is a memory aid. Where a layer and a record disagree, the record decides, and you open an issue against the layer. [hgl-ai#2445]
+- A layer is a memory aid. Where a layer and a record disagree, the record decides, and you report it: a worker in the `layer` lines of its handoff, any other role in an issue. [hgl-ai#2445]
 - `WRK` rules are in `context/agent-working-rules.md` of hgl-project, and `FND` rules in its `FOUNDATION.md`. [context/agent-working-rules.md, FOUNDATION.md]
 - `ROLE` rules are in `docs/roles.md` of hgl-ai, and `OWN` rules in its `docs/owner.md`. [ROLE-9, OWN-4]
 
@@ -11,6 +11,7 @@
 
 - Search the earlier rulings before you ask the owner. A ruling that states a principle covers every construct that the principle reaches. [WRK-1]
 - Specification text that contradicts a ruling is mended, not asked about again. [WRK-1]
+- What an earlier ruling of the owner, a principle that the owner has set or the specification settles is no question to the owner. Settle it, and say from what. [ROLE-29]
 - What rests on an open decision of the owner waits. Stop at that part, send the question and go on with what does not depend on it. [ROLE-29, hgl-ai#4341]
 - A question to the owner names its options and a suggestion. [WRK-5]
 - An owner's decision is a rule once it is on the forge. Quote it with the handle and the date. [OWN-4, OWN-10]
@@ -23,14 +24,14 @@
 
 ## What belongs where
 
+- A rule stands in one place. Elsewhere, link to it and do not repeat it. [FND-3]
 - HGL is designed as a language. Implementations satisfy its contracts and do not define them. [FND-1]
-- `hgl_spec` owns the concepts of the language and the runtime. `hgl_core` owns the mandatory API, core code and every runtime conformance expectation. `hgl_std` owns optional library behaviour. [FND-2]
+- `hgl_spec` owns the concepts of the language and the runtime. `hgl_core` owns the mandatory API, its runtime contract, core code and every runtime conformance expectation. `hgl_std` owns optional library behaviour. [FND-2]
 - Compilers, engines and target adapters belong to the implementation projects. [FND-2]
 - `hgl_spec` holds documents only. Executable source goes into core or a library. [FND-4]
 - Core holds the minimum that HGL needs. State a requirement as behaviour before you choose a target's symbols. [FND-5]
 - A conformance case observes behaviour. Code for a provider adapts a target and does not change the expectation. [FND-6]
 - A member project explains its contracts without the wrapper or an older project. [FND-7]
-- A compiler release names the `hgl_spec` and `hgl_core` revisions that it implements. [FND-11]
 - The compiler carries core and no library. A project names the libraries that it uses in `hgl.toml`. [FND-13]
 - Tooling does not work out compiler semantics a second time. The compiler reports what it decided. [WRK-28]
 - Do not invent a native API or an HGL spelling to fill an open decision. [AGENTS.md]
@@ -51,7 +52,7 @@
 ## Evidence
 
 - A receipt and a verdict hold for one exact head. A new commit needs new ones, unless the rule in force carries them. [ROLE-9, WRK-22]
-- A change lands only after its gates ran on the `main` that it merges onto. [ROLE-10]
+- A change lands only after its gates ran on the `main` that it merges onto, unless the rule in force carries them. [ROLE-10, WRK-17]
 - Say of every validation what ran, where and at which head. [WRK-38]
 - A P1 finding always blocks. [WRK-25]
 
@@ -64,15 +65,16 @@
 
 ## Glossary
 
+- Finding level: P1, P2 or P3, the gravest first.
 - Forge: the fleet's own git server, with the issues, pull requests and reviews.
-- Gate: the builds and tests that a change has to pass, merged onto the `main` of now, before it lands.
+- Gate: the builds and tests that a change has to pass, merged onto `main`, before it lands.
 - Head: the one commit of a pull request that a statement is about, by its full hash.
 - Landing: the merge of a reviewed head to `main`.
 - Layer: a standing text that a session starts from: the core, a project's or a role's.
 - Member project: a repository that `projects.toml` of the wrapper lists.
 - Ready: the author's statement that a head passes its checks.
 - Receipt: a reviewer's verdict on one head.
-- Ruling: a decision of the owner, in the owner's words, on its issue.
+- Ruling: a decision of the owner, in the owner's words, on its issue. One of the architect's names the architect, and the owner can overturn it.
 - Seat: where a role runs its model.
 - Send-back: the findings of a review or a gate that go back to the author.
 - Sign-off: the architect's agreement to one head.
