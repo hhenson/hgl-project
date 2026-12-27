@@ -54,12 +54,12 @@ by a change to the lines there that name the rule.
 - **WRK-11.** Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
   by moving it, never by widening its timeout.
-- Fleet tooling is Rust unless there is a good reason; Python prototypes
+- **WRK-42.** Fleet tooling is Rust unless there is a good reason; Python prototypes
   (2026-12-08). Python that needs tests to be trusted is a code smell: if it
   cannot be validated at once, it is probably too large (2026-12-27).
-- Test code more complicated than what it tests is probably an issue
+- **WRK-43.** Test code more complicated than what it tests is probably an issue
   (2026-12-27).
-- Before writing, mending or reviewing a checker, model, helper or script, ask
+- **WRK-44.** Before writing, mending or reviewing a checker, model, helper or script, ask
   whether it should exist. When the compiler or a unit already knows the
   answer, take it from there and say where.
 - **WRK-12.** Bound every build and test run in memory and time.
@@ -86,7 +86,7 @@ by a change to the lines there that name the rule.
   how its members interact, and every hand resolution. A member's own review
   carries only when `main`'s changes since its review touch none of its files
   and no global path.
-- Release builds follow the train: one train per project, whole gate, and
+- **WRK-45.** Release builds follow the train: one train per project, whole gate, and
   the next starts only after the current one has landed. A test build checks
   one change against a named list of tests. It never counts for a landing
   and may use spare builder slots beside the train; a waiting release build
