@@ -81,6 +81,13 @@ these apply to work across them.
   how its members interact, and every hand resolution. A member's own review
   carries only when `main`'s changes since its review touch none of its files
   and no global path.
+- Release builds follow the train: one train per project, whole gate, and
+  the next starts only after the current one has landed. A test build checks
+  one change against a named list of tests. It never counts for a landing
+  and may use spare builder slots beside the train; a waiting release build
+  goes first (owner, 2026-12-27). Test builds start once v3's shared train
+  lands compiler changes by itself; until then only the operator starts
+  builds outside the train (hgl-ai#6137).
 - A small change lands in minutes, not an hour. Start the gate with the
   review, gate only what the changed paths affect, and remove hand-offs
   that only wait (hgl-ai#1721).
