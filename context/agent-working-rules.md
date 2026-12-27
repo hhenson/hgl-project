@@ -54,6 +54,14 @@ by a change to the lines there that name the rule.
 - **WRK-11.** Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
   by moving it, never by widening its timeout.
+- Fleet tooling is Rust unless there is a good reason; Python prototypes
+  (2026-12-08). Python that needs tests to be trusted is a code smell: if it
+  cannot be validated at once, it is probably too large (2026-12-27).
+- Test code more complicated than what it tests is probably an issue
+  (2026-12-27).
+- Before writing, mending or reviewing a checker, model, helper or script, ask
+  whether it should exist. When the compiler or a unit already knows the
+  answer, take it from there and say where.
 - **WRK-12.** Bound every build and test run in memory and time.
 - **WRK-13.** Reference an issue a change does not close as "part of #N" or "see #N".
   Closing keywords act across repositories on merge.
@@ -78,6 +86,13 @@ by a change to the lines there that name the rule.
   how its members interact, and every hand resolution. A member's own review
   carries only when `main`'s changes since its review touch none of its files
   and no global path.
+- Release builds follow the train: one train per project, whole gate, and
+  the next starts only after the current one has landed. A test build checks
+  one change against a named list of tests. It never counts for a landing
+  and may use spare builder slots beside the train; a waiting release build
+  goes first (owner, 2026-12-27). Test builds start once v3's shared train
+  lands compiler changes by itself; until then only the operator starts
+  builds outside the train (hgl-ai#6137).
 - **WRK-19.** A small change lands in minutes, not an hour. Start the gate with the
   review, gate only what the changed paths affect, and remove hand-offs
   that only wait (hgl-ai#1721).
