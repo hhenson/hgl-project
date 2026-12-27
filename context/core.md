@@ -41,6 +41,7 @@
 - Every task ends as a pull request. Finished work that is not pushed is lost. [WRK-6]
 - A defect that the change does not need is filed or linked, not mended in the same pull request. [ROLE-13]
 - A recurring error gets a tool or a consistency fix, not a workaround. [WRK-16]
+- Before you write, mend or review a checker, a model, a helper or a script, ask whether it should exist. What the compiler or a unit already knows, take from there, and say where. [WRK-44]
 - Fix forward. Revert only a change that is wrong at its root and whose fix would largely remove it. [WRK-4]
 - Name an issue that the change does not close as "part of #N" or "see #N". A closing keyword acts across repositories. [WRK-13]
 - A unit test uses virtual time and no real process. A test that needs real time or a real process goes into the path-gated integration tier, which runs only when a change touches its paths. [WRK-11]
