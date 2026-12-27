@@ -49,6 +49,12 @@ these apply to work across them.
 - Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
   by moving it, never by widening its timeout.
+- Tooling is Rust; Python only prototypes. Python that needs tests to be
+  trusted is a code smell: if reading it does not settle that it is right, it
+  is too large. Ask the program that already knows the answer instead.
+- When the code that tests something is more complicated than the thing it
+  tests, there is probably an issue. Stop and say so before adding to it.
+  Reviewers ask whether such code should exist, not only whether it is right.
 - Bound every build and test run in memory and time.
 - Reference an issue a change does not close as "part of #N" or "see #N".
   Closing keywords act across repositories on merge.
