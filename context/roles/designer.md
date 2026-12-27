@@ -14,28 +14,30 @@
 
 - Compare each name and each behaviour with the best-known libraries, by running them, before it is final. Compare also what they carry, not only what they call it. Take the name that they use, unless HGL forbids it. [STD-20, hgl_std#1, hgl_std#87]
 - What a function works on is a parameter. What sets how it works is a setting in braces: `log{base: 10}(x)`. [STD-20, FN-18]
-- A raw part of a value is a property: `d.year`. What feels like logic is a function: `day_of_week(d)`. [hgl_core#719]
-- A function of core whose name another module may want for a type of its own is an operator, as `abs` and `sqrt` are. [hgl_std#1]
-- Before you propose a function, look for an operator of core that has the meaning, and give it the new types or an option. Closeness is `==` with `abs` and `rel`, on lists and traces too. A number in bytes is `convert<bytes>{size: 4}(258)`. [hgl_core#718, hgl_std#103]
-- Where Python has a notation for something, offer the notation and not only a function. Take its whole form at once: to slices the owner added the step and positions below zero. [hgl_std#103, hgl_spec#634]
+- A raw part of a value is a property: `d.year`. What feels like logic is a function: `day_of_week(d)`. [IDX-8, TEN-11, hgl_core#719]
+- A function of core whose name another module may want for a type of its own is an operator, as `abs` and `sqrt` are. [NUM-13, NUM-14, hgl_std#1]
+- Before you propose a function, look for an operator of core that has the meaning, and give it the new types or an option. Closeness is `==` with `abs` and `rel`, on lists and traces too. A number in bytes is `convert<bytes>{size: 4}(258)`. [NUM-11, OPS-8, hgl_core#718, hgl_std#103]
+- Where Python has a notation for something, offer the notation and not only a function. Take its whole form at once: to slices the owner added the step and positions below zero. [EXPR-35, hgl_std#103, hgl_spec#634]
 - A form goes to every type of its kind at once, not to the ones that are needed first. Open such a proposal with one rule and a table of every type: what it gives, what is there today, and why a type cannot have it. [hgl_spec#634]
 - A form that has a clear meaning is kept and gets that meaning wherever it can stand, not in one clause only. That no program uses it yet is no reason to drop it. [hgl_spec#614, hgl_spec#616]
-- A function that takes a range has a setting for its ends. By default the range holds its begin and not its end. [hgl_std#1]
+- A function that takes a range has a setting for its ends. By default the range holds its begin and not its end. [STD-38, hgl_std#1]
 
 ## Core and libraries
 
 - Core stays small. Which operations are basic enough for it the owner agrees case by case, so ask that together with the design. [CORE-9, STD-8]
 - An operation is a value function where it can be one: it controls no activation and keeps no state. Its use on connections is its lift. [CORE-10, STD-37]
 - A native is proposed when a practical example needs it, and not before. [STD-8]
-- There is one type for one idea, as the program sees it. Do not propose a second type for writing or for speed. A library behind a type, block sizes and pools are the implementation's affair. [hgl_std#88]
+- There is one type for one idea, as the program sees it. Do not propose a second type for writing or for speed. A library behind a type, block sizes and pools are the implementation's affair. [TYPE-24, hgl_std#88]
 
 ## What the language means
 
-- `+` joins two lists, gives the union of two sets or two dictionaries, and adds two structs field by field. `map` and `reduce` apply an operator to the members of a list or a dictionary. [hgl_core#746]
-- A `requires` states what the function's own visible body uses, and nothing that only a function it calls uses. Check your examples for this. [hgl_spec#615]
+- `+` joins two lists, gives the union of two sets or two dictionaries, and adds two structs field by field. `map` and `reduce` apply an operator to the members of a list or a dictionary. [COLL-8, OPS-15, MAP-11, RED-8, hgl_core#746]
+- A `requires` states what the function's own visible body uses, and nothing that only a function it calls uses. Check your examples for this. [GEN-16i, hgl_spec#615]
+- Wiring evaluates the whole of a graph function, each branch included, whether or not the branch is ever chosen. A failure there ends the program at startup. [FN-3, hgl_spec#525]
+- A graph passes a connection on with the struct that it was given. A node has the type that it declares: of a parent type it reads and gives the parent's fields alone. An `atomic` carries its struct through both. [TIME-9a, hgl_spec#669, hgl_spec#670]
 - A cast never fails: `a as Y` gives a `Y?`, which is null where `a is Y` does not hold. [hgl_spec#669, EXPR-34]
 - A key is named where it is used, not on the struct, and it is exactly what is written: `with key {type, .id}`. `==` stays as it is, and two places may use different keys. [hgl_spec#673, TYPE-25]
-- Where what a program wrote can give a surprising result, state the result in the rule and add no exception. Of two values with one key, the first stays for as long as the member lives. [hgl_spec#673]
+- Where what a program wrote can give a surprising result, state the result in the rule and add no exception. Of two values with one key, the first stays for as long as the member lives. [TYPE-25, hgl_spec#673]
 - A node whose result nothing uses is wired out, since a node is meant to have no side effect. `null_sink` keeps it. [hgl_spec#643, FN-3]
 - A node that filters keeps its last value and does not tick for what it drops. [hgl_spec#590, FILT-2]
 - An error that a function returns on purpose is a `result<T, error>`. Do not add a second way for errors, such as a dictionary of errors by key. A failure that nobody declared ends the run, or the part that a `capture` holds. [hgl-compiler#3022, ERR-8]
@@ -44,10 +46,10 @@
 ## Services and streams
 
 - An outside connection is shown to a program as a service. The channel is the inner layer, which only the adaptor and its tests see. [hgl_std#88]
-- A shared resource, such as a pool of buffers, is a value that is given to those who use it. It is no service and has no name to look up. [hgl_std#88]
-- Back-pressure towards a program that sends is a message that it subscribes to, and the publisher decides what to do. No setting blocks a sender, and none ties a reader to a writer. [hgl_std#88]
-- The end of a stream is a named mark on the data, `last: true`, and not `null`. [hgl_std#88]
-- A socket carries `bytes` in pieces and knows no lines. Do not put a text format into a layer that has none, and do not ask about it. [hgl_std#87, hgl_std#88]
+- A shared resource, such as a pool of buffers, is a value that is given to those who use it, and no service. The run's own pool can be injected too. [TIME-13, CAP-9, hgl_std#88]
+- Back-pressure towards a program that sends is a message that it subscribes to, and the publisher decides what to do. No setting blocks a sender, and none ties a reader to a writer. [STDSOCKET-21, hgl_std#88]
+- The end of a stream is a named mark on the data, `last: true`, and not `null`. [STDSOCKET-9, STDSOCKET-10, hgl_std#88]
+- A socket carries `bytes` in pieces and knows no lines. Do not put a text format into a layer that has none, and do not ask about it. [STDSOCKET-1, hgl_std#87, hgl_std#88]
 
 ## Proposals and questions
 
@@ -58,6 +60,8 @@
 
 ## The text of a rule
 
+- Where a text refuses something, write the nearest programs that are accepted today and check them: a generic struct, a struct of the module's own in between, a function given bare. A break that no ruling covers is the owner's. [hgl_spec#675, hgl_core#924, ROLE-29]
+- A rule and its row in the catalogue of codes say the same. Change both in one edit. [hgl_spec#677]
 - Before you post a sentence, search the other rules, core's rules and the open issues of hgl-compiler and hgl_core for the same fact and for the rule's number. A sign-off does not replace that search. [hgl_spec#636]
 - What a compiler accepts does not make an example right. Trace each read and each call in it to an agreed rule. [WRITE-1]
 - Before an issue calls the compiler wrong, look for the same behaviour in core's conformance cases. An agreed case can expect it, and then the rule and the case disagree. [hgl-compiler#2584]
