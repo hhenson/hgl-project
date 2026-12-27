@@ -49,12 +49,14 @@ these apply to work across them.
 - Unit tests use virtual time and no real processes. Real-time and
   real-process tests live in a path-gated integration tier. Fix a flaky test
   by moving it, never by widening its timeout.
-- Tooling is Rust; Python only prototypes. Python that needs tests to be
-  trusted is a code smell: if reading it does not settle that it is right, it
-  is too large. Ask the program that already knows the answer instead.
-- When the code that tests something is more complicated than the thing it
-  tests, there is probably an issue. Stop and say so before adding to it.
-  Reviewers ask whether such code should exist, not only whether it is right.
+- Fleet tooling is Rust unless there is a good reason; Python prototypes
+  (2026-12-08). Python that needs tests to be trusted is a code smell: if it
+  cannot be validated at once, it is probably too large (2026-12-27).
+- Test code more complicated than what it tests is probably an issue
+  (2026-12-27).
+- Before writing, mending or reviewing a checker, model, helper or script, ask
+  whether it should exist. When the compiler or a unit already knows the
+  answer, take it from there and say where.
 - Bound every build and test run in memory and time.
 - Reference an issue a change does not close as "part of #N" or "see #N".
   Closing keywords act across repositories on merge.
