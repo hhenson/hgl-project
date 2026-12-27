@@ -36,10 +36,11 @@
 
 - `+` joins two lists, gives the union of two sets or two dictionaries, and adds two structs field by field. [COLL-8, OPS-15, hgl_core#746]
 - `map` applies an operator to each member of a list or a dictionary. `reduce` combines the members with one into a single result. [MAP-11, RED-8, hgl_core#746]
-- Of operators, a `requires` states those that the function's own visible body uses, and none that only a function it calls uses. Any other condition of a called function has to follow from it. Check your examples for this. [GEN-16i, GEN-7c, hgl_spec#615]
+- Of operators, a `requires` states those that the function's own visible body uses, and none that only a function it calls uses. Check your examples for this. [GEN-16i, hgl_spec#615]
+- The caller has to state enough for the other conditions of a called function, where they are judged at the declaration. Those that are left to a selected branch or to a pass of a loop are judged in the instance. [GEN-7c, GEN-7j]
 - Wiring evaluates the whole of a graph function. Of an `if` or a `switch` on a connection that is each branch, whether or not it is ever chosen. On an ordinary value it is the chosen branch alone. A failure there ends the program at startup. [FN-3, hgl_spec#525]
 - A graph passes a connection on with the struct that it was given. A node has the type that it declares: of a parent type it reads and gives the parent's fields alone. An `atomic` carries its struct through both. [TIME-9a, hgl_spec#669, hgl_spec#670]
-- A cast `a as Y` gives a `Y?`, which is null where `a is Y` does not hold. One that can never hold is refused, unless a type in it is generic. [EXPR-34, hgl_spec#669]
+- A cast `a as Y` gives a `Y?`, which is null where `a is Y` does not hold. One that can never hold is refused, unless a type in it names a generic parameter. [EXPR-34, hgl_spec#669]
 - In a graph, the cast of an `atomic` is answered at each tick and gives an `atomic<Y?>`. That of a plain struct is answered in wiring, and fails there where wiring cannot tell. [EXPR-34, TIME-9a, hgl_spec#669]
 - A key is named where it is used, not on the struct, and it is exactly what is written: `with key {type, .id}`. `==` stays as it is, and two places may use different keys. [hgl_spec#673, TYPE-25]
 - Where what a program wrote can give a surprising result, state the result in the rule and add no exception. Of two values with one key, the first stays for as long as the member lives. [TYPE-25, hgl_spec#673]
