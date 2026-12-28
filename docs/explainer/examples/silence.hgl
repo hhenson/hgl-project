@@ -1,0 +1,16 @@
+/** A price that stops coming. */
+module explainer.silence
+
+/** Says so each time no price has come for as long as `limit`. */
+export fn silent(price: f64, const limit: duration) -> str {
+    inject scheduler
+    when modified(price) { schedule(scheduler, limit, tag: "silence") }
+    when scheduled() { return "no price" }
+}
+
+test a_price_that_stops_is_reported {
+    assert eval silent(
+        price: [0s: 50.0, 3s: 52.0, 1h: 51.0],
+        limit: 5s,
+    ) == [8s: "no price", 1h5s: "no price"]
+}

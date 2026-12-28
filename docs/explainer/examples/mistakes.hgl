@@ -1,0 +1,26 @@
+/** Three mistakes. The compiler has to refuse each of them. */
+module explainer.mistakes
+
+use explainer.desk::{View}
+use explainer.one_instrument::{worth}
+
+# The shares and the price change places.
+# expect-error(type, "type.mismatch")
+# expect-error(type, "type.mismatch")
+fn swapped(price: f64, shares: i64) -> f64 => worth(shares, price)
+
+/** An average that may not be there yet. */
+fn hasty(price: f64, average: f64) -> str {
+    when valid(price) {
+        # expect-error(phase, "payload.unguarded")
+        if price > average { return "above average" }
+        return "not above"
+    }
+}
+
+# expect-error(type, "return.missing")
+fn forgotten(view: View, amount: f64) -> f64 {
+    switch view {
+        case .total: { return amount }
+    }
+}

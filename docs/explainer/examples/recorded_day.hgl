@@ -1,0 +1,24 @@
+/** One day at the desk, recorded: its prices and its trades. */
+module explainer.recorded_day
+
+use explainer.desk::{Screen, Trade, View, screen}
+
+/** The prices, second by second. */
+export const prices: list<delta<dict<str, f64>>> = [
+    delta<dict<str, f64>>(updated: ["ACME": 50.0, "BOLT": 20.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 52.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 54.0]),
+    delta<dict<str, f64>>(updated: ["ACME": -1.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 51.0, "BOLT": 21.0]),
+]
+
+/** The trades. Each `yield` waits so long after the last. */
+fn trades() -> atomic<Trade> {
+    yield 1s: Trade(instrument: "ACME", shares: 10, price: 50.0)
+    yield 2s: Trade(instrument: "ACME", shares: 10, price: 54.0)
+    yield 1s: Trade(instrument: "BOLT", shares: 0, price: 20.0)
+    yield 1s: Trade(instrument: "BOLT", shares: 5, price: 21.0, fee: 1.5)
+}
+
+/** The desk through that day. */
+export fn day(const opening: f64) -> Screen => screen(trades(), View.total, opening)
