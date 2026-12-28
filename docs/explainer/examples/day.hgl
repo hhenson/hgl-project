@@ -1,0 +1,12 @@
+# The recorded day, run as fast as the machine can.
+application explainer.day
+
+use explainer.desk::{recorded}
+use explainer.recorded_day::{day, prices}
+
+bind recorded{changes: prices}
+
+inject global_state
+put(global_state, "desk", "North desk")
+
+eval day(opening: 2000.0)

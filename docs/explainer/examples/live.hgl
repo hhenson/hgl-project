@@ -1,0 +1,12 @@
+# The recorded day, run by the clock on the wall.
+application explainer.live
+
+use explainer.desk::{recorded}
+use explainer.recorded_day::{day, prices}
+
+bind recorded{changes: prices}
+
+inject global_state
+put(global_state, "desk", "North desk")
+
+run day(opening: 2000.0)

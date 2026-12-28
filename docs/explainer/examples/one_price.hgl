@@ -1,0 +1,91 @@
+/** One price on a screen. */
+module explainer.one_price
+
+/** The text for a price. */
+const fn shown(price: f64) -> str => format("ACME {}", price)
+
+/** The screen: one box. */
+fn screen(price: f64) -> str => shown(price)
+
+test the_screen_follows_the_price {
+    assert shown(50.0) == "ACME 50.0"
+    assert eval screen(price: [50.0, _, 52.0]) == ["ACME 50.0", _, "ACME 52.0"]
+}
+
+# ---- Nodes and `when` --------------------------------------------------------
+
+/** The price, each time one arrives below the limit. */
+fn too_low(price: f64, limit: f64) -> f64 {
+    when modified(price) {
+        if price < limit { return price }
+    }
+}
+
+/** The same without `modified`: a new limit wakes it too. */
+fn too_low_or_new_limit(price: f64, limit: f64) -> f64 {
+    when {
+        if price < limit { return price }
+    }
+}
+
+test a_new_limit_rings_no_alarm {
+    assert eval too_low(
+        price: [50.0,    _, 47.0],
+        limit: [48.0, 51.0,    _],
+    ) ==       [   _,    _, 47.0]
+    assert eval too_low_or_new_limit(
+        price: [50.0,    _, 47.0],
+        limit: [48.0, 51.0,    _],
+    ) ==       [   _, 50.0, 47.0]
+}
+
+# ---- Remembering: `out` and a window -----------------------------------------
+
+/** Send a price only when it is `by` or more from the last one sent. */
+export fn on_move(price: f64, by: f64) -> f64 {
+    inject out
+    when modified(price) {
+        if !valid(out) || abs(price - out) >= by {
+            return price
+        }
+    }
+}
+
+test small_moves_are_not_sent {
+    assert eval on_move([100.0, 100.2, 101.0, 101.3], by: [0.5]) ==
+        [100.0, _, 101.0, _]
+}
+
+/** The last three prices, once there are three. */
+fn last_three(price: f64) -> rolling_window<f64, 3> {
+    when { return price }
+}
+
+/** The mean of some prices. */
+const fn mean(prices: list<f64>) -> f64 {
+    var sum = 0.0
+    for price in prices { sum += price }
+    return sum / len(prices)
+}
+
+/** The moving average: the mean of the last three. */
+export fn moving_average(price: f64) -> f64 => mean(last_three(price))
+
+test the_average_needs_three_prices {
+    assert eval moving_average(price: [50.0, 52.0, 54.0, 50.0]) == [_, _, 52.0, 52.0]
+}
+
+/** The price, and whether it is above the average once there is one. */
+export fn line(price: f64, average: f64) -> str {
+    when valid(price) {
+        if valid(average) && price > average {
+            return format("{}, above average", price)
+        }
+        return format("{}", price)
+    }
+}
+
+test a_line_does_not_wait_for_the_average {
+    assert eval line(price: [50.0, 52.0, 54.0], average: [_, _, 52.0]) ==
+        ["50.0", "52.0", "54.0, above average"]
+}

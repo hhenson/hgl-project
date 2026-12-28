@@ -1,0 +1,134 @@
+/** A desk that trades one thing: what it holds, what is left in cash, and what both come to. */
+module explainer.one_instrument
+
+/** What some shares are worth at a price. */
+export const fn worth(price: f64, shares: i64) -> f64 => price * shares
+
+/** The shares and the cash together. */
+const fn total(in_shares: f64, in_cash: f64) -> f64 => in_shares + in_cash
+
+/** The best amount above zero so far. Silent unless it is beaten. */
+export fn best(amount: f64) -> f64 {
+    state highest: f64 = 0.0
+    when {
+        if amount > highest {
+            highest = amount
+            return highest
+        }
+    }
+}
+
+/** What the desk has: two boxes wired together. */
+fn desk_total(price: f64, shares: i64, cash: f64) -> f64 {
+    let in_shares = worth(price, shares)
+    return total(in_shares, cash)
+}
+
+/** The best the desk has had: the third box on the end. */
+fn desk_best(price: f64, shares: i64, cash: f64) -> f64 {
+    return best(desk_total(price, shares, cash))
+}
+
+# At the fourth step the desk buys ten more at 52: shares and cash change together.
+test a_purchase_is_never_half_done {
+    assert eval desk_total(
+        price:  [50.0,      _,   52.0,      _],
+        shares: [   _,     10,      _,     20],
+        cash:   [   _, 1000.0,      _,  480.0],
+    ) ==        [   _, 1500.0, 1520.0, 1520.0]
+}
+
+test the_best_speaks_only_when_it_is_beaten {
+    assert eval desk_best(
+        price:  [50.0,      _,   52.0,      _],
+        shares: [   _,     10,      _,     20],
+        cash:   [   _, 1000.0,      _,  480.0],
+    ) ==        [   _, 1500.0, 1520.0,      _]
+}
+
+# ---- Remembering: `state` ----------------------------------------------------
+
+/** The shares held: every purchase so far. A sale counts below zero. */
+export fn held(bought: i64) -> i64 {
+    state shares: i64 = 0
+    when {
+        shares += bought
+        return shares
+    }
+}
+
+/** A purchase, if there is a price to buy at. */
+fn accepted(bought: i64, price: f64) -> i64 {
+    when modified(bought) && valid(price) { return bought }
+}
+
+/** What a purchase costs, at the price of that moment. */
+fn cost(bought: i64, price: f64) -> f64 {
+    when modified(bought) { return bought * price }
+}
+
+/** What is left of `opening` after each payment. */
+export fn cash_left(paid: f64, const opening: f64) -> f64 {
+    state cash: f64 = opening
+    when {
+        cash -= paid
+        return cash
+    }
+}
+
+/** What the desk has, from the price and its purchases alone. */
+fn from_purchases(price: f64, bought: i64, const opening: f64) -> f64 {
+    let purchase = accepted(bought, price)
+    let cash = cash_left(cost(purchase, price), opening)
+    return desk_total(price, held(purchase), cash)
+}
+
+test only_a_purchase_costs_something {
+    assert eval cost(bought: [10, _, 10], price: [50.0, 52.0, _]) == [500.0, _, 520.0]
+}
+
+test buying_leaves_the_total_alone {
+    assert eval from_purchases(
+        price:  [  50.0,   52.0,      _],
+        bought: [    10,      _,     10],
+        opening: 1500.0,
+    ) ==        [1500.0, 1520.0, 1520.0]
+}
+
+test a_purchase_needs_a_price {
+    assert eval from_purchases(
+        price:  [ _, 50.0,   50.0],
+        bought: [10,    _,      1],
+        opening: 1500.0,
+    ) ==        [ _,    _, 1500.0]
+}
+
+# ---- Remembering: `cache` ----------------------------------------------------
+
+/** Which part of all the money spent went into this company. */
+fn part_of_spending(company: str, paid: f64) -> f64 {
+    state spent: dict<str, f64> = {:}
+    cache in_all: f64 = 0.0
+    start {
+        for name, amount in spent { in_all += amount }
+    }
+    when modified(paid) {
+        spent[company] = get(spent, company, 0.0) + paid
+        in_all += paid
+        return spent[company] / in_all
+    }
+}
+
+test spending_is_kept_for_each_company {
+    assert eval part_of_spending(
+        company: ["ACME", "BOLT", "ACME"],
+        paid:    [ 300.0,  100.0,  400.0],
+    ) ==         [   1.0,   0.25,  0.875]
+}
+
+test a_new_company_alone_spends_nothing {
+    assert eval part_of_spending(
+        company: ["ACME", "BOLT",     _],
+        paid:    [ 300.0,      _, 100.0],
+    ) ==         [   1.0,      _,  0.25]
+}
