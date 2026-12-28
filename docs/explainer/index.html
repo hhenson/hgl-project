@@ -33,8 +33,6 @@ h3 { font-size: 1.2rem; line-height: 1.3; margin: 2.5rem 0 .5rem; }
 .lead { font-size: 1.2rem; color: var(--soft); margin: 0; }
 nav ol { margin: 0; padding-left: 1.4rem; }
 nav li { margin: .3rem 0; }
-.outline li { margin: .5rem 0; }
-.outline .scroll { margin: .75rem 0; }
 nav p { font-weight: 650; margin: 0 0 .5rem; }
 main { max-width: 42rem; min-width: 0; }
 section { padding-top: 3.5rem; scroll-margin-top: 0; }
@@ -50,6 +48,7 @@ figure { margin: 1.5rem 0; }
 .code { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .code figcaption { font-size: .85rem; color: var(--soft); padding: .4rem .9rem; border-bottom: 1px solid var(--line); }
 pre { margin: 0; padding: .9rem; background: var(--panel); overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+@media (min-width: 44rem) { .out pre { white-space: pre-wrap; } }
 .k { color: var(--key); } .c { color: var(--note); }
 .step { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: .25rem; }
 .step h3 { margin-top: 1.25rem; }
@@ -82,9 +81,6 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 .series .q { color: var(--soft); }
 .rules { padding-left: 1.4rem; } .rules li { margin: .7rem 0; }
 .draft { border: 1px solid var(--line); border-left: 5px solid var(--hot); padding: .75rem 1rem; margin: 1.5rem 0 0; border-radius: 4px; }
-.outline { color: var(--soft); }
-.outline strong, .outline b { color: var(--ink); }
-.tag { font-size: .8rem; font-weight: 650; color: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: .1rem .4rem; vertical-align: middle; letter-spacing: 0; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -93,7 +89,7 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <header>
 <h1>HGL explained</h1>
 <p class="lead">A language for programs whose inputs never stop changing.</p>
-<p class="draft"><strong>Draft.</strong> Sections 1 to 3 are written. Sections 4 to 8 are outlines.</p>
+<p class="draft"><strong>Draft.</strong> All sections are written. Three outputs in sections 4 and 5 are still to come.</p>
 </header>
 <div class="cols">
 <nav aria-label="Contents">
@@ -306,7 +302,7 @@ best so far: 2040</code></pre></figure>
 
 <section id="language">
 <h2>3. The language, by one example</h2>
-<p>The desk gets a screen. It starts as one price, and at the end it shows everything the desk holds, while trades and prices come in. The program is in four files: <a href="examples/one_price.hgl">one_price.hgl</a>, <a href="examples/one_instrument.hgl">one_instrument.hgl</a>, <a href="examples/desk.hgl">desk.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
+<p>The desk gets a screen. It starts as one price, and at the end it shows everything the desk holds, while trades and prices come in. The program is in five files: <a href="examples/one_price.hgl">one_price.hgl</a>, <a href="examples/one_instrument.hgl">one_instrument.hgl</a>, <a href="examples/desk.hgl">desk.hgl</a>, <a href="examples/recorded_day.hgl">recorded_day.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
 
 <h3 id="graphs">Functions are drawings</h3>
 <p>The first screen shows one price:</p>
@@ -674,8 +670,15 @@ best so far: 2040</code></pre></figure>
 }</code></pre></figure>
 <figure><svg viewBox="0 0 372 436" role="img" aria-labelledby="dkt dkd"><title id="dkt">The whole desk</title><desc id="dkd">Trades go to checked. A refused trade goes to signed and to the screen. A good trade goes to cash left and to held, of which there is one for each instrument. Prices go to good, one for each instrument, and from there to worth and to line, also one for each. Held goes to worth and line. Worth and cash left go to total, total goes to the headline through switch and on_move, and the lines go to the screen.</desc><path class="wire" d="M130 46L130.0 68.0"/><path class="head" d="M130 76L126.6 68.0L133.4 68.0z"/><path class="wire" d="M278 46L278.0 63.0"/><path class="head" d="M278 71L274.6 63.0L281.4 63.0z"/><path class="wire" d="M106 116L58.7 147.6"/><path class="head" d="M52 152L56.8 144.7L60.5 150.4z"/><path class="wire" d="M130 116L130.0 144.0"/><path class="head" d="M130 152L126.6 144.0L133.4 144.0z"/><path class="wire" d="M154 116L197.2 142.8"/><path class="head" d="M204 147L195.4 145.7L199.0 139.9z"/><path class="wire" d="M266 116L266 250L265.0 250.0"/><path class="head" d="M257 250L265.0 246.6L265.0 253.4z"/><path class="wire" d="M294 116L325.6 215.4"/><path class="head" d="M328 223L322.3 216.4L328.8 214.3z"/><path class="wire" d="M214 192L214.0 215.0"/><path class="head" d="M214 223L210.6 215.0L217.4 215.0z"/><path class="wire" d="M252 184L293.8 218.0"/><path class="head" d="M300 223L291.6 220.6L295.9 215.3z"/><path class="wire" d="M130 192L130.0 296.0"/><path class="head" d="M130 304L126.6 296.0L133.4 296.0z"/><path class="wire" d="M204 268L164.3 299.1"/><path class="head" d="M158 304L162.2 296.4L166.4 301.7z"/><path class="wire" d="M46 192L46.0 378.0"/><path class="head" d="M46 386L42.6 378.0L49.4 378.0z"/><path class="wire" d="M130 344L130.0 378.0"/><path class="head" d="M130 386L126.6 378.0L133.4 378.0z"/><path class="wire" d="M326 268L326.0 378.0"/><path class="head" d="M326 386L322.6 378.0L329.4 378.0z"/><g class="b quiet"><rect x="92" y="6" width="76" height="40" rx="20"/><text class="n" x="130" y="30.5">trade</text></g><g class="b quiet"><rect x="240" y="6" width="76" height="40" rx="20"/><text class="n" x="278" y="30.5">price</text></g><g class="b quiet"><rect x="92" y="76" width="76" height="40" rx="5"/><text class="n" x="130" y="100.5">checked</text></g><g class="b quiet"><rect x="245" y="71" width="76" height="40" rx="5"/><rect x="240" y="76" width="76" height="40" rx="5"/><text class="n" x="278" y="100.5">good</text></g><g class="b quiet"><rect x="8" y="152" width="76" height="40" rx="5"/><text class="n" x="46" y="176.5">signed</text></g><g class="b quiet"><rect x="92" y="152" width="76" height="40" rx="5"/><text class="n" x="130" y="176.5">cash_left</text></g><g class="b quiet"><rect x="181" y="147" width="76" height="40" rx="5"/><rect x="176" y="152" width="76" height="40" rx="5"/><text class="n" x="214" y="176.5">held</text></g><g class="b quiet"><rect x="181" y="223" width="76" height="40" rx="5"/><rect x="176" y="228" width="76" height="40" rx="5"/><text class="n" x="214" y="252.5">worth</text></g><g class="b quiet"><rect x="293" y="223" width="76" height="40" rx="5"/><rect x="288" y="228" width="76" height="40" rx="5"/><text class="n" x="326" y="252.5">line</text></g><g class="b quiet"><rect x="92" y="304" width="76" height="40" rx="5"/><text class="n" x="130" y="328.5">total</text></g><rect class="frame-line" x="2" y="374" width="368" height="60" rx="8"/><g class="b tick"><rect x="8" y="386" width="76" height="36" rx="18"/><text class="n" x="46" y="408.5">refused</text></g><g class="b tick"><rect x="92" y="386" width="76" height="36" rx="18"/><text class="n" x="130" y="408.5">headline</text></g><g class="b tick"><rect x="288" y="386" width="76" height="36" rx="18"/><text class="n" x="326" y="408.5">lines</text></g><text class="s" x="228" y="408">the screen</text></svg></figure>
 <p>A box drawn double is there once for each instrument. The headline passes through <code>switch</code>, and through <code>on_move</code> from the start of this section, which now keeps the total calm just as it did the price.</p>
-<p>What runs is an <code>application</code>. It binds the adaptor, puts the name of the desk in the store, and starts the desk with 2000 in cash. These are its last lines:</p>
-<figure class="code"><figcaption>From <a href="examples/day.hgl">day.hgl</a></figcaption><pre data-file="day.hgl" tabindex="0"><code><span class="k">inject</span> global_state
+<p>What runs is an <code>application</code>. It binds the adaptor, puts the name of the desk in the store, and starts the desk with 2000 in cash:</p>
+<figure class="code"><figcaption>From <a href="examples/day.hgl">day.hgl</a></figcaption><pre data-file="day.hgl" tabindex="0"><code><span class="k">application</span> explainer.day
+
+<span class="k">use</span> explainer.desk::{recorded}
+<span class="k">use</span> explainer.recorded_day::{day, prices}
+
+<span class="k">bind</span> recorded{changes: prices}
+
+<span class="k">inject</span> global_state
 put(global_state, "desk", "North desk")
 
 <span class="k">eval</span> day(opening: 2000.0)</code></pre></figure>
@@ -697,52 +700,309 @@ put(global_state, "desk", "North desk")
 <p>Those five seconds pass on the desk’s clock and not on yours. That is where tests come in.</p>
 </section>
 
-<section id="tests" class="outline">
-<h2>4. Tests <span class="tag">outline</span></h2>
+<section id="tests">
+<h2>4. Tests</h2>
+<p>A <code>test</code> stands in the same file as what it tests, and you have read several by now. There are two questions to ask of a program. What does this function give? And what does this box do over time?</p>
+
+<h3 id="values">What a function gives</h3>
+<p>A <code>const fn</code> takes values, so the test calls it and compares:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> a_fee_is_paid_if_there_is_one {
+    <span class="k">assert</span> paid(Trade(instrument: "ACME", shares: 10, price: 50.0)) == 500.0
+    <span class="k">assert</span> paid(
+        Trade(instrument: "ACME", shares: 10, price: 50.0, fee: 1.5),
+    ) == 501.5
+}</code></pre></figure>
+<p>A failure can be the right answer too. <code>assert raises("value.null") { … }</code> passes if what is in the braces fails with that name, and does not pass if it succeeds or fails with another.</p>
+
+<h3 id="time">What a box does over time</h3>
+<p>For time series there is <code>eval</code>. It builds the graph, sends in the lists, and gives back each tick that came out. In a list like <code>[50.0, _, 52.0]</code> the places follow each other, and nobody asks how fast. Here somebody does. The desk wants to know when a price has stopped coming:</p>
+<figure class="code"><figcaption>From <a href="examples/silence.hgl">silence.hgl</a></figcaption><pre data-file="silence.hgl" tabindex="0"><code><span class="c">/** Says so each time no price has come for as long as `limit`. */</span>
+<span class="k">export</span> <span class="k">fn</span> silent(price: f64, const limit: duration) -&gt; str {
+    <span class="k">inject</span> scheduler
+    <span class="k">when</span> modified(price) { schedule(scheduler, limit, tag: "silence") }
+    <span class="k">when</span> scheduled() { <span class="k">return</span> "no price" }
+}</code></pre></figure>
+<p><code>inject scheduler</code> gives the node an alarm clock. Each price sets it to <code>limit</code> from now. Because of the tag, the new setting replaces the old one, so the alarm rings only after a silence. Then the second <code>when</code> runs.</p>
+<figure class="code"><figcaption>From <a href="examples/silence.hgl">silence.hgl</a></figcaption><pre data-file="silence.hgl" tabindex="0"><code><span class="k">test</span> a_price_that_stops_is_reported {
+    <span class="k">assert</span> <span class="k">eval</span> silent(
+        price: [0s: 50.0, 3s: 52.0, 1h: 51.0],
+        limit: 5s,
+    ) == [8s: "no price", 1h5s: "no price"]
+}</code></pre></figure>
+<p>Each value has its time in front, counted from the start. The price of 3 seconds is missed at 8, and the price of one hour is missed five seconds later.</p>
+<figure><svg viewBox="0 0 372 186" role="img" aria-labelledby="ckt ckd"><title id="ckt">An hour on the program's clock, a moment on yours</title><desc id="ckd">On the program's clock five things happen: a price at 0 seconds, one at 3 seconds, the alarm at 8 seconds, a price at one hour and the alarm at one hour and 5 seconds. On your clock the same five cycles run one after the other with no gap.</desc><text class="s l" x="8" y="14">the program’s clock</text><path class="wire" d="M28 66H176M242 66H358"/><path class="frame-line" d="M176 66H242"/><path class="frame-line" d="M40 72L52 136"/><path class="frame-line" d="M92 72L68 136"/><path class="frame-line" d="M150 72L84 136"/><path class="frame-line" d="M268 72L100 136"/><path class="frame-line" d="M338 72L116 136"/><text class="n" x="40" y="34">50.0</text><text class="s" x="40" y="52">0s</text><circle class="dot on" cx="40" cy="66" r="6"/><circle class="dot on" cx="52" cy="142" r="6"/><text class="n" x="92" y="34">52.0</text><text class="s" x="92" y="52">3s</text><circle class="dot on" cx="92" cy="66" r="6"/><circle class="dot on" cx="68" cy="142" r="6"/><text class="n" x="150" y="34">no price</text><text class="s" x="150" y="52">8s</text><circle class="dot" cx="150" cy="66" r="6"/><circle class="dot" cx="84" cy="142" r="6"/><text class="n" x="268" y="34">51.0</text><text class="s" x="268" y="52">1h</text><circle class="dot on" cx="268" cy="66" r="6"/><circle class="dot on" cx="100" cy="142" r="6"/><text class="n" x="338" y="34">no price</text><text class="s" x="338" y="52">1h 5s</text><circle class="dot" cx="338" cy="66" r="6"/><circle class="dot" cx="116" cy="142" r="6"/><path class="wire" d="M28 142H44M124 142H358"/><text class="s l" x="8" y="176">your clock: five cycles, and not a second waited</text></svg></figure>
+<p>That test covers an hour and five seconds, and you don’t wait for them. In a test the clock is an input like the price. The engine looks for the next moment at which something is due, sets the clock to it, runs one cycle, and looks again. Between 8 seconds and one hour nothing is due, so it goes straight from one to the other. The machine’s speed doesn’t come into it, and the answer is the same every time.</p>
+
+<h3 id="market">A market for the test</h3>
+<p>The desk asks the service <code>price</code> and doesn’t know who answers. So a test may answer:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> the_total_waits_for_every_price {
+    <span class="k">bind</span> recorded{changes: [
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["BOLT": 20.0]),
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["ACME": 50.0]),
+    ]}
+    <span class="k">assert</span> <span class="k">eval</span> headline_alone(
+        trade: [1s: Trade(instrument: "ACME", shares: 10, price: 50.0)],
+        view: [0s: View.total],
+        opening: 2000.0,
+    ) == [2s: 2000.0]
+}</code></pre></figure>
+<p>A <code>delta</code> is a change: these entries are new, and the others stay as they were. After one second BOLT has a price, and the desk buys ACME. The price of ACME comes a second later, and until then the desk holds something it can’t put a value on. The total has to be silent, and the test says so: its first tick is at <code>2s</code>.</p>
+
+<h3 id="failing">When a test fails</h3>
+<p>Suppose you expect <code>on_move</code> to send all but the second price, 101.3 included:</p>
+<p class="draft">The output of the real run comes here.</p>
+</section>
+
+<section id="compiler">
+<h2>5. The compiler</h2>
+<p>The compiler has two jobs. It says what is wrong with a program, and it turns a program that is right into one that runs.</p>
+
+<h3 id="pipeline">From text to a running program</h3>
+<p>We follow one line of the desk, <code>worth(price, shares)</code>, whose work is <code>price * shares</code>:</p>
+<figure><svg viewBox="0 0 372 366" role="img" aria-labelledby="plt pld"><title id="plt">From text to a running program</title><desc id="pld">The text price times shares becomes three tokens, then a tree with a multiplication of two names, then a checked program in which an f64 times an i64 gives an f64, then a form that all targets share: a box woken by either of the two. From there one arrow goes to C++ for hgraph, which runs. Another goes to Rust, drawn dashed, which is being built.</desc><path class="wire" d="M66 40L66.0 56.0"/><path class="head" d="M66 64L62.6 56.0L69.4 56.0z"/><path class="wire" d="M66 98L66.0 114.0"/><path class="head" d="M66 122L62.6 114.0L69.4 114.0z"/><path class="wire" d="M66 156L66.0 172.0"/><path class="head" d="M66 180L62.6 172.0L69.4 172.0z"/><path class="wire" d="M66 214L66.0 230.0"/><path class="head" d="M66 238L62.6 230.0L69.4 230.0z"/><g class="b quiet"><rect x="4" y="6" width="124" height="34" rx="5"/><text class="n" x="66" y="27.5">text</text></g><text class="n l" x="144" y="27">price * shares</text><g class="b quiet"><rect x="4" y="64" width="124" height="34" rx="5"/><text class="n" x="66" y="85.5">tokens</text></g><text class="n l" x="144" y="85">price, *, shares: three words</text><g class="b quiet"><rect x="4" y="122" width="124" height="34" rx="5"/><text class="n" x="66" y="143.5">tree</text></g><text class="n l" x="144" y="143">a multiplication of two names</text><g class="b quiet"><rect x="4" y="180" width="124" height="34" rx="5"/><text class="n" x="66" y="201.5">checked program</text></g><text class="n l" x="144" y="201">an f64 times an i64 gives an f64</text><g class="b quiet"><rect x="4" y="238" width="124" height="34" rx="5"/><text class="n" x="66" y="259.5">shared form</text></g><text class="n l" x="144" y="259">a box, woken by either of the two</text><path class="wire" d="M66 272L66.0 292.0"/><path class="head" d="M66 300L62.6 292.0L69.4 292.0z"/><path class="wire" d="M100 272L228.2 298.4"/><path class="head" d="M236 300L227.5 301.7L228.8 295.1z"/><g class="b tick"><rect x="4" y="300" width="124" height="38" rx="5"/><text class="n" x="66" y="323.5">C++</text></g><g class="b none"><rect x="190" y="300" width="124" height="38" rx="5"/><text class="n" x="252" y="323.5">Rust</text></g><text class="s hot" x="66" y="358">runs on hgraph</text><text class="s" x="252" y="358">being built</text></svg></figure>
+<p>The first steps can be looked at. <code>hgl tokens</code> prints the words of a file, with their line and column. These are the last of <code>worth</code>:</p>
+<figure class="code out"><pre tabindex="0"><code>5:58     Ident        "price"
+5:64     Star         "*"
+5:66     Ident        "shares"</code></pre></figure>
+<p><code>hgl tree</code> prints how they belong together:</p>
+<figure class="code out"><pre tabindex="0"><code>BinaryExpr@233..247
+  NameExpr@233..238
+    Ident@233..238 "price"
+  Whitespace@238..239 " "
+  Star@239..240 "*"
+  Whitespace@240..241 " "
+  NameExpr@241..247
+    Ident@241..247 "shares"</code></pre></figure>
+<p>So far it is only spelling. The third step gives each name its meaning. <code>price</code> is an <code>f64</code> and <code>shares</code> an <code>i64</code>, there is a multiplication for that pair, and it gives an <code>f64</code>, which is what <code>worth</code> promises. Nearly every mistake is found here, and <code>hgl check</code> stops after it.</p>
+<p>What comes next is the same for every target: which boxes there are, what wakes them, and how the wires run. Last, a target writes it down in a language of its own. This is <code>worth</code> in C++:</p>
+<figure class="code out"><figcaption>What <code>hgl emit</code> writes for <code>worth</code>, less the lines that point back to the HGL</figcaption><pre tabindex="0"><code>// worth(price: f64, shares: i64) -&gt; f64 (`const fn`), module explainer.one_instrument, line 5
+::hgraph::Float worth_hgl([[maybe_unused]] ::hgraph::Float price_hgl, [[maybe_unused]] ::hgraph::Int shares_hgl)
+{
+    return ::hgl::core_hgl::m_::c_::mul_1_1f64_1i64_1hgl_d48_(price_hgl, shares_hgl);
+}</code></pre></figure>
+<p>The long name is the multiplication that the third step chose. The C++ compiler makes a program of it, together with hgraph, the engine that runs the cycles.</p>
+
+<h3 id="errors">Reading an error</h3>
+<p>Three mistakes, and what the compiler says to each. In the first, the shares and the price have changed places:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl check
+error[type/type.mismatch]: this is `i64`, and the parameter `price` is `f64`
+   ┌─ mistakes.hgl:10:53
+   │
+10 │ fn swapped(price: f64, shares: i64) -&gt; f64 =&gt; worth(shares, price)
+   │                                                     ^^^^^^
+   │
+   = rule EXPR-5
+
+error[type/type.mismatch]: this is `f64`, and the parameter `shares` is `i64`
+   ┌─ mistakes.hgl:10:61
+   │
+10 │ fn swapped(price: f64, shares: i64) -&gt; f64 =&gt; worth(shares, price)
+   │                                                             ^^^^^
+   │
+   = rule EXPR-5</code></pre></figure>
 <ul>
-<li>A plain <code>test</code> of a plain function, then <code>eval</code> with traces, as at the end of section 2.</li>
-<li>Time in a test is written, not waited for: <code>[1s: …, 5s: …]</code> takes no five seconds. A drawing of the two clocks.</li>
-<li>Prices without a live feed: the test gives the desk a recorded day (<code>a_day_at_the_desk</code>).</li>
-<li>What a failing test prints, from a real run.</li>
+<li><strong><code>type/type.mismatch</code></strong> is the kind of mistake and its name. The words of a message may change one day. The name stays, so it is the thing to search for.</li>
+<li><strong>The sentence</strong> says what is there and what is expected.</li>
+<li><strong><code>mistakes.hgl:10:53</code></strong> is the file, the line and the column, and the line below shows the place.</li>
+<li><strong><code>rule EXPR-5</code></strong> is the paragraph of the <a href="https://github.com/hhenson/hgl_spec">language rules</a> that it breaks.</li>
+</ul>
+<p>There are two errors, one for each argument. The compiler doesn’t stop at the first. Python would have multiplied the two and said nothing.</p>
+<p>The second mistake is about time. This node needs a price and nothing else, and then reads an average:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl check
+error[phase/payload.unguarded]: `average` may not be valid here: this `when` does not require it to be, and no `valid(average)` guards the read
+   ┌─ mistakes.hgl:16:20
+   │
+16 │         if price &gt; average { return "above average" }
+   │                    ^^^^^^^
+   │
+   = rule TIME-4
+   = a guard proves it where the read stands: `if valid(average) { ... }`</code></pre></figure>
+<p>Here the last line is a proposal. It is the <code>if valid(average)</code> that <code>line</code> has in section 3.</p>
+<p>In the third, a <code>switch</code> has forgotten a case:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl check
+error[type/return.missing]: `forgotten` declares a result of `f64`, and can reach its end with no value
+   ┌─ mistakes.hgl:22:4
+   │
+22 │ fn forgotten(view: View, amount: f64) -&gt; f64 {
+   │    ^^^^^^^^^
+   │
+   = rule FN-7</code></pre></figure>
+<p>The mark is on the function and not on the <code>switch</code>, because the promise is the function’s: for one of the views it has no number to give.</p>
+
+<h4>A mistake on purpose</h4>
+<p>These three are in a file that passes. Above each of them stands the name of the error that the compiler has to give. The messages above are what it says without that line:</p>
+<figure class="code"><figcaption>From <a href="examples/mistakes.hgl">mistakes.hgl</a></figcaption><pre data-file="mistakes.hgl" tabindex="0"><code><span class="c"># expect-error(type, "return.missing")</span>
+<span class="k">fn</span> forgotten(view: View, amount: f64) -&gt; f64 {
+    <span class="k">switch</span> view {
+        <span class="k">case</span> .total: { <span class="k">return</span> amount }
+    }
+}</code></pre></figure>
+<p>If the compiler one day let it through, the test would fail. A library can show in this way what it refuses:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl test
+passed   rejection   mistakes.hgl:10 fn swapped
+passed   rejection   mistakes.hgl:13 fn hasty
+passed   rejection   mistakes.hgl:22 fn forgotten
+rejection cases: 3 passed, 0 failed</code></pre></figure>
+
+<h3 id="live">The same desk, by the clock on the wall</h3>
+<p>The recorded day has two applications. This is the second, whole:</p>
+<figure class="code"><figcaption>From <a href="examples/live.hgl">live.hgl</a></figcaption><pre data-file="live.hgl" tabindex="0"><code><span class="k">application</span> explainer.live
+
+<span class="k">use</span> explainer.desk::{recorded}
+<span class="k">use</span> explainer.recorded_day::{day, prices}
+
+<span class="k">bind</span> recorded{changes: prices}
+
+<span class="k">inject</span> global_state
+put(global_state, "desk", "North desk")
+
+<span class="k">run</span> day(opening: 2000.0)</code></pre></figure>
+<p>The first differs in its name and in one word: it says <code>eval</code> where this one says <code>run</code>. With <code>eval</code> the engine sets the clock itself, as in a test:</p>
+<p class="draft">The output of the real run comes here.</p>
+<p>With <code>run</code> the clock is the machine’s. The engine sleeps until something is due or something arrives:</p>
+<p class="draft">The output of the real run comes here.</p>
+<p>The desk, the trades and the prices are the same. For a real market, one more line changes: <code>bind</code> names an adaptor that is connected to one. The compiler’s example of a <a href="https://github.com/hhenson/hgl-compiler/blob/main/examples/venue-link/README.md">venue link</a> has such an adaptor.</p>
+
+<h3 id="targets">Two targets</h3>
+<p>The target of today is <strong>hgraph</strong>, an engine in C++. The desk runs on it, and it is what <code>run</code> and <code>build</code> use if you name no other.</p>
+<p>A second target, in <strong>Rust</strong>, is being built. <code>hgl test --target hgl-rust</code> takes it, and it says of each test what is missing. Of the tests on this page it runs none yet:</p>
+<figure class="code out"><pre tabindex="0"><code>not run  executable  explainer.one_price::small_moves_are_not_sent
+    one_price.hgl:55:12: the hgl-rust target does not write the record of a result of type `f64` yet
+…
+executable cases: 0 passed, 0 failed, 23 not run</code></pre></figure>
+</section>
+
+<section id="libraries">
+<h2>6. The libraries</h2>
+<h3 id="core">Core: always there</h3>
+<p>Everything the desk uses without a <code>use</code> is <strong>core</strong>. It comes with the compiler, and every program has it.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="What core has">
+<table>
+<caption>What core has</caption>
+<thead><tr><th scope="col">For</th><th scope="col">Some of it</th></tr></thead>
+<tbody>
+<tr><td>Numbers</td><td><code>+</code> <code>*</code> <code>&lt;</code> <code>==</code>, on values and on time series; <code>abs</code></td></tr>
+<tr><td>Text</td><td><code>format</code>, <code>convert</code></td></tr>
+<tr><td>Collections</td><td><code>len</code>, <code>has</code>, <code>keys</code>, <code>remove</code>, <code>map</code>, <code>reduce</code></td></tr>
+<tr><td>Errors</td><td><code>ok_value</code>, <code>err_value</code>, <code>is_ok</code>, <code>capture</code></td></tr>
+<tr><td>Dates</td><td><code>day_of_week</code>, <code>business_day</code>, <code>roll</code></td></tr>
+<tr><td>To <code>inject</code></td><td><code>scheduler</code>, <code>clock</code>, <code>logger</code>, <code>global_state</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="std">Std: when you want it</h3>
+<p>The standard library, <strong>std</strong>, is written in HGL for the most part, and a project asks for it. It is young, and grows as an example needs something.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="The modules of std">
+<table>
+<caption>The modules of std</caption>
+<thead><tr><th scope="col">Module</th><th scope="col">Some of it</th></tr></thead>
+<tbody>
+<tr><td><code>std.stream</code></td><td><code>cumulative_sum</code>, which is the desk’s <code>held</code>; <code>sample</code></td></tr>
+<tr><td><code>std.collection</code></td><td><code>sum</code>, <code>group_by</code></td></tr>
+<tr><td><code>std.source</code></td><td><code>every</code>, a tick each so many seconds; <code>paced</code>, which is the desk’s <code>in_turn</code></td></tr>
+<tr><td><code>std.math</code></td><td><code>exp</code>, <code>ln</code>, <code>clip</code>, <code>normal_cdf</code></td></tr>
+<tr><td><code>std.text</code></td><td><code>find</code>, <code>split</code>, <code>trim</code>, <code>lower</code></td></tr>
+<tr><td><code>std.file</code></td><td>The lines of a file, read once or followed as it grows</td></tr>
+<tr><td><code>std.socket</code></td><td>TCP connections</td></tr>
+<tr><td><code>std.testing</code></td><td><code>tick_values</code>, <code>tick_times</code>: parts of what <code>eval</code> gives</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="add">Adding a library</h3>
+<p>A project is a directory with a file <code>hgl.toml</code>, which says where the sources are. In it, one command adds a library:</p>
+<figure class="code"><pre tabindex="0"><code>$ hgl add std
+std 2026.12.2  fetched  (ddea9571)
+wrote hgl.lock</code></pre></figure>
+<p><code>hgl.toml</code> then names the release, and <code>hgl.lock</code> the exact version, so that everybody who builds the project gets the same:</p>
+<figure class="code"><figcaption>hgl.toml</figcaption><pre tabindex="0"><code>source = ["src"]
+[dependencies]
+std = "2026.12.2"</code></pre></figure>
+<p>A file then says what it takes, as the desk does with its own modules: <code>use std.stream::{cumulative_sum}</code>.</p>
+<p class="draft"><strong>Which releases go together.</strong> Std 2026.12.2 works with compiler 2026.12.16. Compiler 2026.12.18 refuses it, because core now has two names that <code>std.text</code> declares as well.</p>
+</section>
+
+<section id="tools">
+<h2>7. The tools</h2>
+<h3 id="install">Installing</h3>
+<p>There is one program, <code>hgl</code>, for Linux on x86-64 (Ubuntu 26.04) and for macOS 26 on Apple silicon. On a Mac:</p>
+<figure class="code"><pre tabindex="0"><code>brew install hhenson/hgraph/hgl</code></pre></figure>
+<p>On Linux, take the archive and its checksum from the <a href="https://github.com/hhenson/hgl-compiler/releases">releases</a>, and then:</p>
+<figure class="code"><pre tabindex="0"><code>sha256sum -c hgl-2026.12.18-linux-x86_64.tar.gz.sha256
+tar -xzf hgl-2026.12.18-linux-x86_64.tar.gz
+export PATH="$PWD/hgl-2026.12.18-linux-x86_64/bin:$PATH"
+hgl --version</code></pre></figure>
+<p>That is enough for <code>hgl check</code>. To run a program or its tests, the machine also needs CMake, Ninja and a C++ compiler: GCC 15 on Linux, Apple clang 21 on a Mac. The engine is in the archive.</p>
+
+<h3 id="commands">Which command answers which question</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="The commands">
+<table>
+<caption>The commands</caption>
+<thead><tr><th scope="col">You ask</th><th scope="col">You type</th></tr></thead>
+<tbody>
+<tr><td>Is it right?</td><td><code>hgl check</code></td></tr>
+<tr><td>Does it do what I say?</td><td><code>hgl test --target hgraph</code><br>Without a target it checks the mistakes made on purpose, and lists the other tests.</td></tr>
+<tr><td>Does this one?</td><td><code>hgl test --target hgraph --test a_day_at_the_desk</code></td></tr>
+<tr><td>What does it print?</td><td><code>hgl run --application explainer.day</code></td></tr>
+<tr><td>And if the desk starts with more?</td><td><code>hgl run --application explainer.day --arg opening=5000.0</code></td></tr>
+<tr><td>Can I have the program?</td><td><code>hgl build</code></td></tr>
+<tr><td>What is in this library?</td><td><code>hgl doc</code> writes a page for each module, core included, from the <code>/** … */</code> comments.</td></tr>
+<tr><td>What did the compiler make of it?</td><td><code>hgl tokens</code>, <code>hgl tree</code>, <code>hgl emit</code></td></tr>
+<tr><td>Can I use a library?</td><td><code>hgl add</code>, <code>hgl update</code>, <code>hgl fetch</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>In a directory with a <code>hgl.toml</code>, or below it, these commands find the sources themselves. Elsewhere, name a file or a directory: <code>hgl check examples</code>.</p>
+
+<h3 id="editor">In the editor</h3>
+<p>The <a href="https://plugins.jetbrains.com/plugin/36177-hgl">HGL plugin</a> for JetBrains editors is made for CLion and RustRover. It does this:</p>
+<ul>
+<li>It colours the code, completes names, and jumps from a name to where it is declared.</li>
+<li>When you save, it runs the compiler and underlines what is wrong, with the messages of section 5.</li>
+<li>A triangle in the margin runs the test or the application beside it, or debugs it with breakpoints in the HGL.</li>
+<li>Reformat Code puts the indentation right.</li>
+<li>New Project makes a project with one application and one test in it.</li>
 </ul>
 </section>
 
-<section id="compiler" class="outline">
-<h2>5. The compiler <span class="tag">outline</span></h2>
-<ul>
-<li>One line of the example followed all the way: text, tree, checked program, shared form, target, running program.</li>
-<li>What is checked before anything runs. Three mistakes that are easy to make, each with the real message and how to read it.</li>
-<li>The same desk as a simulation and live: <code>eval</code> and <code>run</code>.</li>
-<li>Two targets: C++ on hgraph, which runs programs today, and Rust, which is experimental and runs a part.</li>
-</ul>
-</section>
+<section id="next">
+<h2>8. What next, and what is missing</h2>
+<h3 id="turn">Your turn</h3>
+<p>Three more wishes of the desk. Write the test first, since it says what you mean.</p>
+<ol class="rules">
+<li>How many prices have come today? Two equal prices are two prices.</li>
+<li><code>on_move</code> takes a fixed step, and half a unit is a lot for a price of 2 and next to nothing for one of 2000. Send a price when it has moved by a tenth of the last one sent.</li>
+<li><code>silent</code> says when a price stops. Say also when it is back, once each time.</li>
+</ol>
+<p>One answer to each, with its test, is in <a href="examples/your_turn.hgl">your_turn.hgl</a>.</p>
 
-<section id="libraries" class="outline">
-<h2>6. The libraries <span class="tag">outline</span></h2>
+<h3 id="further">Further reading</h3>
 <ul>
-<li><strong>Core</strong> is always there: arithmetic, collections, <code>map</code>, <code>capture</code>, text, dates.</li>
-<li><strong>Std</strong> is added to a project when wanted: more mathematics, files, sockets, streams.</li>
-<li>How to add a library, and where to look things up.</li>
+<li>The <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md">cheat sheet</a> has every form of the language with an example, and says which don’t work yet.</li>
+<li>The compiler’s <a href="https://github.com/hhenson/hgl-compiler/tree/main/examples">examples</a> each solve one problem. The <a href="https://github.com/hhenson/hgl-compiler/blob/main/examples/trading-desk/README.md">trading desk</a> among them is a bigger sister of this one.</li>
+<li>The <a href="https://github.com/hhenson/hgl_spec">language rules</a> are where the compiler’s <code>rule EXPR-5</code> leads.</li>
 </ul>
-</section>
 
-<section id="tools" class="outline">
-<h2>7. The tools <span class="tag">outline</span></h2>
+<h3 id="missing">What is missing</h3>
+<p>HGL is experimental, and its spelling may still change. This is the state of compiler 2026.12.18.</p>
+<h4>It checks, and does not run yet</h4>
 <ul>
-<li>Installing <code>hgl</code>, and what else a machine needs to run a program.</li>
-<li>Which command answers which question: <code>check</code>, <code>test</code>, <code>run</code>, <code>build</code>, <code>doc</code>, <code>add</code>.</li>
-<li>The plugin for JetBrains editors: colours, completion, jumping to a definition, running a test from the margin, tidying indentation.</li>
+<li><code>dispatch</code>: one name for several functions, chosen by the kind of value that arrives.</li>
+<li><code>if shape is Round { … }</code>: asking a value which kind it is.</li>
+<li><code>reduce</code> over a dictionary that changes.</li>
 </ul>
-</section>
-
-<section id="next" class="outline">
-<h2>8. What next, and what is missing <span class="tag">outline</span></h2>
+<h4>It is refused so far</h4>
 <ul>
-<li>Where to go: the <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md">cheat sheet</a>, the <a href="https://github.com/hhenson/hgl-compiler/tree/main/examples">examples</a>, the <a href="https://github.com/hhenson/hgl_spec">language rules</a>.</li>
-<li><code>dispatch</code>, which the compiler checks and does not run yet.</li>
-<li>Planned: <code>mesh</code>, <code>as</code>, <code>with key</code>, a formatter on the command line.</li>
-<li>What is accepted but does not run yet, and what runs on one target only.</li>
-<li>HGL is experimental: it claims no conformance, and spellings may still change.</li>
+<li><code>mesh</code>, for answers that need other answers of the same kind first, and <code>as</code> and <code>with key</code>: planned.</li>
+<li><code>3 in sizes</code>, whether a list has a value, and <code>sqrt</code>.</li>
+</ul>
+<h4>Around the language</h4>
+<ul>
+<li>The newest std and the newest compiler don’t go together, as section 6 says.</li>
+<li>The Rust target writes a first part of the language: arithmetic on time series, and nodes that have no <code>state</code>.</li>
+<li>There is no command that formats a file. It is planned.</li>
+<li>There is no <code>hgl</code> for Windows or for a Mac with an Intel processor.</li>
 </ul>
 </section>
 

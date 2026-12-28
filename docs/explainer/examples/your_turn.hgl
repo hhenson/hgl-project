@@ -1,0 +1,50 @@
+/** One answer to each task at the end of the page. */
+module explainer.your_turn
+
+/** How many prices have come. */
+fn counted(price: f64) -> i64 {
+    state seen: i64 = 0
+    when {
+        seen += 1
+        return seen
+    }
+}
+
+test every_price_counts {
+    assert eval counted(price: [50.0, _, 50.0, 52.0]) == [1, _, 2, 3]
+}
+
+/** Send a price only when it is away from the last one by `fraction` of it, or more. */
+fn on_fraction(price: f64, fraction: f64) -> f64 {
+    inject out
+    when modified(price) {
+        if !valid(out) || abs(price - out) >= out * fraction { return price }
+    }
+}
+
+test a_tenth_is_a_move {
+    assert eval on_fraction(price: [50.0, 54.0, 56.0, 60.0], fraction: [0.1]) ==
+        [50.0, _, 56.0, _]
+}
+
+/** Says when the price stops, and when it is back. */
+fn watched(price: f64, const limit: duration) -> str {
+    inject scheduler
+    state silent: bool = false
+    when modified(price) {
+        schedule(scheduler, limit, tag: "silence")
+        if silent {
+            silent = false
+            return "back"
+        }
+    }
+    when scheduled() {
+        silent = true
+        return "no price"
+    }
+}
+
+test a_price_that_returns_is_reported {
+    assert eval watched(price: [0s: 50.0, 1m: 51.0], limit: 5s) ==
+        [5s: "no price", 1m: "back", 1m5s: "no price"]
+}
