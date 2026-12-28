@@ -325,11 +325,9 @@ best so far: 2040</code></pre></figure>
     <span class="k">when</span> { <span class="k">return</span> price }
 }
 
-<span class="c">/** The mean of some prices. */</span>
-<span class="k">const fn</span> mean(prices: list&lt;f64&gt;) -&gt; f64 {
-    <span class="k">var</span> sum = 0.0
-    <span class="k">for</span> price <span class="k">in</span> prices { sum += price }
-    <span class="k">return</span> sum / len(prices)
+<span class="c">/** The mean of the three prices in the window. */</span>
+<span class="k">fn</span> mean(last: rolling_window&lt;f64, 3&gt;) -&gt; f64 {
+    <span class="k">when</span> all_valid(last) { <span class="k">return</span> (last[0] + last[1] + last[2]) / 3.0 }
 }
 
 <span class="c">/** The moving average: the mean of the last three. */</span>
