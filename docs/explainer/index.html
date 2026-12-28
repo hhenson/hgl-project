@@ -80,7 +80,6 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 .series .t { font-weight: 700; color: var(--hot); }
 .series .q { color: var(--soft); }
 .rules { padding-left: 1.4rem; } .rules li { margin: .7rem 0; }
-.draft { border: 1px solid var(--line); border-left: 5px solid var(--hot); padding: .75rem 1rem; margin: 1.5rem 0 0; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -89,7 +88,6 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <header>
 <h1>HGL explained</h1>
 <p class="lead">A language for programs whose inputs never stop changing.</p>
-<p class="draft"><strong>Draft.</strong> All sections are written. Three outputs in sections 4 and 5 are still to come.</p>
 </header>
 <div class="cols">
 <nav aria-label="Contents">
@@ -664,7 +662,9 @@ put(global_state, "desk", "North desk")
         [100.0, _, 101.0, _]
 }</code></pre></figure>
 <p>With 101.3 expected in the last place:</p>
-<p class="draft">The output of the real run comes here.</p>
+<figure class="code out"><pre tabindex="0"><code>FAILED   executable  explainer.one_price::small_moves_are_not_sent
+    one_price.hgl:55:5: the traces differ at 3us from the start: the eval has nothing, and the trace written out has 101.3</code></pre></figure>
+<p>The places of a list are a microsecond apart, so <code>3us</code> is the fourth.</p>
 </section>
 
 <section id="compiler">
@@ -726,10 +726,18 @@ error[type/return.missing]: `forgotten` declares a result of `f64`, and can reac
 }</code></pre></figure>
 
 <h3 id="live">The same desk, by the clock on the wall</h3>
-<p><code>day.hgl</code> ends with <code>eval</code>, and the engine sets the clock itself:</p>
-<p class="draft">The output of the real run comes here.</p>
-<p><a href="examples/live.hgl">live.hgl</a> ends with <code>run</code>, and the engine follows the machine’s clock:</p>
-<p class="draft">The output of the real run comes here.</p>
+<p><code>day.hgl</code> ends with <code>eval</code>. The engine sets the clock itself, and the five seconds are over at once:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl run --application explainer.day
+1970-01-01T00:00:01.000001Z  delta&lt;explainer.desk::Screen&gt;(headline: 2000.0, lines: delta&lt;dict&lt;str, str&gt;&gt;(updated: ["ACME": "10 at 50.0"], removed: []))
+1970-01-01T00:00:02.000001Z  delta&lt;explainer.desk::Screen&gt;(headline: 2020.0, lines: delta&lt;dict&lt;str, str&gt;&gt;(updated: ["ACME": "10 at 52.0"], removed: []))
+…
+ran explainer.day on hgraph: 5 publications</code></pre></figure>
+<p><a href="examples/live.hgl">live.hgl</a> ends with <code>run</code>. The engine follows the machine’s clock, and the program runs until you press Ctrl+C:</p>
+<figure class="code out"><pre tabindex="0"><code>$ hgl run --application explainer.live
+2026-12-28T06:16:29.187277Z  delta&lt;explainer.desk::Screen&gt;(headline: 2000.0, lines: delta&lt;dict&lt;str, str&gt;&gt;(updated: ["ACME": "10 at 50.0"], removed: []))
+2026-12-28T06:16:30.187277Z  delta&lt;explainer.desk::Screen&gt;(headline: 2020.0, lines: delta&lt;dict&lt;str, str&gt;&gt;(updated: ["ACME": "10 at 52.0"], removed: []))
+…
+ran explainer.live on hgraph until it was stopped: 5 publications</code></pre></figure>
 <p>For a real market, <code>bind</code> names an adaptor that is connected to one, as in the compiler’s <a href="https://github.com/hhenson/hgl-compiler/blob/main/examples/venue-link/README.md">venue link</a>.</p>
 
 <h3 id="targets">Two targets</h3>
@@ -773,14 +781,8 @@ error[type/return.missing]: `forgotten` declares a result of `f64`, and can reac
 </tbody>
 </table>
 </div>
-<figure class="code"><pre tabindex="0"><code>$ hgl add std
-std 2026.12.2  fetched  (ddea9571)
-wrote hgl.lock</code></pre></figure>
-<p>This writes the release into the project’s <code>hgl.toml</code>:</p>
-<figure class="code"><figcaption>hgl.toml</figcaption><pre tabindex="0"><code>source = ["src"]
-[dependencies]
-std = "2026.12.2"</code></pre></figure>
-<p class="draft"><strong>Which releases go together.</strong> Std 2026.12.2 works with compiler 2026.12.16. Compiler 2026.12.18 refuses it, because core now has two names that <code>std.text</code> declares as well.</p>
+<figure class="code"><pre tabindex="0"><code>hgl add std</code></pre></figure>
+<p>This writes the newest release that your compiler supports into the project’s <code>hgl.toml</code>, and the exact commit into <code>hgl.lock</code>. A file then says what it takes from it: <code>use std.stream::{cumulative_sum}</code>.</p>
 </section>
 
 <section id="tools">
@@ -859,7 +861,6 @@ hgl --version</code></pre></figure>
 </ul>
 <h4>Around the language</h4>
 <ul>
-<li>The newest std and the newest compiler don’t go together, as section 6 says.</li>
 <li>The Rust target writes a first part of the language: arithmetic on time series, and nodes that have no <code>state</code>. It runs none of the tests on this page yet.</li>
 <li>There is no command that formats a file. It is planned.</li>
 <li>There is no <code>hgl</code> for Windows or for a Mac with an Intel processor.</li>
