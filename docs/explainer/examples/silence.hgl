@@ -25,8 +25,8 @@ test a_price_at_the_last_moment_is_in_time {
 /** The price, until it is taken back. */
 fn until_gone(price: f64, gone: bool) -> f64 {
     inject out
-    when modified(gone) { invalidate(out) }
     when modified(price) && valid(price) { return price }
+    when modified(gone) { invalidate(out) }
 }
 
 test a_price_that_is_taken_back_is_silent_too {

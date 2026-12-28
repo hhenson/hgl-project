@@ -179,7 +179,7 @@ test each_instrument_is_added_up_by_itself {
         Trade(instrument: "ACME", shares: 10, price: 50.0),
         Trade(instrument: "BOLT", shares: 5, price: 20.0),
         Trade(instrument: "ACME", shares: -4, price: 52.0),
-    ]) == [["ACME": 10], ["ACME": 10, "BOLT": 5], ["ACME": 6, "BOLT": 5]]
+    ]) == [{"ACME": 10}, {"ACME": 10, "BOLT": 5}, {"ACME": 6, "BOLT": 5}]
 }
 
 test a_view_starts_afresh_each_time_it_is_chosen {
@@ -215,11 +215,11 @@ fn refused_alone(trade: atomic<Trade>, view: View, const opening: f64) -> str =>
 
 test a_day_at_the_desk {
     bind recorded{changes: [
-        delta<dict<str, f64>>(updated: ["ACME": 50.0, "BOLT": 20.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 52.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 54.0]),
-        delta<dict<str, f64>>(updated: ["ACME": -1.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 51.0, "BOLT": 21.0]),
+        delta<dict<str, f64>>(updated: {"ACME": 50.0, "BOLT": 20.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 52.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 54.0}),
+        delta<dict<str, f64>>(updated: {"ACME": -1.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 51.0, "BOLT": 21.0}),
     ]}
     # The purchase at 3s, and the bad price and the refused trade at 4s, do not move it.
     assert eval headline_alone(
@@ -236,9 +236,9 @@ test a_day_at_the_desk {
 
 test the_total_waits_for_every_price {
     bind recorded{changes: [
-        delta<dict<str, f64>>(updated: ["BOLT": 20.0]),
-        delta<dict<str, f64>>(updated: ["BOLT": 21.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 50.0]),
+        delta<dict<str, f64>>(updated: {"BOLT": 20.0}),
+        delta<dict<str, f64>>(updated: {"BOLT": 21.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 50.0}),
     ]}
     assert eval headline_alone(
         trade: [
@@ -252,10 +252,10 @@ test the_total_waits_for_every_price {
 
 test what_is_sold_needs_no_price {
     bind recorded{changes: [
-        delta<dict<str, f64>>(updated: ["ACME": 50.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 51.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 52.0]),
-        delta<dict<str, f64>>(updated: ["ACME": 53.0]),
+        delta<dict<str, f64>>(updated: {"ACME": 50.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 51.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 52.0}),
+        delta<dict<str, f64>>(updated: {"ACME": 53.0}),
     ]}
     assert eval headline_alone(
         trade: [

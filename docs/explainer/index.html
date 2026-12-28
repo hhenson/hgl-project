@@ -653,9 +653,9 @@ put(global_state, "desk", "North desk")
 <p>The desk doesn’t know who answers <code>price</code>. So a test may:</p>
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> the_total_waits_for_every_price {
     <span class="k">bind</span> recorded{changes: [
-        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["BOLT": 20.0]),
-        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["BOLT": 21.0]),
-        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["ACME": 50.0]),
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: {"BOLT": 20.0}),
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: {"BOLT": 21.0}),
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: {"ACME": 50.0}),
     ]}
     <span class="k">assert</span> <span class="k">eval</span> headline_alone(
         trade: [

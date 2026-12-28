@@ -5,11 +5,11 @@ use explainer.desk::{Screen, Trade, View, screen}
 
 /** The prices, second by second. */
 export const prices: list<delta<dict<str, f64>>> = [
-    delta<dict<str, f64>>(updated: ["ACME": 50.0, "BOLT": 20.0]),
-    delta<dict<str, f64>>(updated: ["ACME": 52.0]),
-    delta<dict<str, f64>>(updated: ["ACME": 54.0]),
-    delta<dict<str, f64>>(updated: ["ACME": -1.0]),
-    delta<dict<str, f64>>(updated: ["ACME": 51.0, "BOLT": 21.0]),
+    delta<dict<str, f64>>(updated: {"ACME": 50.0, "BOLT": 20.0}),
+    delta<dict<str, f64>>(updated: {"ACME": 52.0}),
+    delta<dict<str, f64>>(updated: {"ACME": 54.0}),
+    delta<dict<str, f64>>(updated: {"ACME": -1.0}),
+    delta<dict<str, f64>>(updated: {"ACME": 51.0, "BOLT": 21.0}),
 ]
 
 /** The trades. Each `yield` waits so long after the last. */
