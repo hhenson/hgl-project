@@ -102,7 +102,9 @@ fn signed(message: str) -> str {
 export subscribe price(instrument: str) -> f64
 
 /** What the desk holds of one instrument is worth this much. */
-fn worth_of(key: str, shares: i64) -> f64 => worth(good(price(key)), shares)
+fn worth_of(key: str, shares: i64) -> f64 {
+    if shares == 0 { 0.0 } else { worth(good(price(key)), shares) }
+}
 
 /** The text for a holding. */
 const fn holding(shares: i64, about: str) -> str =>
@@ -235,13 +237,35 @@ test a_day_at_the_desk {
 test the_total_waits_for_every_price {
     bind recorded{changes: [
         delta<dict<str, f64>>(updated: ["BOLT": 20.0]),
+        delta<dict<str, f64>>(updated: ["BOLT": 21.0]),
         delta<dict<str, f64>>(updated: ["ACME": 50.0]),
     ]}
     assert eval headline_alone(
-        trade: [1s: Trade(instrument: "ACME", shares: 10, price: 50.0)],
+        trade: [
+            1s: Trade(instrument: "BOLT", shares: 5, price: 20.0),
+            2s: Trade(instrument: "ACME", shares: 10, price: 50.0),
+        ],
         view: [0s: View.total],
         opening: 2000.0,
-    ) == [2s: 2000.0]
+    ) == [1s: 2000.0, 3s: 2005.0]
+}
+
+test what_is_sold_needs_no_price {
+    bind recorded{changes: [
+        delta<dict<str, f64>>(updated: ["ACME": 50.0]),
+        delta<dict<str, f64>>(updated: ["ACME": 51.0]),
+        delta<dict<str, f64>>(updated: ["ACME": 52.0]),
+        delta<dict<str, f64>>(updated: ["ACME": 53.0]),
+    ]}
+    assert eval headline_alone(
+        trade: [
+            1s: Trade(instrument: "ACME", shares: 10, price: 50.0),
+            2s: Trade(instrument: "BOLT", shares: 5, price: 20.0),
+            3s: Trade(instrument: "BOLT", shares: -5, price: 20.0),
+        ],
+        view: [0s: View.total],
+        opening: 2000.0,
+    ) == [1s: 2000.0, 3s: 2020.0, 4s: 2030.0]
 }
 
 test a_refused_trade_says_why {

@@ -5,7 +5,7 @@ module explainer.silence
 export fn silent(price: f64, const limit: duration) -> str {
     inject scheduler
     when modified(price) { schedule(scheduler, limit, tag: "silence") }
-    when scheduled() { return "no price" }
+    when scheduled() && !modified(price) { return "no price" }
 }
 
 test a_price_that_stops_is_reported {
@@ -13,4 +13,11 @@ test a_price_that_stops_is_reported {
         price: [0s: 50.0, 3s: 52.0, 1h: 51.0],
         limit: 5s,
     ) == [8s: "no price", 1h5s: "no price"]
+}
+
+test a_price_at_the_last_moment_is_in_time {
+    assert eval silent(
+        price: [0s: 50.0, 5s: 51.0, 6s: 52.0],
+        limit: 5s,
+    ) == [11s: "no price"]
 }

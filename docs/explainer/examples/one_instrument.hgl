@@ -57,6 +57,11 @@ export fn held(bought: i64) -> i64 {
     }
 }
 
+/** A purchase, if there is a price to buy at. */
+fn accepted(bought: i64, price: f64) -> i64 {
+    when modified(bought) && valid(price) { return bought }
+}
+
 /** What a purchase costs, at the price of that moment. */
 fn cost(bought: i64, price: f64) -> f64 {
     when modified(bought) { return bought * price }
@@ -73,8 +78,9 @@ export fn cash_left(paid: f64, const opening: f64) -> f64 {
 
 /** What the desk has, from the price and its purchases alone. */
 fn from_purchases(price: f64, bought: i64, const opening: f64) -> f64 {
-    let cash = cash_left(cost(bought, price), opening)
-    return desk_total(price, held(bought), cash)
+    let purchase = accepted(bought, price)
+    let cash = cash_left(cost(purchase, price), opening)
+    return desk_total(price, held(purchase), cash)
 }
 
 test only_a_purchase_costs_something {
@@ -89,6 +95,14 @@ test buying_leaves_the_total_alone {
     ) ==        [1500.0, 1520.0, 1520.0]
 }
 
+test a_purchase_needs_a_price {
+    assert eval from_purchases(
+        price:  [ _, 50.0,   50.0],
+        bought: [10,    _,      1],
+        opening: 1500.0,
+    ) ==        [ _,    _, 1500.0]
+}
+
 # ---- Remembering: `cache` ----------------------------------------------------
 
 /** Which part of all the money spent went into this company. */
@@ -98,7 +112,7 @@ fn part_of_spending(company: str, paid: f64) -> f64 {
     start {
         for name, amount in spent { in_all += amount }
     }
-    when {
+    when modified(paid) {
         spent[company] = get(spent, company, 0.0) + paid
         in_all += paid
         return spent[company] / in_all
@@ -110,4 +124,11 @@ test spending_is_kept_for_each_company {
         company: ["ACME", "BOLT", "ACME"],
         paid:    [ 300.0,  100.0,  400.0],
     ) ==         [   1.0,   0.25,  0.875]
+}
+
+test a_new_company_alone_spends_nothing {
+    assert eval part_of_spending(
+        company: ["ACME", "BOLT",     _],
+        paid:    [ 300.0,      _, 100.0],
+    ) ==         [   1.0,      _,  0.25]
 }

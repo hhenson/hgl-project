@@ -358,6 +358,11 @@ best so far: 2040</code></pre></figure>
     }
 }
 
+<span class="c">/** A purchase, if there is a price to buy at. */</span>
+<span class="k">fn</span> accepted(bought: i64, price: f64) -&gt; i64 {
+    <span class="k">when</span> modified(bought) &amp;&amp; valid(price) { <span class="k">return</span> bought }
+}
+
 <span class="c">/** What a purchase costs, at the price of that moment. */</span>
 <span class="k">fn</span> cost(bought: i64, price: f64) -&gt; f64 {
     <span class="k">when</span> modified(bought) { <span class="k">return</span> bought * price }
@@ -374,8 +379,9 @@ best so far: 2040</code></pre></figure>
 
 <span class="c">/** What the desk has, from the price and its purchases alone. */</span>
 <span class="k">fn</span> from_purchases(price: f64, bought: i64, const opening: f64) -&gt; f64 {
-    <span class="k">let</span> cash = cash_left(cost(bought, price), opening)
-    <span class="k">return</span> desk_total(price, held(bought), cash)
+    <span class="k">let</span> purchase = accepted(bought, price)
+    <span class="k">let</span> cash = cash_left(cost(purchase, price), opening)
+    <span class="k">return</span> desk_total(price, held(purchase), cash)
 }</code></pre></figure>
 <p><code>state</code> is for <strong>what the box has seen and could not find out a second time.</strong> The purchases go by, and nobody could ask for them again.</p>
 <p><code>const opening</code> is no time series. It is one value, fixed when the graph is built.</p>
@@ -389,7 +395,7 @@ best so far: 2040</code></pre></figure>
     <span class="k">start</span> {
         <span class="k">for</span> name, amount <span class="k">in</span> spent { in_all += amount }
     }
-    <span class="k">when</span> {
+    <span class="k">when</span> modified(paid) {
         spent[company] = get(spent, company, 0.0) + paid
         in_all += paid
         <span class="k">return</span> spent[company] / in_all
@@ -414,7 +420,7 @@ best so far: 2040</code></pre></figure>
 <tbody>
 <tr><td><code>out</code></td><td>as long as the box</td></tr>
 <tr><td>a window</td><td>until a value is pushed out or too old</td></tr>
-<tr><td><code>state</code></td><td>as long as the box, and it can be saved for a later run</td></tr>
+<tr><td><code>state</code></td><td>as long as the box; it is made to be saved for a later run, which this release does not do</td></tr>
 <tr><td><code>cache</code></td><td>as long as the box, and it is never saved</td></tr>
 <tr><td><code>global_state</code></td><td>for one run; putting something in wakes nobody</td></tr>
 </tbody>
@@ -518,12 +524,14 @@ best so far: 2040</code></pre></figure>
 <p>What failed is thrown away, with anything it remembered, and the next tick starts a fresh one. So keep outside what must be remembered.</p>
 
 <h3 id="outside">Prices from outside</h3>
-<p>So far a price was a parameter, handed down from the top. With many instruments, and new ones during the day, each box had better ask for its own:</p>
+<p>So far a price was a parameter, handed down from the top. With many instruments, and new ones during the day, each asks for its own:</p>
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The price of an instrument, for as long as somebody asks for it. */</span>
 <span class="k">export</span> <span class="k">subscribe</span> price(instrument: str) -&gt; f64</code></pre></figure>
-<p>This is a <strong>service</strong>. It doesn’t say where prices come from. Any box may call it like a function:</p>
+<p>This is a <strong>service</strong>. It doesn’t say where prices come from. A graph calls it like a function:</p>
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What the desk holds of one instrument is worth this much. */</span>
-<span class="k">fn</span> worth_of(key: str, shares: i64) -&gt; f64 =&gt; worth(good(price(key)), shares)
+<span class="k">fn</span> worth_of(key: str, shares: i64) -&gt; f64 {
+    <span class="k">if</span> shares == 0 { 0.0 } <span class="k">else</span> { worth(good(price(key)), shares) }
+}
 
 <span class="c">/** The text for a holding. */</span>
 <span class="k">const fn</span> holding(shares: i64, about: str) -&gt; str =&gt;
@@ -534,7 +542,7 @@ best so far: 2040</code></pre></figure>
     <span class="k">let</span> now = good(price(key))
     <span class="k">return</span> holding(shares, line(now, moving_average(now)))
 }</code></pre></figure>
-<p>A parameter named <code>key</code> receives the key from <code>map</code>. When the box goes, the asking stops.</p>
+<p>A parameter named <code>key</code> receives the key from <code>map</code>. When the box goes, the asking stops. An <code>if</code> on a time series is a <code>switch</code> with two cases: <code>worth_of</code> asks for no price while there are no shares.</p>
 <figure><svg viewBox="0 0 372 176" role="img" aria-labelledby="svt svd"><title id="svt">Who asks, and who answers</title><desc id="svd">On the right, three boxes ask for prices: the worth of ACME, the line of ACME and the line of BOLT. In the middle is the service price. On the left the adaptor recorded answers it. A live feed, drawn dashed, could take its place.</desc><text class="s" x="55" y="16">adaptors</text><text class="s" x="311" y="16">who asks</text><path class="wire on" d="M108 58L139.2 77.7"/><path class="head on" d="M146 82L137.0 81.3L141.5 74.2z"/><path class="wire on" d="M222 82L248.7 52.0"/><path class="head on" d="M254 46L251.8 54.8L245.5 49.2z"/><path class="wire on" d="M222 90L246.0 92.3"/><path class="head on" d="M254 93L245.6 96.4L246.4 88.1z"/><path class="wire on" d="M222 98L249.2 133.6"/><path class="head on" d="M254 140L245.8 136.2L252.5 131.1z"/><g class="b tick"><rect x="2" y="35" width="106" height="46" rx="5"/><text class="n" x="55" y="62.5">recorded</text><text class="s" x="55" y="93">bound</text></g><g class="b none"><rect x="2" y="99" width="106" height="46" rx="5"/><text class="n" x="55" y="126.5">a live feed</text><text class="s" x="55" y="157">could be bound</text></g><g class="b quiet"><rect x="146" y="67" width="76" height="46" rx="23"/><text class="n" x="184" y="94.5">price</text><text class="s" x="184" y="125">the service</text></g><g class="b quiet"><rect x="254" y="26" width="116" height="38" rx="5"/><text class="n" x="312" y="49.5">worth of ACME</text></g><g class="b quiet"><rect x="254" y="74" width="116" height="38" rx="5"/><text class="n" x="312" y="97.5">line of ACME</text></g><g class="b quiet"><rect x="254" y="122" width="116" height="38" rx="5"/><text class="n" x="312" y="145.5">line of BOLT</text></g></svg></figure>
 <p>The answers come from an <strong>adaptor</strong>. This one plays back a recorded day:</p>
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** Each of `changes` in turn, `every` apart. */</span>
@@ -552,7 +560,7 @@ best so far: 2040</code></pre></figure>
     price = in_turn(changes, every)
 }</code></pre></figure>
 <p>A node with a <code>yield</code> is a <strong>source</strong>. It waits for nothing but the clock.</p>
-<p>A <code>subscribe</code> is one of five kinds of service. The <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md#services">cheat sheet</a> has the others.</p>
+<p>A <code>subscribe</code> is one of four kinds of service. The <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md#services">cheat sheet</a> has the others.</p>
 
 <h3 id="whole">The whole desk</h3>
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What there is to see. */</span>
@@ -578,7 +586,7 @@ best so far: 2040</code></pre></figure>
         refused: signed(err_value(outcome).message),
     )
 }</code></pre></figure>
-<figure><svg viewBox="0 0 372 436" role="img" aria-labelledby="dkt dkd"><title id="dkt">The whole desk</title><desc id="dkd">Trades go to checked. A refused trade goes to signed and to the screen. A good trade goes to cash left and to held, of which there is one for each instrument. Prices go to good, one for each instrument, and from there to worth and to line, also one for each. Held goes to worth and line. Worth and cash left go to total, total goes to the headline through switch and on_move, and the lines go to the screen.</desc><path class="wire" d="M130 46L130.0 68.0"/><path class="head" d="M130 76L126.6 68.0L133.4 68.0z"/><path class="wire" d="M278 46L278.0 63.0"/><path class="head" d="M278 71L274.6 63.0L281.4 63.0z"/><path class="wire" d="M106 116L58.7 147.6"/><path class="head" d="M52 152L56.8 144.7L60.5 150.4z"/><path class="wire" d="M130 116L130.0 144.0"/><path class="head" d="M130 152L126.6 144.0L133.4 144.0z"/><path class="wire" d="M154 116L197.2 142.8"/><path class="head" d="M204 147L195.4 145.7L199.0 139.9z"/><path class="wire" d="M266 116L266 250L265.0 250.0"/><path class="head" d="M257 250L265.0 246.6L265.0 253.4z"/><path class="wire" d="M294 116L325.6 215.4"/><path class="head" d="M328 223L322.3 216.4L328.8 214.3z"/><path class="wire" d="M214 192L214.0 215.0"/><path class="head" d="M214 223L210.6 215.0L217.4 215.0z"/><path class="wire" d="M252 184L293.8 218.0"/><path class="head" d="M300 223L291.6 220.6L295.9 215.3z"/><path class="wire" d="M130 192L130.0 296.0"/><path class="head" d="M130 304L126.6 296.0L133.4 296.0z"/><path class="wire" d="M204 268L164.3 299.1"/><path class="head" d="M158 304L162.2 296.4L166.4 301.7z"/><path class="wire" d="M46 192L46.0 378.0"/><path class="head" d="M46 386L42.6 378.0L49.4 378.0z"/><path class="wire" d="M130 344L130.0 378.0"/><path class="head" d="M130 386L126.6 378.0L133.4 378.0z"/><path class="wire" d="M326 268L326.0 378.0"/><path class="head" d="M326 386L322.6 378.0L329.4 378.0z"/><g class="b quiet"><rect x="92" y="6" width="76" height="40" rx="20"/><text class="n" x="130" y="30.5">trade</text></g><g class="b quiet"><rect x="240" y="6" width="76" height="40" rx="20"/><text class="n" x="278" y="30.5">price</text></g><g class="b quiet"><rect x="92" y="76" width="76" height="40" rx="5"/><text class="n" x="130" y="100.5">checked</text></g><g class="b quiet"><rect x="245" y="71" width="76" height="40" rx="5"/><rect x="240" y="76" width="76" height="40" rx="5"/><text class="n" x="278" y="100.5">good</text></g><g class="b quiet"><rect x="8" y="152" width="76" height="40" rx="5"/><text class="n" x="46" y="176.5">signed</text></g><g class="b quiet"><rect x="92" y="152" width="76" height="40" rx="5"/><text class="n" x="130" y="176.5">cash_left</text></g><g class="b quiet"><rect x="181" y="147" width="76" height="40" rx="5"/><rect x="176" y="152" width="76" height="40" rx="5"/><text class="n" x="214" y="176.5">held</text></g><g class="b quiet"><rect x="181" y="223" width="76" height="40" rx="5"/><rect x="176" y="228" width="76" height="40" rx="5"/><text class="n" x="214" y="252.5">worth</text></g><g class="b quiet"><rect x="293" y="223" width="76" height="40" rx="5"/><rect x="288" y="228" width="76" height="40" rx="5"/><text class="n" x="326" y="252.5">line</text></g><g class="b quiet"><rect x="92" y="304" width="76" height="40" rx="5"/><text class="n" x="130" y="328.5">total</text></g><rect class="frame-line" x="2" y="374" width="368" height="60" rx="8"/><g class="b tick"><rect x="8" y="386" width="76" height="36" rx="18"/><text class="n" x="46" y="408.5">refused</text></g><g class="b tick"><rect x="92" y="386" width="76" height="36" rx="18"/><text class="n" x="130" y="408.5">headline</text></g><g class="b tick"><rect x="288" y="386" width="76" height="36" rx="18"/><text class="n" x="326" y="408.5">lines</text></g><text class="s" x="228" y="408">the screen</text></svg></figure>
+<figure><svg viewBox="0 0 372 436" role="img" aria-labelledby="dkt dkd"><title id="dkt">The whole desk</title><desc id="dkd">Trades go to checked. A refused trade goes to signed and to the screen. A good trade goes to cash left and to held, of which there is one for each instrument. Prices go to two boxes named good for each instrument, one in front of worth and one in front of line, which are also there for each. Held goes to worth and line. Worth and cash left go to total, total goes to the headline through switch and on_move, and the lines go to the screen.</desc><path class="wire" d="M130 46L130.0 68.0"/><path class="head" d="M130 76L126.6 68.0L133.4 68.0z"/><path class="wire" d="M284 46L256.4 66.3"/><path class="head" d="M250 71L254.4 63.5L258.5 69.0z"/><path class="wire" d="M306 46L321.0 64.8"/><path class="head" d="M326 71L318.3 66.9L323.7 62.6z"/><path class="wire" d="M106 116L58.7 147.6"/><path class="head" d="M52 152L56.8 144.7L60.5 150.4z"/><path class="wire" d="M130 116L130.0 144.0"/><path class="head" d="M130 152L126.6 144.0L133.4 144.0z"/><path class="wire" d="M154 116L197.2 142.8"/><path class="head" d="M204 147L195.4 145.7L199.0 139.9z"/><path class="wire" d="M266 116L266 250L265.0 250.0"/><path class="head" d="M257 250L265.0 246.6L265.0 253.4z"/><path class="wire" d="M328 116L328.0 215.0"/><path class="head" d="M328 223L324.6 215.0L331.4 215.0z"/><path class="wire" d="M214 192L214.0 215.0"/><path class="head" d="M214 223L210.6 215.0L217.4 215.0z"/><path class="wire" d="M252 184L293.8 218.0"/><path class="head" d="M300 223L291.6 220.6L295.9 215.3z"/><path class="wire" d="M130 192L130.0 296.0"/><path class="head" d="M130 304L126.6 296.0L133.4 296.0z"/><path class="wire" d="M204 268L164.3 299.1"/><path class="head" d="M158 304L162.2 296.4L166.4 301.7z"/><path class="wire" d="M46 192L46.0 378.0"/><path class="head" d="M46 386L42.6 378.0L49.4 378.0z"/><path class="wire" d="M130 344L130.0 378.0"/><path class="head" d="M130 386L126.6 378.0L133.4 378.0z"/><path class="wire" d="M326 268L326.0 378.0"/><path class="head" d="M326 386L322.6 378.0L329.4 378.0z"/><g class="b quiet"><rect x="92" y="6" width="76" height="40" rx="20"/><text class="n" x="130" y="30.5">trade</text></g><g class="b quiet"><rect x="256" y="6" width="76" height="40" rx="20"/><text class="n" x="294" y="30.5">price</text></g><g class="b quiet"><rect x="92" y="76" width="76" height="40" rx="5"/><text class="n" x="130" y="100.5">checked</text></g><g class="b quiet"><rect x="203" y="71" width="76" height="40" rx="5"/><rect x="198" y="76" width="76" height="40" rx="5"/><text class="n" x="236" y="100.5">good</text></g><g class="b quiet"><rect x="293" y="71" width="76" height="40" rx="5"/><rect x="288" y="76" width="76" height="40" rx="5"/><text class="n" x="326" y="100.5">good</text></g><g class="b quiet"><rect x="8" y="152" width="76" height="40" rx="5"/><text class="n" x="46" y="176.5">signed</text></g><g class="b quiet"><rect x="92" y="152" width="76" height="40" rx="5"/><text class="n" x="130" y="176.5">cash_left</text></g><g class="b quiet"><rect x="181" y="147" width="76" height="40" rx="5"/><rect x="176" y="152" width="76" height="40" rx="5"/><text class="n" x="214" y="176.5">held</text></g><g class="b quiet"><rect x="181" y="223" width="76" height="40" rx="5"/><rect x="176" y="228" width="76" height="40" rx="5"/><text class="n" x="214" y="252.5">worth</text></g><g class="b quiet"><rect x="293" y="223" width="76" height="40" rx="5"/><rect x="288" y="228" width="76" height="40" rx="5"/><text class="n" x="326" y="252.5">line</text></g><g class="b quiet"><rect x="92" y="304" width="76" height="40" rx="5"/><text class="n" x="130" y="328.5">total</text></g><rect class="frame-line" x="2" y="374" width="368" height="60" rx="8"/><g class="b tick"><rect x="8" y="386" width="76" height="36" rx="18"/><text class="n" x="46" y="408.5">refused</text></g><g class="b tick"><rect x="92" y="386" width="76" height="36" rx="18"/><text class="n" x="130" y="408.5">headline</text></g><g class="b tick"><rect x="288" y="386" width="76" height="36" rx="18"/><text class="n" x="326" y="408.5">lines</text></g><text class="s" x="228" y="408">the screen</text></svg></figure>
 <p>A box drawn double is there once for each instrument.</p>
 <p>What runs is an <code>application</code>. With <code>bind</code> it picks the adaptor:</p>
 <figure class="code"><figcaption>From <a href="examples/day.hgl">day.hgl</a></figcaption><pre data-file="day.hgl" tabindex="0"><code><span class="k">application</span> explainer.day
@@ -629,7 +637,7 @@ put(global_state, "desk", "North desk")
 <span class="k">export</span> <span class="k">fn</span> silent(price: f64, const limit: duration) -&gt; str {
     <span class="k">inject</span> scheduler
     <span class="k">when</span> modified(price) { schedule(scheduler, limit, tag: "silence") }
-    <span class="k">when</span> scheduled() { <span class="k">return</span> "no price" }
+    <span class="k">when</span> scheduled() &amp;&amp; !modified(price) { <span class="k">return</span> "no price" }
 }</code></pre></figure>
 <figure class="code"><figcaption>From <a href="examples/silence.hgl">silence.hgl</a></figcaption><pre data-file="silence.hgl" tabindex="0"><code><span class="k">test</span> a_price_that_stops_is_reported {
     <span class="k">assert</span> <span class="k">eval</span> silent(
@@ -637,7 +645,7 @@ put(global_state, "desk", "North desk")
         limit: 5s,
     ) == [8s: "no price", 1h5s: "no price"]
 }</code></pre></figure>
-<p><code>inject scheduler</code> gives the node an alarm clock. Because of the tag, each new setting replaces the one before.</p>
+<p><code>inject scheduler</code> gives the node an alarm clock. Because of the tag, each new setting replaces the one before. An alarm that is already due in this cycle still goes off, hence the <code>!modified(price)</code>.</p>
 <figure><svg viewBox="0 0 372 186" role="img" aria-labelledby="ckt ckd"><title id="ckt">An hour on the program's clock, a moment on yours</title><desc id="ckd">On the program's clock five things happen: a price at 0 seconds, one at 3 seconds, the alarm at 8 seconds, a price at one hour and the alarm at one hour and 5 seconds. On your clock the same five cycles run one after the other with no gap.</desc><text class="s l" x="8" y="14">the program’s clock</text><path class="wire" d="M28 66H176M242 66H358"/><path class="frame-line" d="M176 66H242"/><path class="frame-line" d="M40 72L52 136"/><path class="frame-line" d="M92 72L68 136"/><path class="frame-line" d="M150 72L84 136"/><path class="frame-line" d="M268 72L100 136"/><path class="frame-line" d="M338 72L116 136"/><text class="n" x="40" y="34">50.0</text><text class="s" x="40" y="52">0s</text><circle class="dot on" cx="40" cy="66" r="6"/><circle class="dot on" cx="52" cy="142" r="6"/><text class="n" x="92" y="34">52.0</text><text class="s" x="92" y="52">3s</text><circle class="dot on" cx="92" cy="66" r="6"/><circle class="dot on" cx="68" cy="142" r="6"/><text class="n" x="150" y="34">no price</text><text class="s" x="150" y="52">8s</text><circle class="dot" cx="150" cy="66" r="6"/><circle class="dot" cx="84" cy="142" r="6"/><text class="n" x="268" y="34">51.0</text><text class="s" x="268" y="52">1h</text><circle class="dot on" cx="268" cy="66" r="6"/><circle class="dot on" cx="100" cy="142" r="6"/><text class="n" x="338" y="34">no price</text><text class="s" x="338" y="52">1h 5s</text><circle class="dot" cx="338" cy="66" r="6"/><circle class="dot" cx="116" cy="142" r="6"/><path class="wire" d="M28 142H44M124 142H358"/><text class="s l" x="8" y="176">your clock: five cycles, and not a second waited</text></svg></figure>
 <p>In a test the clock is an input like the price. The engine sets it to the next moment at which something is due, runs one cycle, and looks again.</p>
 
@@ -646,13 +654,17 @@ put(global_state, "desk", "North desk")
 <figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> the_total_waits_for_every_price {
     <span class="k">bind</span> recorded{changes: [
         delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["BOLT": 20.0]),
+        delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["BOLT": 21.0]),
         delta&lt;dict&lt;str, f64&gt;&gt;(updated: ["ACME": 50.0]),
     ]}
     <span class="k">assert</span> <span class="k">eval</span> headline_alone(
-        trade: [1s: Trade(instrument: "ACME", shares: 10, price: 50.0)],
+        trade: [
+            1s: Trade(instrument: "BOLT", shares: 5, price: 20.0),
+            2s: Trade(instrument: "ACME", shares: 10, price: 50.0),
+        ],
         view: [0s: View.total],
         opening: 2000.0,
-    ) == [2s: 2000.0]
+    ) == [1s: 2000.0, 3s: 2005.0]
 }</code></pre></figure>
 <p>A <code>delta</code> is a change: the entries it doesn’t name stay as they were.</p>
 
@@ -738,7 +750,7 @@ ran explainer.day on hgraph: 5 publications</code></pre></figure>
 2026-12-28T06:16:30.187277Z  delta&lt;explainer.desk::Screen&gt;(headline: 2020.0, lines: delta&lt;dict&lt;str, str&gt;&gt;(updated: ["ACME": "10 at 52.0"], removed: []))
 …
 ran explainer.live on hgraph until it was stopped: 5 publications</code></pre></figure>
-<p>For a real market, <code>bind</code> names an adaptor that is connected to one, as in the compiler’s <a href="https://github.com/hhenson/hgl-compiler/blob/main/examples/venue-link/README.md">venue link</a>.</p>
+<p>For a real market, <code>bind</code> names an adaptor that is connected to one. To see how such an adaptor is written, with a simulated venue on the other side, read the compiler’s <a href="https://github.com/hhenson/hgl-compiler/blob/main/examples/venue-link/README.md">venue link</a>.</p>
 
 <h3 id="targets">Two targets</h3>
 <p>The target of today is <strong>hgraph</strong>, an engine in C++. A second, in <strong>Rust</strong>, is being built.</p>
@@ -747,7 +759,7 @@ ran explainer.live on hgraph until it was stopped: 5 publications</code></pre></
 <section id="libraries">
 <h2>6. The libraries</h2>
 <h3 id="core">Core: always there</h3>
-<p>Everything the desk uses without a <code>use</code> is <strong>core</strong>. It comes with the compiler.</p>
+<p><strong>Core</strong> comes with the compiler, and a program needs no <code>use</code> for it.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="What core has">
 <table>
 <caption>What core has</caption>
@@ -756,7 +768,7 @@ ran explainer.live on hgraph until it was stopped: 5 publications</code></pre></
 <tr><td>Numbers</td><td><code>+</code> <code>*</code> <code>&lt;</code> <code>==</code>, on values and on time series; <code>abs</code></td></tr>
 <tr><td>Text</td><td><code>format</code>, <code>convert</code></td></tr>
 <tr><td>Collections</td><td><code>len</code>, <code>has</code>, <code>keys</code>, <code>remove</code>, <code>map</code>, <code>reduce</code></td></tr>
-<tr><td>Errors</td><td><code>ok_value</code>, <code>err_value</code>, <code>is_ok</code>, <code>capture</code></td></tr>
+<tr><td>Errors</td><td><code>ok_value</code>, <code>err_value</code></td></tr>
 <tr><td>Dates</td><td><code>day_of_week</code>, <code>business_day</code>, <code>roll</code></td></tr>
 <tr><td>To <code>inject</code></td><td><code>scheduler</code>, <code>clock</code>, <code>logger</code>, <code>global_state</code></td></tr>
 </tbody>
@@ -810,12 +822,12 @@ hgl --version</code></pre></figure>
 <tr><td>And if the desk starts with more?</td><td><code>hgl run --application explainer.day --arg opening=5000.0</code></td></tr>
 <tr><td>Can I have the program?</td><td><code>hgl build</code></td></tr>
 <tr><td>What is in this library?</td><td><code>hgl doc</code> writes a page for each module, core included, from the <code>/** … */</code> comments.</td></tr>
-<tr><td>What did the compiler make of it?</td><td><code>hgl tokens</code>, <code>hgl tree</code>, <code>hgl emit</code></td></tr>
-<tr><td>Can I use a library?</td><td><code>hgl add</code>, <code>hgl update</code>, <code>hgl fetch</code></td></tr>
+<tr><td>What did the compiler make of it?</td><td><code>hgl tokens one_price.hgl</code><br><code>hgl tree one_price.hgl</code><br><code>hgl emit --out generated</code></td></tr>
+<tr><td>Can I use a library?</td><td><code>hgl add std</code>, and later <code>hgl update</code></td></tr>
 </tbody>
 </table>
 </div>
-<p>In a directory with a <code>hgl.toml</code>, or below it, these commands find the sources themselves. Elsewhere, name a file or a directory: <code>hgl check examples</code>.</p>
+<p>In a directory with a <code>hgl.toml</code>, or below it, <code>check</code>, <code>test</code>, <code>run</code>, <code>build</code>, <code>doc</code> and <code>emit</code> find the sources themselves. Elsewhere, name a file or a directory: <code>hgl check examples</code>.</p>
 
 <h3 id="editor">In the editor</h3>
 <p>The <a href="https://plugins.jetbrains.com/plugin/36177-hgl">HGL plugin</a> for JetBrains editors is made for CLion and RustRover.</p>
@@ -853,6 +865,7 @@ hgl --version</code></pre></figure>
 <li><code>dispatch</code>: one name for several functions, chosen by the kind of value that arrives.</li>
 <li><code>if shape is Round { … }</code>: asking a value which kind it is.</li>
 <li><code>reduce</code> over a dictionary that changes.</li>
+<li>Saving <code>state</code> for a later run.</li>
 </ul>
 <h4>It is refused so far</h4>
 <ul>
