@@ -65,10 +65,18 @@ svg text { text-anchor: middle; fill: var(--ink); }
 .waits .s, .silent .s { fill: var(--hot); }
 .wire { fill: none; stroke: var(--soft); stroke-width: 1.2; } .wire.on { stroke: var(--hot); stroke-width: 2.8; }
 .head { fill: var(--soft); } .head.on { fill: var(--hot); }
-.scroll { overflow-x: auto; }
+.frame-line { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 2 4; }
+.band { fill: var(--hot); opacity: .13; }
+.dot { fill: var(--bg); stroke: var(--soft); stroke-width: 1.8; } .dot.on { fill: var(--hot); stroke: var(--hot); }
+svg .l { text-anchor: start; } svg .r { text-anchor: end; } svg .hot { fill: var(--hot); font-weight: 700; }
+h4 { font-size: 1.05rem; line-height: 1.35; margin: 2.25rem 0 .5rem; }
+td:first-child code { white-space: nowrap; }
+nav ol ol { padding-left: 1.1rem; font-size: .93em; list-style: disc; }
+.scroll { overflow-x: auto; margin: 1.25rem 0; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 caption { text-align: left; color: var(--soft); font-size: .9rem; padding-bottom: .5rem; }
 th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+@media (max-width: 30rem) { th, td { padding: .4rem .3rem; } }
 .series td, .series thead th + th { text-align: right; }
 .series .t { font-weight: 700; color: var(--hot); }
 .series .q { color: var(--soft); }
@@ -84,8 +92,8 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <div class="frame">
 <header>
 <h1>HGL explained</h1>
-<p class="lead">A language for programs whose inputs never stop changing. For people who can read Python and have never seen HGL.</p>
-<p class="draft"><strong>Draft.</strong> Section 2 is written. The other sections are outlines, to show what will go where. The running example is complete.</p>
+<p class="lead">A language for programs whose inputs never stop changing.</p>
+<p class="draft"><strong>Draft.</strong> Sections 1 to 3 are written. Sections 4 to 8 are outlines.</p>
 </header>
 <div class="cols">
 <nav aria-label="Contents">
@@ -93,7 +101,18 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <ol>
 <li><a href="#why">Why HGL</a></li>
 <li><a href="#idea">The one idea</a></li>
-<li><a href="#language">The language, by one example</a></li>
+<li><a href="#language">The language, by one example</a>
+<ol>
+<li><a href="#graphs">Functions are drawings</a></li>
+<li><a href="#nodes">Nodes and <code>when</code></a></li>
+<li><a href="#remembering">Remembering</a></li>
+<li><a href="#parts">Things with parts</a></li>
+<li><a href="#many">Many at once</a></li>
+<li><a href="#choice">Making a choice</a></li>
+<li><a href="#wrong">When things go wrong</a></li>
+<li><a href="#outside">Prices from outside</a></li>
+<li><a href="#whole">The whole desk</a></li>
+</ol></li>
 <li><a href="#tests">Tests</a></li>
 <li><a href="#compiler">The compiler</a></li>
 <li><a href="#libraries">The libraries</a></li>
@@ -103,22 +122,91 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 </nav>
 <main id="main">
 
-<section id="why" class="outline">
-<h2>1. Why HGL <span class="tag">outline</span></h2>
+<section id="why">
+<h2>1. Why HGL</h2>
+<p>A trading desk is a team that buys and sells. At any moment it has some <strong>shares</strong>, each of them a part of a company, and some <strong>cash</strong>. All day long it asks the same question: what do we have, all together?</p>
+<figure class="code"><pre tabindex="0"><code>total = price * shares + cash</code></pre></figure>
+<p>That line is right until the price moves. Then <code>total</code> is old, and so is everything that was worked out from it. The formula was never the hard part. The program is the work of keeping the answer true.</p>
+
+<h3>The desk by hand</h3>
+<p>The usual way is a function for each thing that can arrive. Here it is in Python. It also keeps the best total the desk has ever had.</p>
+<figure class="code"><figcaption>From <a href="examples/by_hand.py">by_hand.py</a></figcaption><pre data-file="by_hand.py" tabindex="0"><code><span class="k">class</span> Desk:
+    <span class="k">def</span> __init__(self):
+        self.price = <span class="k">None</span>
+        self.shares = <span class="k">None</span>
+        self.cash = <span class="k">None</span>
+        self.best = 0
+
+    <span class="k">def</span> on_price(self, price):
+        self.price = price
+        self.refresh()
+
+    <span class="k">def</span> on_shares(self, shares):
+        self.shares = shares
+        self.refresh()
+
+    <span class="k">def</span> on_cash(self, cash):
+        self.cash = cash
+        self.refresh()
+
+    <span class="k">def</span> refresh(self):
+        <span class="k">if</span> <span class="k">None</span> <span class="k">in</span> (self.price, self.shares, self.cash):
+            <span class="k">return</span>
+        total = self.price * self.shares + self.cash
+        <span class="k">if</span> total &gt; self.best:
+            self.best = total
+            <span class="k">print</span>("best so far:", total)</code></pre></figure>
+<p>The line with <code>None</code> is there because the price came first. Without it, the program ends at that first price:</p>
+<figure class="code"><pre tabindex="0"><code>TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'</code></pre></figure>
+<p>Now a morning at the desk. It has 10 shares and 1000 in cash, the price goes from 50 to 52, and then it buys 10 more shares and pays 520 for them.</p>
+<figure class="code"><figcaption>From <a href="examples/by_hand.py">by_hand.py</a></figcaption><pre data-file="by_hand.py" tabindex="0"><code>desk = Desk()
+desk.on_price(50)
+desk.on_shares(10)
+desk.on_cash(1000)
+desk.on_price(52)
+
+<span class="c"># The desk buys 10 more shares and pays 520 for them.</span>
+desk.on_shares(20)
+desk.on_cash(480)</code></pre></figure>
+<figure class="code"><figcaption>What it prints</figcaption><pre tabindex="0"><code>best so far: 1500
+best so far: 1520
+best so far: 2040</code></pre></figure>
+<p>The desk never had 2040. It had 1520, swapped 520 of it for shares worth 520, and still had 1520. But the shares changed one line before the cash did, and in between <code>refresh</code> added the new shares to the old cash. The mistake doesn’t pass, either. 2040 is now the best so far, and no true total will beat it for a long time.</p>
+<p>Swap the last two lines and the total is 1000 for a moment, and whoever watches for losses gets a call. Change both in one function, and this pair is mended. The next number that depends on two things brings the same problem back.</p>
+
+<h3>What piles up</h3>
+<p>So a program like this grows parts that have nothing to do with shares or cash:</p>
 <ul>
-<li>You own some shares and have some cash. <strong>What do you have altogether?</strong> One line of Python, until the price moves.</li>
-<li>The same thing with callbacks, in twenty lines of Python. You buy ten shares, and for a moment the total is wrong: the shares have changed and the cash has not. An alarm goes off for money that was never missing.</li>
-<li>What one then adds by hand: flags, an order of updates, a check for “do I have everything yet”, a fake clock for the tests.</li>
-<li>What a graph gives instead: you say what depends on what, and the engine does the rest.</li>
+<li>a check in front of every sum, for what hasn’t arrived yet;</li>
+<li>an order in which things are brought up to date, to be thought through again with each new number;</li>
+<li>flags that say “wait, there is more to come”;</li>
+<li>a pretend clock, so that a test of “no price for five seconds” doesn’t take five seconds.</li>
 </ul>
+<p>Every one of them is easy to get nearly right.</p>
+
+<h3>What a graph gives</h3>
+<p>In HGL you write down what depends on what:</p>
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="c">/** What the desk has: two boxes wired together. */</span>
+<span class="k">fn</span> desk_total(price: f64, shares: i64, cash: f64) -&gt; f64 {
+    <span class="k">let</span> in_shares = worth(price, shares)
+    <span class="k">return</span> total(in_shares, cash)
+}</code></pre></figure>
+<p>This looks like the formula, and it stays true. From these lines the compiler knows that the total depends on the worth and the cash, and the worth on the price and the shares. The rest of the list above is the engine’s work:</p>
+<ul>
+<li>nothing runs before it has what it needs;</li>
+<li>nothing runs halfway through a change, or twice for the same one;</li>
+<li>what doesn’t depend on a change is left alone;</li>
+<li>time is an input like the others, so a test can move it, and a recorded day runs through the same program as a live one.</li>
+</ul>
+<p>How the engine manages this takes one picture.</p>
 </section>
 
 <section id="idea">
 <h2>2. The one idea</h2>
 <p>In Python, <code>price = 50</code> is a number in a drawer. When it becomes 52, somebody has to put the new number in, and somebody has to tell everyone who used the old one.</p>
 <p>In HGL, <code>price</code> stands for <strong>all the values it will have, each at its own moment</strong>: 50 now, 52 in a while, something else after lunch. That is a <strong>time series</strong>. Each time it is given a value, we say it <strong>ticks</strong>. Between ticks it is quiet, and its last value is still there to read.</p>
-<p>A program is a drawing of boxes with time series running between them. Here is a small one. You own shares in one company and have some cash, and you want to know what that comes to, and when it is the best it has ever been.</p>
-<figure class="code"><figcaption>From <a href="examples/one_share.hgl">one_share.hgl</a></figcaption><pre data-file="one_share.hgl" tabindex="0"><code><span class="c">/** What some shares are worth at a price. */</span>
+<p>A program is a drawing of boxes with time series running between them. This one is the desk of section 1: what its shares are worth, what it has with the cash, and the best that has ever been.</p>
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="c">/** What some shares are worth at a price. */</span>
 <span class="k">export</span> <span class="k">const fn</span> worth(price: f64, shares: i64) -&gt; f64 =&gt; price * shares
 
 <span class="c">/** The shares and the cash together. */</span>
@@ -135,18 +223,18 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
     }
 }
 
-<span class="c">/** What we have: two boxes wired together. */</span>
-<span class="k">fn</span> my_total(price: f64, shares: i64, cash: f64) -&gt; f64 {
+<span class="c">/** What the desk has: two boxes wired together. */</span>
+<span class="k">fn</span> desk_total(price: f64, shares: i64, cash: f64) -&gt; f64 {
     <span class="k">let</span> in_shares = worth(price, shares)
     <span class="k">return</span> total(in_shares, cash)
 }
 
-<span class="c">/** The best we have had: the third box on the end. */</span>
-<span class="k">fn</span> my_best(price: f64, shares: i64, cash: f64) -&gt; f64 {
-    <span class="k">return</span> best(my_total(price, shares, cash))
+<span class="c">/** The best the desk has had: the third box on the end. */</span>
+<span class="k">fn</span> desk_best(price: f64, shares: i64, cash: f64) -&gt; f64 {
+    <span class="k">return</span> best(desk_total(price, shares, cash))
 }</code></pre></figure>
-<p>Three small functions, and two that only join them up. <code>worth</code> and <code>total</code> could be Python. <code>best</code> has something of its own to remember, which is what <code>state</code> is for; section 3 comes back to it. The last two are the interesting ones. <code>my_total</code> looks as if it multiplies and adds, but it doesn’t work out anything. It runs once, as the program starts, and says what is wired to what: price and shares go into <code>worth</code>, and what comes out goes into <code>total</code>, with the cash. <code>my_best</code> puts <code>best</code> on the end.</p>
-<p>So this is what gets built. We will watch it through four moments:</p>
+<p>There are three boxes, <code>worth</code>, <code>total</code> and <code>best</code>, and two functions that join them up. <code>worth</code> and <code>total</code> could be Python. <code>best</code> has something of its own to remember, which is what <code>state</code> is for. <code>desk_total</code> looks as if it multiplies and adds, but it doesn’t work out anything. It runs once, as the program starts, and says what is wired to what: price and shares go into <code>worth</code>, and what comes out goes into <code>total</code>, with the cash. <code>desk_best</code> puts <code>best</code> on the end.</p>
+<p>This is what gets built. We follow it through four moments:</p>
 
 <div class="step">
 <h3>Cycle 1: a price arrives</h3>
@@ -158,7 +246,7 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <div class="step">
 <h3>Cycle 2: shares and cash arrive</h3>
 <figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p2t p2d"><title id="p2t">Cycle 2: shares and cash arrive</title><desc id="p2d">Shares tick with 10 and cash with 1000. The price is quiet and still 50. Worth ticks with 500, then total with 1500, then best with 1500.</desc><path class="wire" d="M82 31L106.0 51.8"/><path class="head" d="M112 57L103.7 54.3L108.2 49.2z"/><path class="wire on" d="M82 101L106.1 79.4"/><path class="head on" d="M112 74L108.9 82.5L103.2 76.2z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire on" d="M82 173L199.6 125.0"/><path class="head on" d="M207 122L201.2 128.9L198.0 121.1z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">50</text><text class="s" x="42" y="66">quiet</text></g><g class="b tick"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">10</text><text class="s" x="42" y="136">ticks</text></g><g class="b tick"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">1000</text><text class="s" x="42" y="208">ticks</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">500</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1500</text><text class="s" x="243" y="146">ticks</text></g><g class="b tick"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1500</text><text class="s" x="334" y="146">ticks</text></g></svg></figure>
-<p>We hear that you own 10 shares and have 1000 in cash. Both arrive at the same moment. <code>worth</code> wakes, and this time it has all it needs: 50 × 10 is 500.</p>
+<p>The desk has 10 shares and 1000 in cash, and both numbers arrive at the same moment. <code>worth</code> wakes, and this time it has all it needs: 50 × 10 is 500.</p>
 <p>Look at where the 50 came from. The price didn’t tick. <strong>Quiet is not the same as gone:</strong> a box that is awake may read everything that is wired to it, however long ago it arrived.</p>
 <p><code>total</code> adds the cash, 1500. That is the best so far, so <code>best</code> ticks as well.</p>
 </div>
@@ -170,17 +258,17 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 </div>
 
 <div class="step">
-<h3>Cycle 4: you buy ten more</h3>
-<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p4t p4d"><title id="p4t">Cycle 4: ten more shares are bought</title><desc id="p4d">Shares tick with 20 and cash with 480, together. The price is quiet at 52. Worth ticks with 1040. Total then runs once and ticks with 1520. Best is woken, stays silent and still holds 1520.</desc><path class="wire" d="M82 31L106.0 51.8"/><path class="head" d="M112 57L103.7 54.3L108.2 49.2z"/><path class="wire on" d="M82 101L106.1 79.4"/><path class="head on" d="M112 74L108.9 82.5L103.2 76.2z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire on" d="M82 173L199.6 125.0"/><path class="head on" d="M207 122L201.2 128.9L198.0 121.1z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">52</text><text class="s" x="42" y="66">quiet</text></g><g class="b tick"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">20</text><text class="s" x="42" y="136">ticks</text></g><g class="b tick"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">480</text><text class="s" x="42" y="208">ticks</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">1040</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1520</text><text class="s" x="243" y="146">ticks</text></g><g class="b silent"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1520</text><text class="s" x="334" y="146">woken, silent</text></g></svg></figure>
-<p>You buy 10 shares at 52. Now you have 20 shares, and 520 less in cash. You have swapped money for shares of the same value, so your total should not move.</p>
-<p>This is where programs written by hand go wrong. Two things that <code>total</code> depends on have changed. If it ran when the shares changed, it would say 1040 + 1000 = <strong>2040</strong>. If it ran when the cash changed, it would say 520 + 480 = <strong>1000</strong>. You never had either.</p>
+<h3>Cycle 4: the desk buys ten more</h3>
+<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p4t p4d"><title id="p4t">Cycle 4: the desk buys ten more shares</title><desc id="p4d">Shares tick with 20 and cash with 480, together. The price is quiet at 52. Worth ticks with 1040. Total then runs once and ticks with 1520. Best is woken, stays silent and still holds 1520.</desc><path class="wire" d="M82 31L106.0 51.8"/><path class="head" d="M112 57L103.7 54.3L108.2 49.2z"/><path class="wire on" d="M82 101L106.1 79.4"/><path class="head on" d="M112 74L108.9 82.5L103.2 76.2z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire on" d="M82 173L199.6 125.0"/><path class="head on" d="M207 122L201.2 128.9L198.0 121.1z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">52</text><text class="s" x="42" y="66">quiet</text></g><g class="b tick"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">20</text><text class="s" x="42" y="136">ticks</text></g><g class="b tick"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">480</text><text class="s" x="42" y="208">ticks</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">1040</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1520</text><text class="s" x="243" y="146">ticks</text></g><g class="b silent"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1520</text><text class="s" x="334" y="146">woken, silent</text></g></svg></figure>
+<p>The desk buys 10 shares at 52. Now it has 20 shares, and 520 less in cash. It has swapped money for shares of the same value, so the total should not move.</p>
+<p>This is where the program in section 1 went wrong. Two things that <code>total</code> depends on have changed. If it ran when the shares changed, it would say 1040 + 1000 = <strong>2040</strong>. If it ran when the cash changed, it would say 520 + 480 = <strong>1000</strong>. The desk never had either.</p>
 <p>In the graph, <code>total</code> is woken too, but it isn’t its turn yet: <code>worth</code> comes before it on the wires. So <code>worth</code> runs first. Then <code>total</code> runs, <strong>once</strong>, with both new values: 1040 + 480 = 1520.</p>
 <p>And <code>best</code>? It is woken, finds that 1520 does not beat 1520, and says nothing. Its last value is still there, but it hasn’t ticked, so anything wired after it would sleep on.</p>
 </div>
 
 <h3>What just happened, four times</h3>
 <p>Each of those four rounds is an <strong>engine cycle</strong>. The engine is the part of the program that waits for something to arrive. When it does, the engine wakes the boxes that need to know, in order, and goes back to waiting. Within a cycle no time passes: everything in it happens at one moment. Between two cycles there may be a microsecond or a weekend.</p>
-<p>Who runs, and when, comes down to four rules. You have seen each of them:</p>
+<p>Who runs, and when, comes down to four rules:</p>
 <ol class="rules">
 <li><strong>A tick wakes the boxes that read it.</strong> The rest sleep. (Cycle 1: <code>total</code> and <code>best</code>.)</li>
 <li><strong>A box runs when its inputs have a value.</strong> They need not be new. (Cycle 1 waits. Cycle 2 reads a price from before.)</li>
@@ -190,14 +278,12 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <p>Rule 2 is what you get if you don’t ask for anything else. A box can choose which inputs wake it and which it can do without, and section 3 does both.</p>
 
 <h3>A tick is not a change</h3>
-<p>One detail is easy to miss. In cycle 4 <code>total</code> ticked with 1520, and it was 1520 already. It ran, it had an answer, and it gave it. The same number again is still news: a second trade at the same price is a second trade. A box that wants to speak only when something is different has to say so, as <code>best</code> does.</p>
+<p>In cycle 4 <code>total</code> ticked with 1520, and it was 1520 already. It ran, it had an answer, and it gave it. The same number again is still news: a second trade at the same price is a second trade. A box that wants to speak only when something is different has to say so, as <code>best</code> does.</p>
 
 <h3>The picture is also a test</h3>
 <p>Here are the four pictures again, one column each. A bold number is a tick. A dot is quiet.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Every tick of the four cycles">
-<table class="series">
-<caption>Every tick of the four cycles</caption>
-<thead><tr><th scope="col">Cycle</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+<div class="scroll" tabindex="0" role="region" aria-label="Every tick of the four cycles"><table class="series"><caption>Every tick of the four cycles</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
 <tbody>
 <tr><th scope="row">price</th><td class="t">50</td><td class="q">·</td><td class="t">52</td><td class="q">·</td></tr>
 <tr><th scope="row">shares</th><td class="q">·</td><td class="t">10</td><td class="q">·</td><td class="t">20</td></tr>
@@ -205,12 +291,10 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <tr><th scope="row">worth</th><td class="q">·</td><td class="t">500</td><td class="t">520</td><td class="t">1040</td></tr>
 <tr><th scope="row">total</th><td class="q">·</td><td class="t">1500</td><td class="t">1520</td><td class="t">1520</td></tr>
 <tr><th scope="row">best</th><td class="q">·</td><td class="t">1500</td><td class="t">1520</td><td class="q">·</td></tr>
-</tbody>
-</table>
-</div>
+</tbody></table></div>
 <p>In HGL you can write that table down and have it checked. Each list is a time series, with one place for each moment, and <code>_</code> means “no tick”:</p>
-<figure class="code"><figcaption>From <a href="examples/one_share.hgl">one_share.hgl</a></figcaption><pre data-file="one_share.hgl" tabindex="0"><code><span class="k">test</span> the_best_speaks_only_when_it_is_beaten {
-    <span class="k">assert</span> <span class="k">eval</span> my_best(
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="k">test</span> the_best_speaks_only_when_it_is_beaten {
+    <span class="k">assert</span> <span class="k">eval</span> desk_best(
         price:  [50.0,      _,   52.0,      _],
         shares: [   _,     10,      _,     20],
         cash:   [   _, 1000.0,      _,  480.0],
@@ -220,27 +304,397 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <p>That is the whole idea. The rest of the language is ways to write boxes, and ways to wire them.</p>
 </section>
 
-<section id="language" class="outline">
-<h2>3. The language, by one example <span class="tag">outline</span></h2>
-<p>The three boxes grow into a small program: a board that shows what a few holdings are worth while trades and prices come in. Each part adds something the board needs. The program is in <a href="examples/one_share.hgl">one_share.hgl</a>, <a href="examples/portfolio.hgl">portfolio.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
-<ol>
-<li><strong>Functions are drawings.</strong> <code>const fn</code> for plain working out, and an <code>fn</code> that only joins boxes up. From <code>worth</code> and <code>my_total</code>.</li>
-<li><strong>Nodes and <code>when</code>: where the work gets done.</strong> What wakes a box, with <code>modified</code>, and what it can’t do without, with <code>valid</code>. A purchase is paid for once, at the price of that moment: <code>cost</code>.</li>
-<li><strong>Remembering.</strong> It starts with <code>out</code>, to know what you sent last: <a href="examples/on_move.hgl">on_move.hgl</a> passes a price on only when it has moved far enough. Then the other four. For each: what it is for, and how long it lives.
-<ul>
-<li><code>out</code>: what this box sent last. It lives as long as the box.</li>
-<li><code>state</code>: what this box has seen and could not find out again. It lives as long as the box, and it can be recorded. <code>held</code>, <code>cash_left</code>.</li>
-<li><code>cache</code>: what this box can work out again. It is made anew each time the box starts, and never recorded.</li>
-<li>A window: the last few values, or those of the last few seconds. Each stays until it is pushed out or too old. <code>last_three</code>, <code>line</code>.</li>
-<li><code>global_state</code>: what boxes that are not wired together share. It lives for one run of the program.</li>
-</ul></li>
-<li><strong>Things with parts.</strong> Structs, <code>null</code> for a fee that was not charged, and <code>atomic</code>: <code>Trade</code>, <code>paid</code>.</li>
-<li><strong>Many at once.</strong> Dictionaries, and <code>map</code> for a box for each company: <code>by_ticker</code>, <code>holdings</code>.</li>
-<li><strong>Making a choice.</strong> <code>switch</code>, enums, and what a branch forgets when you leave it: <code>View</code>, <code>headline</code>.</li>
-<li><strong>When things go wrong.</strong> <code>result</code> for a failure you expect and pass on as a value: <code>checked</code>. <code>capture</code> for one that would stop the program: <code>good_price</code>.</li>
-<li><strong>Prices from outside.</strong> A service, <code>subscribe</code> and an adaptor: <code>price</code>, <code>replayed</code>.</li>
-</ol>
-<p>It ends with a drawing of the whole board and its output for one recorded day.</p>
+<section id="language">
+<h2>3. The language, by one example</h2>
+<p>The desk gets a screen. It starts as one price, and at the end it shows everything the desk holds, while trades and prices come in. The program is in four files: <a href="examples/one_price.hgl">one_price.hgl</a>, <a href="examples/one_instrument.hgl">one_instrument.hgl</a>, <a href="examples/desk.hgl">desk.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
+
+<h3 id="graphs">Functions are drawings</h3>
+<p>The first screen shows one price:</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** The text for a price. */</span>
+<span class="k">const fn</span> shown(price: f64) -&gt; str =&gt; format("ACME {}", price)
+
+<span class="c">/** The screen: one box. */</span>
+<span class="k">fn</span> screen(price: f64) -&gt; str =&gt; shown(price)
+
+<span class="k">test</span> the_screen_follows_the_price {
+    <span class="k">assert</span> shown(50.0) == "ACME 50.0"
+    <span class="k">assert</span> <span class="k">eval</span> screen(price: [50.0, _, 52.0]) == ["ACME 50.0", _, "ACME 52.0"]
+}</code></pre></figure>
+<p>Types follow the names. <code>f64</code> is a number with a fraction, <code>i64</code> a whole number and <code>str</code> a text. After <code>=&gt;</code> comes the result; a longer body goes in braces and uses <code>return</code>.</p>
+<p><code>shown</code> is a <code>const fn</code>, which is a function as Python has them: values in, a value out, and the same answer each time. The first <code>assert</code> calls it with 50.0.</p>
+<p><code>screen</code> is an <code>fn</code>, and an <code>fn</code> is about time series. Here <code>price</code> is not 50.0. It is the wire that prices come along. Giving a wire to <code>shown</code> doesn’t call it there and then. It puts a box on the wire that will call <code>shown</code> for each price. The second <code>assert</code> sends three moments through that box, and in the quiet one nothing comes out.</p>
+<p>So one function serves both worlds: <strong>given a value it gives a value, and given a time series it gives a time series.</strong> An <code>fn</code> like <code>screen</code>, which only says what is wired to what, is called a <strong>graph</strong>.</p>
+
+<h3 id="nodes">Nodes and <code>when</code>: where the work gets done</h3>
+<p>The desk wants to hear when a price is too low. What is too low is up to the trader, who may set a new limit at any time.</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** The price, each time one arrives below the limit. */</span>
+<span class="k">fn</span> too_low(price: f64, limit: f64) -&gt; f64 {
+    <span class="k">when</span> modified(price) {
+        <span class="k">if</span> price &lt; limit { <span class="k">return</span> price }
+    }
+}</code></pre></figure>
+<p>An <code>fn</code> with a <code>when</code> in it is a <strong>node</strong>: a box whose inside you write yourself. In a <code>when</code> the names are plain values again. <code>price</code> is what the price is now, and you can compare it, add it up, and use <code>if</code> as you would in Python. <code>return</code> sends a value. Reaching the end without one sends nothing.</p>
+<p>After <code>when</code> you say what wakes the node. With <code>modified(price)</code>, only a price does. The limit is still there to read, whatever it is at that moment. Leave <code>modified</code> out and every input wakes it:</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** The same without `modified`: a new limit wakes it too. */</span>
+<span class="k">fn</span> too_low_or_new_limit(price: f64, limit: f64) -&gt; f64 {
+    <span class="k">when</span> {
+        <span class="k">if</span> price &lt; limit { <span class="k">return</span> price }
+    }
+}</code></pre></figure>
+<div class="scroll" tabindex="0" role="region" aria-label="The trader raises the limit at step 2"><table class="series"><caption>The trader raises the limit at step 2</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead>
+<tbody>
+<tr><th scope="row">price</th><td class="t">50</td><td class="q">·</td><td class="t">47</td></tr>
+<tr><th scope="row">limit</th><td class="t">48</td><td class="t">51</td><td class="q">·</td></tr>
+<tr><th scope="row">too_low</th><td class="q">·</td><td class="q">·</td><td class="t">47</td></tr>
+<tr><th scope="row">too_low_or_new_limit</th><td class="q">·</td><td class="t">50</td><td class="t">47</td></tr>
+</tbody></table></div>
+<p>At step 2 no price arrived, but the second node reports one. Whether that is right depends on what the desk wants, and so it is yours to say.</p>
+<p>Both nodes wait until price and limit have a value. That is rule 2, and it can be changed too: <code>valid(price)</code> after <code>when</code> says that this node needs a price and can do without the rest. The screen will use that in a moment.</p>
+<p>A function is a graph or a node, never a mixture. A graph has wires and no values to look at. A node has values and no wires to join. Put wiring next to a <code>when</code> and the compiler refuses it.</p>
+
+<h3 id="remembering">Remembering</h3>
+<p>When a node has run, its names are gone. The next tick starts from nothing but the inputs. What should last has to be kept somewhere, and there are five places. They differ in what they are for and in how long they live.</p>
+
+<h4>What I sent: <code>out</code></h4>
+<p>Prices tremble. A screen that follows every hundredth can’t be read, so a price is sent on only when it has moved far enough from the one on the screen:</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** Send a price only when it is `by` or more from the last one sent. */</span>
+<span class="k">export</span> <span class="k">fn</span> on_move(price: f64, by: f64) -&gt; f64 {
+    <span class="k">inject</span> out
+    <span class="k">when</span> modified(price) {
+        <span class="k">if</span> !valid(out) || abs(price - out) &gt;= by {
+            <span class="k">return</span> price
+        }
+    }
+}</code></pre></figure>
+<figure><svg viewBox="0 0 372 180" role="img" aria-labelledby="mvt mvd"><title id="mvt">Four prices, two of them sent</title><desc id="mvd">Prices 100, 100.2, 101 and 101.3. The first is sent. 100.2 is within half of it and is kept back. 101 is further away and is sent. 101.3 is within half of 101 and is kept back.</desc><rect class="band" x="70" y="90" width="170" height="60"/><rect class="band" x="240" y="30" width="112" height="60"/><path class="wire" d="M70 120H240V60H352"/><text class="s" x="155" y="144">within 0.5 of the last one sent</text><circle class="dot on" cx="70" cy="120" r="6"/><text class="v" x="70" y="108">100</text><text class="s hot" x="70" y="176">sent</text><circle class="dot" cx="155" cy="108" r="6"/><text class="v" x="155" y="96">100.2</text><text class="s" x="155" y="176">kept back</text><circle class="dot on" cx="240" cy="60" r="6"/><text class="v" x="240" y="48">101</text><text class="s hot" x="240" y="176">sent</text><circle class="dot" cx="325" cy="42" r="6"/><text class="v" x="325" y="30">101.3</text><text class="s" x="325" y="176">kept back</text></svg></figure>
+<p><code>inject out</code> gives the node its own output to read. Before the first price it holds nothing, and <code>valid(out)</code> is false. After that it is the price that was <em>sent</em> last, which is not always the price that came last: 101.3 is compared with 101.</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="k">test</span> small_moves_are_not_sent {
+    <span class="k">assert</span> <span class="k">eval</span> on_move([100.0, 100.2, 101.0, 101.3], by: [0.5]) ==
+        [100.0, _, 101.0, _]
+}</code></pre></figure>
+<p><code>out</code> lives as long as the box. The value is there anyway, for whoever reads this box next. A copy of your own could only come to disagree with it.</p>
+
+<h4>The last few: a window</h4>
+<p>To see where a price is heading behind its jumps, traders put a <strong>moving average</strong> beside it: the average of the last few prices, worked out again as each one comes.</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** The last three prices, once there are three. */</span>
+<span class="k">fn</span> last_three(price: f64) -&gt; rolling_window&lt;f64, 3&gt; {
+    <span class="k">when</span> { <span class="k">return</span> price }
+}
+
+<span class="c">/** The mean of some prices. */</span>
+<span class="k">const fn</span> mean(prices: list&lt;f64&gt;) -&gt; f64 {
+    <span class="k">var</span> sum = 0.0
+    <span class="k">for</span> price <span class="k">in</span> prices { sum += price }
+    <span class="k">return</span> sum / len(prices)
+}
+
+<span class="c">/** The moving average: the mean of the last three. */</span>
+<span class="k">export</span> <span class="k">fn</span> moving_average(price: f64) -&gt; f64 =&gt; mean(last_three(price))</code></pre></figure>
+<figure><svg viewBox="0 0 372 184" role="img" aria-labelledby="wnt wnd"><title id="wnt">A window of three prices</title><desc id="wnd">After one price and after two there is no average yet. After 50, 52 and 54 the average is 52. When 50 arrives, the first 50 leaves, and the window holds 52, 54 and 50 with an average of 52.</desc><text class="s" x="66" y="16">after</text><text class="s" x="180" y="16">the window holds</text><text class="s" x="334" y="16">average</text><text class="n" x="66" y="46">one price</text><g class="b tick"><rect x="112" y="26" width="38" height="30" rx="4"/><text class="v" x="131" y="46">50</text></g><text class="v" x="334" y="46">–</text><text class="n" x="66" y="84">two prices</text><g class="b quiet"><rect x="112" y="64" width="38" height="30" rx="4"/><text class="v" x="131" y="84">50</text></g><g class="b tick"><rect x="156" y="64" width="38" height="30" rx="4"/><text class="v" x="175" y="84">52</text></g><text class="v" x="334" y="84">–</text><text class="n" x="66" y="122">three prices</text><g class="b quiet"><rect x="112" y="102" width="38" height="30" rx="4"/><text class="v" x="131" y="122">50</text></g><g class="b quiet"><rect x="156" y="102" width="38" height="30" rx="4"/><text class="v" x="175" y="122">52</text></g><g class="b tick"><rect x="200" y="102" width="38" height="30" rx="4"/><text class="v" x="219" y="122">54</text></g><text class="v" x="334" y="122">52</text><text class="n" x="66" y="160">four prices</text><g class="b none"><rect x="112" y="140" width="38" height="30" rx="4"/><text class="v" x="131" y="160">50</text></g><g class="b quiet"><rect x="156" y="140" width="38" height="30" rx="4"/><text class="v" x="175" y="160">52</text></g><g class="b quiet"><rect x="200" y="140" width="38" height="30" rx="4"/><text class="v" x="219" y="160">54</text></g><g class="b tick"><rect x="244" y="140" width="38" height="30" rx="4"/><text class="v" x="263" y="160">50</text></g><text class="v" x="334" y="160">52</text></svg></figure>
+<p>A window is an output that keeps more than its last value. <code>last_three</code> returns one price at a time, and whoever reads it finds the last three, oldest first. With fewer than three it isn’t ready, so <code>mean</code> waits. Each price stays until it is pushed out. A window can also be measured in time: <code>rolling_window&lt;f64, 5s, 0s&gt;</code> holds what came in the last five seconds, and a price leaves when it is too old, whether or not another one comes.</p>
+<p>The line on the screen shouldn’t wait for three prices, though. This is the place for <code>valid</code>:</p>
+<figure class="code"><figcaption>From <a href="examples/one_price.hgl">one_price.hgl</a></figcaption><pre data-file="one_price.hgl" tabindex="0"><code><span class="c">/** The price, and whether it is above the average once there is one. */</span>
+<span class="k">export</span> <span class="k">fn</span> line(price: f64, average: f64) -&gt; str {
+    <span class="k">when</span> valid(price) {
+        <span class="k">if</span> valid(average) &amp;&amp; price &gt; average {
+            <span class="k">return</span> format("{}, above average", price)
+        }
+        <span class="k">return</span> format("{}", price)
+    }
+}</code></pre></figure>
+<p>The node asks for a price only, so it runs without an average. Then it has to ask before it reads one, and the compiler holds it to that.</p>
+
+<h4>What I have seen: <code>state</code></h4>
+<p>In section 2 the shares and the cash came from outside, and somebody had already taken 520 off the cash. Now the desk does that itself, from its purchases.</p>
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="c">/** The shares held: every purchase so far. A sale counts below zero. */</span>
+<span class="k">export</span> <span class="k">fn</span> held(bought: i64) -&gt; i64 {
+    <span class="k">state</span> shares: i64 = 0
+    <span class="k">when</span> {
+        shares += bought
+        <span class="k">return</span> shares
+    }
+}
+
+<span class="c">/** What a purchase costs, at the price of that moment. */</span>
+<span class="k">fn</span> cost(bought: i64, price: f64) -&gt; f64 {
+    <span class="k">when</span> modified(bought) { <span class="k">return</span> bought * price }
+}
+
+<span class="c">/** What is left of `opening` after each payment. */</span>
+<span class="k">export</span> <span class="k">fn</span> cash_left(paid: f64, const opening: f64) -&gt; f64 {
+    <span class="k">state</span> cash: f64 = opening
+    <span class="k">when</span> {
+        cash -= paid
+        <span class="k">return</span> cash
+    }
+}
+
+<span class="c">/** What the desk has, from the price and its purchases alone. */</span>
+<span class="k">fn</span> from_purchases(price: f64, bought: i64, const opening: f64) -&gt; f64 {
+    <span class="k">let</span> cash = cash_left(cost(bought, price), opening)
+    <span class="k">return</span> desk_total(price, held(bought), cash)
+}</code></pre></figure>
+<p><code>state</code> is set when the box starts and is still there at the next tick. <code>held</code> needs it because the purchases go by. Nobody could ask for them again. That is the use of <code>state</code>: <strong>what the box has seen and could not find out a second time.</strong> It lives as long as the box, and it is what an engine would save so that a later run can go on from there.</p>
+<p><code>const opening</code> is no time series. It is one value, fixed when the graph is built.</p>
+<p>In <code>cost</code>, <code>modified</code> is worth real money: without it, the desk would pay again at every new price. And <code>bought</code> now reaches the total along two ways, once through the shares and once through the cash. The total still runs once, after both:</p>
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="k">test</span> buying_leaves_the_total_alone {
+    <span class="k">assert</span> <span class="k">eval</span> from_purchases(
+        price:  [  50.0,   52.0,      _],
+        bought: [    10,      _,     10],
+        opening: 1500.0,
+    ) ==        [1500.0, 1520.0, 1520.0]
+}</code></pre></figure>
+
+<h4>What I can work out again: <code>cache</code></h4>
+<p>How much of its money has the desk put into one company? That takes what was spent on each, and the sum of it all.</p>
+<figure class="code"><figcaption>From <a href="examples/one_instrument.hgl">one_instrument.hgl</a></figcaption><pre data-file="one_instrument.hgl" tabindex="0"><code><span class="c">/** Which part of all the money spent went into this company. */</span>
+<span class="k">fn</span> part_of_spending(company: str, paid: f64) -&gt; f64 {
+    <span class="k">state</span> spent: dict&lt;str, f64&gt; = {:}
+    <span class="k">cache</span> in_all: f64 = 0.0
+    <span class="k">start</span> {
+        <span class="k">for</span> name, amount <span class="k">in</span> spent { in_all += amount }
+    }
+    <span class="k">when</span> {
+        spent[company] = get(spent, company, 0.0) + paid
+        in_all += paid
+        <span class="k">return</span> spent[company] / in_all
+    }
+}</code></pre></figure>
+<p><code>spent</code> is a dictionary, and it is history, so it is <code>state</code>. The sum is only a convenience. It saves adding up the dictionary at each tick, and it can always be made from the dictionary again, which is what <code>start</code> does as the box starts. A <code>cache</code> is made anew at every start and is never saved. When you can’t decide between the two, ask: could I rebuild it?</p>
+
+<h4>What everyone may know: <code>global_state</code></h4>
+<p>Boxes tell each other things through wires. For something that is settled before the run starts and that boxes anywhere may want, such as the name of the desk, there is one store for the whole program:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** A message with the name of the desk in front. */</span>
+<span class="k">fn</span> signed(message: str) -&gt; str {
+    <span class="k">inject</span> global_state
+    <span class="k">cache</span> desk: str = ""
+    <span class="k">start</span> { desk = get(global_state, "desk") }
+    <span class="k">when</span> { <span class="k">return</span> format("{}: {}", desk, message) }
+}</code></pre></figure>
+<p>The program puts the name in before it starts, and the box takes it out in <code>start</code>. The store lives for one run. Putting something in it wakes nobody, so it is the wrong place for news. News goes on a wire.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Five ways to remember">
+<table>
+<caption>Five ways to remember</caption>
+<thead><tr><th scope="col">Write</th><th scope="col">For</th></tr></thead>
+<tbody>
+<tr><td><code>out</code></td><td>What I sent last. Lives as long as the box.</td></tr>
+<tr><td>a window</td><td>The last few values, or the last few seconds of them. Each lives until it is pushed out or too old.</td></tr>
+<tr><td><code>state</code></td><td>What I have seen and can’t ask for again. Lives as long as the box, and can be saved.</td></tr>
+<tr><td><code>cache</code></td><td>What I can work out again. Made anew each time the box starts.</td></tr>
+<tr><td><code>global_state</code></td><td>What any box may look up. Lives for one run.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="parts">Things with parts</h3>
+<p>A purchase has been a bare number so far. A real <strong>trade</strong> says what was bought or sold, how many, and at what price. The <strong>broker</strong>, who carries it out, may charge a fee.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** One trade: a purchase, or a sale if the number of shares is negative. */</span>
+<span class="k">export</span> <span class="k">struct</span> Trade {
+    instrument: str
+    shares: i64
+    price: f64
+<span class="c">    /** What the broker charged, or null for nothing. */</span>
+    fee: f64? = null
+}</code></pre></figure>
+<p>The <code>?</code> after a type means that the value may be missing, and <code>null</code> is how that is written. The fee has a default, so a trade without one leaves it out: <code>Trade(instrument: "ACME", shares: 10, price: 50.0)</code>.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What a trade takes out of the cash. */</span>
+<span class="k">const fn</span> paid(trade: Trade) -&gt; f64 {
+    <span class="k">let</span> amount = trade.price * trade.shares
+    <span class="k">let</span> fee = trade.fee
+    <span class="k">if</span> fee == null { <span class="k">return</span> amount }
+    <span class="k">return</span> amount + fee
+}</code></pre></figure>
+<p>After the <code>if</code> has returned, <code>fee</code> can’t be null any more, and the compiler knows it. Without the test, a missing fee is not taken for zero. It is a failure at the moment it is read:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> a_missing_fee_is_not_zero {
+    <span class="k">const fn</span> careless(amount: f64, fee: f64?) -&gt; f64 =&gt; amount + fee
+    <span class="k">assert</span> careless(500.0, 1.5) == 501.5
+    <span class="k">assert</span> <span class="k">raises</span>("value.null") { careless(500.0, null) }
+}</code></pre></figure>
+<p>Null is not the same as quiet. A quiet wire says nothing. A null is a tick, and what it says is “there is none”.</p>
+<p>On a wire, a struct is really a bundle of wires, one for each part, and a box that reads only <code>trade.shares</code> is woken only by that part. That suits a thing whose parts change one by one. A trade happens all at once, so the desk takes it in as <code>atomic&lt;Trade&gt;</code>: one wire, and each tick a whole trade.</p>
+
+<h3 id="many">Many at once</h3>
+<p>The desk trades in more than one company. Anything it can trade is called an <strong>instrument</strong>, and each has a short name: ACME, BOLT. What the desk holds is now a dictionary, from the name to the number of shares.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The shares of each trade, under its instrument. */</span>
+<span class="k">fn</span> by_instrument(instrument: str, shares: i64) -&gt; dict&lt;str, i64&gt; {
+    <span class="k">inject</span> out
+    <span class="k">when</span> { out[instrument] = shares }
+}
+
+<span class="c">/** The shares held of each instrument: a `held` for each. */</span>
+<span class="k">fn</span> holdings(trade: Trade) -&gt; dict&lt;str, i64&gt; =&gt;
+    map(held, by_instrument(trade.instrument, trade.shares))</code></pre></figure>
+<p><code>by_instrument</code> uses <code>out</code> to change one entry and leave the others as they are. Only that entry ticks. Then <code>map</code> does the rest:</p>
+<figure><svg viewBox="0 0 372 176" role="img" aria-labelledby="mpt mpd"><title id="mpt">A box for each instrument</title><desc id="mpd">The dictionary of trades has ACME with minus 4 this time, and BOLT, which is quiet with 5. Inside map there is one held box for ACME, which ticks with 6, and one for BOLT, which sleeps with 5. The result is a dictionary with ACME 6 and BOLT 5.</desc><text class="s" x="41" y="22">by instrument</text><text class="s" x="331" y="22">holdings</text><rect class="frame-line" x="116" y="8" width="140" height="150" rx="8"/><text class="s l" x="124" y="22">map(held, …)</text><path class="wire on" d="M80 56L128.0 56.0"/><path class="head on" d="M136 56L128.0 60.2L128.0 51.8z"/><path class="wire" d="M80 121L128.0 121.0"/><path class="head" d="M136 121L128.0 124.4L128.0 117.6z"/><path class="wire on" d="M236 56L284.0 56.0"/><path class="head on" d="M292 56L284.0 60.2L284.0 51.8z"/><path class="wire" d="M236 121L284.0 121.0"/><path class="head" d="M292 121L284.0 124.4L284.0 117.6z"/><g class="b tick"><rect x="2" y="33" width="78" height="46" rx="23"/><text class="n" x="41" y="51">ACME</text><text class="v" x="41" y="69">−4</text></g><g class="b quiet"><rect x="2" y="98" width="78" height="46" rx="23"/><text class="n" x="41" y="116">BOLT</text><text class="v" x="41" y="134">5</text></g><g class="b tick"><rect x="136" y="33" width="100" height="46" rx="5"/><text class="n" x="186" y="51">held</text><text class="v" x="186" y="69">6</text></g><g class="b quiet"><rect x="136" y="98" width="100" height="46" rx="5"/><text class="n" x="186" y="116">held</text><text class="v" x="186" y="134">5</text></g><g class="b tick"><rect x="292" y="33" width="78" height="46" rx="23"/><text class="n" x="331" y="51">ACME</text><text class="v" x="331" y="69">6</text></g><g class="b quiet"><rect x="292" y="98" width="78" height="46" rx="23"/><text class="n" x="331" y="116">BOLT</text><text class="v" x="331" y="134">5</text></g></svg></figure>
+<p><strong><code>map</code> makes one box for each key.</strong> Each <code>held</code> has a <code>state</code> of its own. When a new key arrives, a box is made for it, and when a key goes, its box goes too. <code>held</code> itself is the same function as before. It was written for one instrument and has never heard of a dictionary.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> each_instrument_is_added_up_by_itself {
+    <span class="k">assert</span> <span class="k">eval</span> holdings(trade: [
+        Trade(instrument: "ACME", shares: 10, price: 50.0),
+        Trade(instrument: "BOLT", shares: 5, price: 20.0),
+        Trade(instrument: "ACME", shares: -4, price: 52.0),
+    ]) == [["ACME": 10], ["ACME": 10, "BOLT": 5], ["ACME": 6, "BOLT": 5]]
+}</code></pre></figure>
+<p>To add it all up, a node goes through the dictionary with <code>for</code>:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** Everything together, once each instrument held has a price. */</span>
+<span class="k">fn</span> total(worths: dict&lt;str, f64&gt;, cash: f64) -&gt; f64 {
+    <span class="k">when</span> all_valid(worths) {
+        <span class="k">var</span> sum = cash
+        <span class="k">for</span> instrument, amount <span class="k">in</span> worths { sum += amount }
+        <span class="k">return</span> sum
+    }
+}</code></pre></figure>
+<p><code>all_valid</code> is for the moment when the desk has bought BOLT and no price for BOLT has come yet. The cash is already spent, and what it bought can’t be valued. A sum without BOLT would be wrong, so there is no sum until the price is there.</p>
+
+<h3 id="choice">Making a choice</h3>
+<p>The big number at the top of the screen shows the total, or the best total. The trader picks.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What the big number on the screen shows. */</span>
+<span class="k">export</span> <span class="k">enum</span> View { total, best }
+
+<span class="c">/** The number for the view that is chosen. */</span>
+<span class="k">fn</span> headline(view: View, amount: f64) -&gt; f64 {
+    <span class="k">switch</span> view {
+        <span class="k">case</span> .total: { <span class="k">return</span> amount }
+        <span class="k">case</span> .best: { <span class="k">return</span> best(amount) }
+    }
+}</code></pre></figure>
+<p>An <code>enum</code> is a type with a fixed list of values. <code>switch</code> has a case for each. Forget one here and the compiler refuses the function, because for that view it has no number to give.</p>
+<figure><svg viewBox="0 0 372 190" role="img" aria-labelledby="swt swd"><title id="swt">One branch exists, the other does not</title><desc id="swd">The view is best. Inside switch the branch for best is there and holds a best box. The branch for total is drawn dashed: it has been taken away. The amount goes through best to the headline.</desc><rect class="frame-line" x="104" y="8" width="164" height="170" rx="8"/><text class="s l" x="112" y="22">switch view</text><path class="wire" d="M82 31L96.0 31.0"/><path class="head" d="M104 31L96.0 34.4L96.0 27.6z"/><path class="wire on" d="M82 126L118.0 126.0"/><path class="head on" d="M126 126L118.0 130.2L118.0 121.8z"/><path class="wire on" d="M246 126L282.0 126.0"/><path class="head on" d="M290 126L282.0 130.2L282.0 121.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">view</text><text class="v" x="42" y="44">.best</text></g><g class="b tick"><rect x="2" y="103" width="80" height="46" rx="23"/><text class="n" x="42" y="121">amount</text><text class="v" x="42" y="139">12</text></g><g class="b none"><rect x="126" y="36" width="120" height="46" rx="5"/><text class="n" x="186" y="63.5">case .total</text><text class="s" x="186" y="94">not there</text></g><g class="b tick"><rect x="126" y="103" width="120" height="46" rx="5"/><text class="n" x="186" y="121">best</text><text class="v" x="186" y="139">12</text><text class="s" x="186" y="161">case .best</text></g><g class="b tick"><rect x="290" y="103" width="80" height="46" rx="23"/><text class="n" x="330" y="121">headline</text><text class="v" x="330" y="139">12</text></g></svg></figure>
+<p>In a node, a <code>switch</code> picks which lines run. In a graph it does more: <strong>it picks which boxes exist.</strong> When the view changes, the boxes of the old case are stopped and taken away, with all they remember. The boxes of the new case are made, and they start with the values that are on their wires.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="The view changes at steps 4 and 5"><table class="series"><caption>The view changes at steps 4 and 5</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+<tbody>
+<tr><th scope="row">view</th><td class="t">best</td><td class="q">·</td><td class="q">·</td><td class="t">total</td><td class="t">best</td></tr>
+<tr><th scope="row">amount</th><td class="t">10</td><td class="t">12</td><td class="t">11</td><td class="q">·</td><td class="q">·</td></tr>
+<tr><th scope="row">headline</th><td class="t">10</td><td class="t">12</td><td class="q">·</td><td class="t">11</td><td class="t">11</td></tr>
+</tbody></table></div>
+<p>At step 5 the trader goes back to the best, and it is 11, not 12. This is a new <code>best</code>, which has seen one amount. For the trader that means “the best since I looked”. If it should be the best of the day, put the box in front of the <code>switch</code>, where it is never taken away.</p>
+<p>For two ways, a plain <code>if</code> in a graph does the same.</p>
+
+<h3 id="wrong">When things go wrong</h3>
+<p>Two things can go wrong at the desk, and they are of different kinds. Somebody enters a trade of no shares. And the price feed, which nobody here controls, sends a price of −1.</p>
+
+<h4>One you expect: <code>result</code></h4>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The trade itself, or why it is refused. */</span>
+<span class="k">const fn</span> checked(trade: Trade) -&gt; result&lt;Trade, error&gt; {
+    <span class="k">if</span> trade.shares == 0 {
+        <span class="k">let</span> message = format("{} refused, no shares", trade.instrument)
+        <span class="k">return</span> err(error(message: message, code: "trade.no_shares"))
+    }
+    <span class="k">return</span> ok(trade)
+}</code></pre></figure>
+<p>A <code>result</code> holds either a value, made with <code>ok</code>, or an error, made with <code>err</code>. It is a value like any other. It goes along a wire, and nothing stops. On the other side, two functions part the good from the bad: <code>ok_value(outcome)</code> ticks for each trade that is fine, and <code>err_value(outcome)</code> for each that is refused. The desk acts on the first and puts the second on the screen.</p>
+
+<h4>One that would end the run: <code>capture</code></h4>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The price given, if a share can have it. */</span>
+<span class="k">const fn</span> sane(given: f64) -&gt; f64
+    <span class="k">expect</span> given &gt; 0.0 <span class="k">raises</span> "price.not_positive"
+=&gt; given
+
+<span class="c">/** The good prices. A bad one is left out, and the program goes on. */</span>
+<span class="k">fn</span> good(given: f64) -&gt; f64 {
+    <span class="k">let</span> seen = capture(sane, given)
+    <span class="k">return</span> seen.value
+}</code></pre></figure>
+<p><code>expect</code> is a condition for calling a function at all. If it doesn’t hold, the call fails, with the name after <code>raises</code>. A failure like that ends the whole program, because nobody said what else to do. <code>good</code> says it:</p>
+<figure><svg viewBox="0 0 372 150" role="img" aria-labelledby="cpt cpd"><title id="cpt">A failure that stops at the edge</title><desc id="cpd">A price of minus 1 arrives. Inside capture the box sane fails. The value of the capture is quiet and still 50. Its error ticks with price.not_positive.</desc><rect class="frame-line" x="108" y="8" width="114" height="128" rx="8"/><text class="s l" x="116" y="22">capture</text><path class="wire on" d="M82 75L118.0 75.0"/><path class="head on" d="M126 75L118.0 79.2L118.0 70.8z"/><path class="wire" d="M222 46L244.2 41.6"/><path class="head" d="M252 40L244.8 44.9L243.5 38.2z"/><path class="wire on" d="M222 104L244.2 108.4"/><path class="head on" d="M252 110L243.3 112.5L245.0 104.3z"/><g class="b tick"><rect x="2" y="52" width="80" height="46" rx="23"/><text class="n" x="42" y="70">given</text><text class="v" x="42" y="88">−1</text></g><g class="b silent"><rect x="126" y="52" width="78" height="46" rx="5"/><text class="n" x="165" y="70">sane</text><text class="v" x="165" y="88">fails</text></g><g class="b quiet"><rect x="252" y="14" width="118" height="46" rx="23"/><text class="n" x="311" y="32">.value</text><text class="v" x="311" y="50">50</text><text class="s" x="311" y="72">quiet</text></g><g class="b tick"><rect x="252" y="84" width="118" height="46" rx="23"/><text class="n" x="311" y="102">.error</text><text class="v" x="311" y="120">not positive</text><text class="s" x="311" y="142">ticks</text></g></svg></figure>
+<p><code>capture(sane, given)</code> puts <code>sane</code> in a compartment. A failure inside gets no further than its edge. There it becomes a tick on <code>.error</code>, <code>.value</code> stays quiet with what it had, and the rest of the desk carries on:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="k">test</span> a_bad_price_ends_the_run_unless_it_is_captured {
+    <span class="k">fn</span> uncaptured(given: f64) -&gt; f64 =&gt; sane(given)
+    <span class="k">assert</span> <span class="k">raises</span>("price.not_positive") {
+        <span class="k">eval</span> uncaptured(given: [50.0, -1.0, 51.0])
+    }
+    <span class="k">assert</span> <span class="k">eval</span> good(given: [50.0, -1.0, 51.0]) == [50.0, _, 51.0]
+}</code></pre></figure>
+<p>What failed is thrown away, with anything it remembered, and the next tick starts a fresh one. So put in the compartment what may fail, and keep outside what must be remembered.</p>
+<p>Which of the two? If the reader of the answer should decide what happens next, use <code>result</code>. If something breaks that nobody downstream can mend, and the others must go on, use <code>capture</code>.</p>
+
+<h3 id="outside">Prices from outside</h3>
+<p>So far a price was a parameter, handed down from the top. With many instruments, and new ones during the day, each box had better ask for the price it needs.</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The price of an instrument, for as long as somebody asks for it. */</span>
+<span class="k">export</span> <span class="k">subscribe</span> price(instrument: str) -&gt; f64</code></pre></figure>
+<p>This is a <strong>service</strong>: a question, and a time series for an answer. There is no body. It doesn’t say where prices come from. Any box may call it like a function:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What the desk holds of one instrument is worth this much. */</span>
+<span class="k">fn</span> worth_of(key: str, shares: i64) -&gt; f64 =&gt; worth(good(price(key)), shares)
+
+<span class="c">/** The text for a holding. */</span>
+<span class="k">const fn</span> holding(shares: i64, about: str) -&gt; str =&gt;
+    format("{} at {}", shares, about)
+
+<span class="c">/** The line for one instrument. */</span>
+<span class="k">fn</span> line_of(key: str, shares: i64) -&gt; str {
+    <span class="k">let</span> now = good(price(key))
+    <span class="k">return</span> holding(shares, line(now, moving_average(now)))
+}</code></pre></figure>
+<p><code>line_of</code> is what <code>map</code> makes for each instrument. A parameter named <code>key</code> receives the key, here the instrument’s name, and with it the box asks for its own price. When the box goes, the asking stops.</p>
+<figure><svg viewBox="0 0 372 176" role="img" aria-labelledby="svt svd"><title id="svt">Who asks, and who answers</title><desc id="svd">On the right, three boxes ask for prices: the worth of ACME, the line of ACME and the line of BOLT. In the middle is the service price. On the left the adaptor recorded answers it. A live feed, drawn dashed, could take its place.</desc><text class="s" x="55" y="16">adaptors</text><text class="s" x="311" y="16">who asks</text><path class="wire on" d="M108 58L139.2 77.7"/><path class="head on" d="M146 82L137.0 81.3L141.5 74.2z"/><path class="wire on" d="M222 82L248.7 52.0"/><path class="head on" d="M254 46L251.8 54.8L245.5 49.2z"/><path class="wire on" d="M222 90L246.0 92.3"/><path class="head on" d="M254 93L245.6 96.4L246.4 88.1z"/><path class="wire on" d="M222 98L249.2 133.6"/><path class="head on" d="M254 140L245.8 136.2L252.5 131.1z"/><g class="b tick"><rect x="2" y="35" width="106" height="46" rx="5"/><text class="n" x="55" y="62.5">recorded</text><text class="s" x="55" y="93">bound</text></g><g class="b none"><rect x="2" y="99" width="106" height="46" rx="5"/><text class="n" x="55" y="126.5">a live feed</text><text class="s" x="55" y="157">could be bound</text></g><g class="b quiet"><rect x="146" y="67" width="76" height="46" rx="23"/><text class="n" x="184" y="94.5">price</text><text class="s" x="184" y="125">the service</text></g><g class="b quiet"><rect x="254" y="26" width="116" height="38" rx="5"/><text class="n" x="312" y="49.5">worth of ACME</text></g><g class="b quiet"><rect x="254" y="74" width="116" height="38" rx="5"/><text class="n" x="312" y="97.5">line of ACME</text></g><g class="b quiet"><rect x="254" y="122" width="116" height="38" rx="5"/><text class="n" x="312" y="145.5">line of BOLT</text></g></svg></figure>
+<p>The answers come from an <strong>adaptor</strong>. This one plays back a recorded day:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** Each of `changes` in turn, `every` apart. */</span>
+<span class="k">fn</span> in_turn(
+    const changes: list&lt;delta&lt;dict&lt;str, f64&gt;&gt;&gt;,
+    const every: duration,
+) -&gt; dict&lt;str, f64&gt; {
+    <span class="k">for</span> change <span class="k">in</span> changes { <span class="k">yield</span> every: change }
+}</code></pre></figure>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** Gives the prices of a recorded day. */</span>
+<span class="k">export</span> <span class="k">adaptor</span> recorded{
+    changes: list&lt;delta&lt;dict&lt;str, f64&gt;&gt;&gt;,
+    every: duration = 1s,
+} <span class="k">serves</span> price {
+    price = in_turn(changes, every)
+}</code></pre></figure>
+<p><code>in_turn</code> is a <strong>source</strong>, a node with nothing to wait for but the clock. <code>yield every: change</code> lets that much time pass and then sends the change.</p>
+<p>The program that is run picks the adaptor, with <code>bind</code>. With an adaptor that reads a live feed, the desk runs live, and not a line of the desk changes. A <code>subscribe</code> is one of five kinds of service, and the <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md#services">cheat sheet</a> has the others.</p>
+
+<h3 id="whole">The whole desk</h3>
+<p>Everything is there, and one graph wires it together:</p>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** What there is to see. */</span>
+<span class="k">export</span> <span class="k">struct</span> Screen {
+    headline: f64
+    lines: dict&lt;str, str&gt;
+    refused: str
+}</code></pre></figure>
+<figure class="code"><figcaption>From <a href="examples/desk.hgl">desk.hgl</a></figcaption><pre data-file="desk.hgl" tabindex="0"><code><span class="c">/** The whole program. */</span>
+<span class="k">export</span> <span class="k">fn</span> screen(
+    trade: atomic&lt;Trade&gt;,
+    view: View,
+    const opening: f64,
+) -&gt; Screen {
+    <span class="k">let</span> outcome = checked(trade)
+    <span class="k">let</span> good_trade = ok_value(outcome)
+    <span class="k">let</span> shares = holdings(good_trade)
+    <span class="k">let</span> cash = cash_left(paid(good_trade), opening)
+    <span class="k">let</span> amount = total(map(worth_of, shares), cash)
+    <span class="k">return</span> Screen(
+        headline: on_move(headline(view, amount), by: 1.0),
+        lines: map(line_of, shares),
+        refused: signed(err_value(outcome).message),
+    )
+}</code></pre></figure>
+<figure><svg viewBox="0 0 372 436" role="img" aria-labelledby="dkt dkd"><title id="dkt">The whole desk</title><desc id="dkd">Trades go to checked. A refused trade goes to signed and to the screen. A good trade goes to cash left and to held, of which there is one for each instrument. Prices go to good, one for each instrument, and from there to worth and to line, also one for each. Held goes to worth and line. Worth and cash left go to total, total goes to the headline through switch and on_move, and the lines go to the screen.</desc><path class="wire" d="M130 46L130.0 68.0"/><path class="head" d="M130 76L126.6 68.0L133.4 68.0z"/><path class="wire" d="M278 46L278.0 63.0"/><path class="head" d="M278 71L274.6 63.0L281.4 63.0z"/><path class="wire" d="M106 116L58.7 147.6"/><path class="head" d="M52 152L56.8 144.7L60.5 150.4z"/><path class="wire" d="M130 116L130.0 144.0"/><path class="head" d="M130 152L126.6 144.0L133.4 144.0z"/><path class="wire" d="M154 116L197.2 142.8"/><path class="head" d="M204 147L195.4 145.7L199.0 139.9z"/><path class="wire" d="M266 116L266 250L265.0 250.0"/><path class="head" d="M257 250L265.0 246.6L265.0 253.4z"/><path class="wire" d="M294 116L325.6 215.4"/><path class="head" d="M328 223L322.3 216.4L328.8 214.3z"/><path class="wire" d="M214 192L214.0 215.0"/><path class="head" d="M214 223L210.6 215.0L217.4 215.0z"/><path class="wire" d="M252 184L293.8 218.0"/><path class="head" d="M300 223L291.6 220.6L295.9 215.3z"/><path class="wire" d="M130 192L130.0 296.0"/><path class="head" d="M130 304L126.6 296.0L133.4 296.0z"/><path class="wire" d="M204 268L164.3 299.1"/><path class="head" d="M158 304L162.2 296.4L166.4 301.7z"/><path class="wire" d="M46 192L46.0 378.0"/><path class="head" d="M46 386L42.6 378.0L49.4 378.0z"/><path class="wire" d="M130 344L130.0 378.0"/><path class="head" d="M130 386L126.6 378.0L133.4 378.0z"/><path class="wire" d="M326 268L326.0 378.0"/><path class="head" d="M326 386L322.6 378.0L329.4 378.0z"/><g class="b quiet"><rect x="92" y="6" width="76" height="40" rx="20"/><text class="n" x="130" y="30.5">trade</text></g><g class="b quiet"><rect x="240" y="6" width="76" height="40" rx="20"/><text class="n" x="278" y="30.5">price</text></g><g class="b quiet"><rect x="92" y="76" width="76" height="40" rx="5"/><text class="n" x="130" y="100.5">checked</text></g><g class="b quiet"><rect x="245" y="71" width="76" height="40" rx="5"/><rect x="240" y="76" width="76" height="40" rx="5"/><text class="n" x="278" y="100.5">good</text></g><g class="b quiet"><rect x="8" y="152" width="76" height="40" rx="5"/><text class="n" x="46" y="176.5">signed</text></g><g class="b quiet"><rect x="92" y="152" width="76" height="40" rx="5"/><text class="n" x="130" y="176.5">cash_left</text></g><g class="b quiet"><rect x="181" y="147" width="76" height="40" rx="5"/><rect x="176" y="152" width="76" height="40" rx="5"/><text class="n" x="214" y="176.5">held</text></g><g class="b quiet"><rect x="181" y="223" width="76" height="40" rx="5"/><rect x="176" y="228" width="76" height="40" rx="5"/><text class="n" x="214" y="252.5">worth</text></g><g class="b quiet"><rect x="293" y="223" width="76" height="40" rx="5"/><rect x="288" y="228" width="76" height="40" rx="5"/><text class="n" x="326" y="252.5">line</text></g><g class="b quiet"><rect x="92" y="304" width="76" height="40" rx="5"/><text class="n" x="130" y="328.5">total</text></g><rect class="frame-line" x="2" y="374" width="368" height="60" rx="8"/><g class="b tick"><rect x="8" y="386" width="76" height="36" rx="18"/><text class="n" x="46" y="408.5">refused</text></g><g class="b tick"><rect x="92" y="386" width="76" height="36" rx="18"/><text class="n" x="130" y="408.5">headline</text></g><g class="b tick"><rect x="288" y="386" width="76" height="36" rx="18"/><text class="n" x="326" y="408.5">lines</text></g><text class="s" x="228" y="408">the screen</text></svg></figure>
+<p>A box drawn double is there once for each instrument. The headline passes through <code>switch</code>, and through <code>on_move</code> from the start of this section, which now keeps the total calm just as it did the price.</p>
+<p>What runs is an <code>application</code>. It binds the adaptor, puts the name of the desk in the store, and starts the desk with 2000 in cash. These are its last lines:</p>
+<figure class="code"><figcaption>From <a href="examples/day.hgl">day.hgl</a></figcaption><pre data-file="day.hgl" tabindex="0"><code><span class="k">inject</span> global_state
+put(global_state, "desk", "North desk")
+
+<span class="k">eval</span> day(opening: 2000.0)</code></pre></figure>
+<p>The recorded day lasts five seconds:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="The recorded day, second by second">
+<table>
+<caption>The recorded day, second by second</caption>
+<thead><tr><th scope="col"></th><th scope="col">Arrives</th><th scope="col">The screen then says</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ACME 50, BOLT 20. The desk buys 10 ACME.</td><td><strong>2000</strong><br>ACME: 10 at 50.0</td></tr>
+<tr><td>2</td><td>ACME 52.</td><td><strong>2020</strong><br>ACME: 10 at 52.0</td></tr>
+<tr><td>3</td><td>ACME 54. The desk buys 10 more.</td><td><strong>2040</strong><br>ACME: 20 at 54.0, above average</td></tr>
+<tr><td>4</td><td>ACME −1. A trade of no BOLT.</td><td>North desk: BOLT refused, no shares</td></tr>
+<tr><td>5</td><td>ACME 51, BOLT 21. The desk buys 5 BOLT, for a fee of 1.50.</td><td><strong>1978.5</strong><br>ACME: 20 at 51.0<br>BOLT: 5 at 21.0</td></tr>
+</tbody>
+</table>
+</div>
+<p>At second 3 the total goes up by 20, which is what the first ten shares gained. The ten just bought don’t move it. At second 4 a price that can’t be and a trade that makes no sense arrive together. One is left out, the other is answered, and the numbers stand. At second 5 the 20 ACME have lost 60, and the broker has taken 1.50.</p>
+<p>Those five seconds pass on the desk’s clock and not on yours. That is where tests come in.</p>
 </section>
 
 <section id="tests" class="outline">
@@ -248,7 +702,7 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <ul>
 <li>A plain <code>test</code> of a plain function, then <code>eval</code> with traces, as at the end of section 2.</li>
 <li>Time in a test is written, not waited for: <code>[1s: …, 5s: …]</code> takes no five seconds. A drawing of the two clocks.</li>
-<li>Prices without an exchange: the test gives the board a recorded day (<code>a_day_on_the_board</code>).</li>
+<li>Prices without a live feed: the test gives the desk a recorded day (<code>a_day_at_the_desk</code>).</li>
 <li>What a failing test prints, from a real run.</li>
 </ul>
 </section>
@@ -257,9 +711,9 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <h2>5. The compiler <span class="tag">outline</span></h2>
 <ul>
 <li>One line of the example followed all the way: text, tree, checked program, shared form, target, running program.</li>
-<li>What is checked before anything runs. Three mistakes a newcomer makes, each with the real message and how to read it.</li>
-<li>The same board as a simulation and live: <code>eval</code> and <code>run</code>.</li>
-<li>Two targets: C++ on hgraph, which runs programs today, and Rust, which is experimental and runs a small part.</li>
+<li>What is checked before anything runs. Three mistakes that are easy to make, each with the real message and how to read it.</li>
+<li>The same desk as a simulation and live: <code>eval</code> and <code>run</code>.</li>
+<li>Two targets: C++ on hgraph, which runs programs today, and Rust, which is experimental and runs a part.</li>
 </ul>
 </section>
 
@@ -285,7 +739,8 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 <h2>8. What next, and what is missing <span class="tag">outline</span></h2>
 <ul>
 <li>Where to go: the <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md">cheat sheet</a>, the <a href="https://github.com/hhenson/hgl-compiler/tree/main/examples">examples</a>, the <a href="https://github.com/hhenson/hgl_spec">language rules</a>.</li>
-<li>Planned or not in a release yet: <code>dispatch</code>, <code>mesh</code>, <code>as</code>, <code>with key</code>, a formatter on the command line.</li>
+<li><code>dispatch</code>, which the compiler checks and does not run yet.</li>
+<li>Planned: <code>mesh</code>, <code>as</code>, <code>with key</code>, a formatter on the command line.</li>
 <li>What is accepted but does not run yet, and what runs on one target only.</li>
 <li>HGL is experimental: it claims no conformance, and spellings may still change.</li>
 </ul>
