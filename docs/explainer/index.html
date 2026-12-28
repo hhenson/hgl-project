@@ -637,7 +637,7 @@ put(global_state, "desk", "North desk")
 <span class="k">export</span> <span class="k">fn</span> silent(price: f64, const limit: duration) -&gt; str {
     <span class="k">inject</span> scheduler
     <span class="k">when</span> modified(price) { schedule(scheduler, limit, tag: "silence") }
-    <span class="k">when</span> scheduled() &amp;&amp; !modified(price) { <span class="k">return</span> "no price" }
+    <span class="k">when</span> scheduled() &amp;&amp; valid([]) &amp;&amp; !modified(price) { <span class="k">return</span> "no price" }
 }</code></pre></figure>
 <figure class="code"><figcaption>From <a href="examples/silence.hgl">silence.hgl</a></figcaption><pre data-file="silence.hgl" tabindex="0"><code><span class="k">test</span> a_price_that_stops_is_reported {
     <span class="k">assert</span> <span class="k">eval</span> silent(
@@ -645,7 +645,7 @@ put(global_state, "desk", "North desk")
         limit: 5s,
     ) == [8s: "no price", 1h5s: "no price"]
 }</code></pre></figure>
-<p><code>inject scheduler</code> gives the node an alarm clock. Because of the tag, each new setting replaces the one before. An alarm that is already due in this cycle still goes off, hence the <code>!modified(price)</code>.</p>
+<p><code>inject scheduler</code> gives the node an alarm clock. Because of the tag, each new setting replaces the one before. An alarm that is already due in this cycle still goes off, hence the <code>!modified(price)</code>. <code>valid([])</code> means that no input needs a value: a price can be taken back, and the alarm must go off then too.</p>
 <figure><svg viewBox="0 0 372 186" role="img" aria-labelledby="ckt ckd"><title id="ckt">An hour on the program's clock, a moment on yours</title><desc id="ckd">On the program's clock five things happen: a price at 0 seconds, one at 3 seconds, the alarm at 8 seconds, a price at one hour and the alarm at one hour and 5 seconds. On your clock the same five cycles run one after the other with no gap.</desc><text class="s l" x="8" y="14">the program’s clock</text><path class="wire" d="M28 66H176M242 66H358"/><path class="frame-line" d="M176 66H242"/><path class="frame-line" d="M40 72L52 136"/><path class="frame-line" d="M92 72L68 136"/><path class="frame-line" d="M150 72L84 136"/><path class="frame-line" d="M268 72L100 136"/><path class="frame-line" d="M338 72L116 136"/><text class="n" x="40" y="34">50.0</text><text class="s" x="40" y="52">0s</text><circle class="dot on" cx="40" cy="66" r="6"/><circle class="dot on" cx="52" cy="142" r="6"/><text class="n" x="92" y="34">52.0</text><text class="s" x="92" y="52">3s</text><circle class="dot on" cx="92" cy="66" r="6"/><circle class="dot on" cx="68" cy="142" r="6"/><text class="n" x="150" y="34">no price</text><text class="s" x="150" y="52">8s</text><circle class="dot" cx="150" cy="66" r="6"/><circle class="dot" cx="84" cy="142" r="6"/><text class="n" x="268" y="34">51.0</text><text class="s" x="268" y="52">1h</text><circle class="dot on" cx="268" cy="66" r="6"/><circle class="dot on" cx="100" cy="142" r="6"/><text class="n" x="338" y="34">no price</text><text class="s" x="338" y="52">1h 5s</text><circle class="dot" cx="338" cy="66" r="6"/><circle class="dot" cx="116" cy="142" r="6"/><path class="wire" d="M28 142H44M124 142H358"/><text class="s l" x="8" y="176">your clock: five cycles, and not a second waited</text></svg></figure>
 <p>In a test the clock is an input like the price. The engine sets it to the next moment at which something is due, runs one cycle, and looks again.</p>
 

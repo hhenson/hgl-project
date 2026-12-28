@@ -38,7 +38,7 @@ fn watched(price: f64, const limit: duration) -> str {
             return "back"
         }
     }
-    when scheduled() && !modified(price) {
+    when scheduled() && valid([]) && !modified(price) {
         silent = true
         return "no price"
     }
@@ -52,4 +52,21 @@ test a_price_that_returns_is_reported {
 test a_price_at_the_last_moment_never_went_away {
     assert eval watched(price: [0s: 50.0, 5s: 51.0, 6s: 52.0], limit: 5s) ==
         [11s: "no price"]
+}
+
+/** The price, until it is taken back. */
+fn until_gone(price: f64, gone: bool) -> f64 {
+    inject out
+    when modified(gone) { invalidate(out) }
+    when modified(price) && valid(price) { return price }
+}
+
+test a_price_that_is_taken_back_can_return {
+    fn taken_back(price: f64, gone: bool, const limit: duration) -> str =>
+        watched(until_gone(price, gone), limit)
+    assert eval taken_back(
+        price: [0s: 50.0, 6s: 51.0],
+        gone: [1s: true],
+        limit: 5s,
+    ) == [5s: "no price", 6s: "back", 11s: "no price"]
 }
