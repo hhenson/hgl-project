@@ -33,6 +33,8 @@ h3 { font-size: 1.2rem; line-height: 1.3; margin: 2.5rem 0 .5rem; }
 .lead { font-size: 1.2rem; color: var(--soft); margin: 0; }
 nav ol { margin: 0; padding-left: 1.4rem; }
 nav li { margin: .3rem 0; }
+.outline li { margin: .5rem 0; }
+.outline .scroll { margin: .75rem 0; }
 nav p { font-weight: 650; margin: 0 0 .5rem; }
 main { max-width: 42rem; min-width: 0; }
 section { padding-top: 3.5rem; scroll-margin-top: 0; }
@@ -220,24 +222,24 @@ th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--
 
 <section id="language" class="outline">
 <h2>3. The language, by one example <span class="tag">outline</span></h2>
-<p>The three boxes grow into a small program: a board that shows what a few holdings are worth while trades and prices come in. Each step adds one thing the board needs. The program is complete in <a href="examples/one_share.hgl">one_share.hgl</a>, <a href="examples/portfolio.hgl">portfolio.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="The steps of the running example">
-<table>
-<thead><tr><th scope="col">The board needs</th><th scope="col">so we meet</th><th scope="col">in</th></tr></thead>
-<tbody>
-<tr><td>boxes, and a drawing of them</td><td><code>const fn</code>, and an <code>fn</code> that is a graph</td><td><code>worth</code>, <code>my_total</code></td></tr>
-<tr><td>to add up what was bought</td><td>an <code>fn</code> that is a node, and <code>state</code></td><td><code>held</code>, <code>cash_left</code></td></tr>
-<tr><td>to pay once, at the price of that moment</td><td><code>when modified(…)</code> and <code>valid(…)</code></td><td><code>cost</code></td></tr>
-<tr><td>trades with several parts, some with a fee</td><td>structs, <code>null</code>, <code>atomic</code></td><td><code>Trade</code>, <code>paid</code></td></tr>
-<tr><td>more than one company</td><td>dictionaries and <code>map</code></td><td><code>by_ticker</code>, <code>holdings</code></td></tr>
-<tr><td>to show the total or the best</td><td>enums and <code>switch</code>, and what a branch forgets</td><td><code>View</code>, <code>headline</code></td></tr>
-<tr><td>to refuse a trade of no shares</td><td><code>result</code>: a failure as a value</td><td><code>checked</code></td></tr>
-<tr><td>to survive a price of −1</td><td><code>capture</code>: a failure kept in its box</td><td><code>good_price</code></td></tr>
-<tr><td>prices from somewhere</td><td>a service, <code>subscribe</code>, an adaptor</td><td><code>price</code>, <code>replayed</code></td></tr>
-<tr><td>to see if a price is above its mean</td><td>windows</td><td><code>last_three</code>, <code>line</code></td></tr>
-</tbody>
-</table>
-</div>
+<p>The three boxes grow into a small program: a board that shows what a few holdings are worth while trades and prices come in. Each part adds something the board needs. The program is in <a href="examples/one_share.hgl">one_share.hgl</a>, <a href="examples/portfolio.hgl">portfolio.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
+<ol>
+<li><strong>Functions are drawings.</strong> <code>const fn</code> for plain working out, and an <code>fn</code> that only joins boxes up. From <code>worth</code> and <code>my_total</code>.</li>
+<li><strong>Nodes and <code>when</code>: where the work gets done.</strong> What wakes a box, with <code>modified</code>, and what it can’t do without, with <code>valid</code>. A purchase is paid for once, at the price of that moment: <code>cost</code>.</li>
+<li><strong>Remembering.</strong> It starts with <code>out</code>, to know what you sent last: <a href="examples/on_move.hgl">on_move.hgl</a> passes a price on only when it has moved far enough. Then the other four. For each: what it is for, and how long it lives.
+<ul>
+<li><code>out</code>: what this box sent last. It lives as long as the box.</li>
+<li><code>state</code>: what this box has seen and could not find out again. It lives as long as the box, and it can be recorded. <code>held</code>, <code>cash_left</code>.</li>
+<li><code>cache</code>: what this box can work out again. It is made anew each time the box starts, and never recorded.</li>
+<li>A window: the last few values, or those of the last few seconds. Each stays until it is pushed out or too old. <code>last_three</code>, <code>line</code>.</li>
+<li><code>global_state</code>: what boxes that are not wired together share. It lives for one run of the program.</li>
+</ul></li>
+<li><strong>Things with parts.</strong> Structs, <code>null</code> for a fee that was not charged, and <code>atomic</code>: <code>Trade</code>, <code>paid</code>.</li>
+<li><strong>Many at once.</strong> Dictionaries, and <code>map</code> for a box for each company: <code>by_ticker</code>, <code>holdings</code>.</li>
+<li><strong>Making a choice.</strong> <code>switch</code>, enums, and what a branch forgets when you leave it: <code>View</code>, <code>headline</code>.</li>
+<li><strong>When things go wrong.</strong> <code>result</code> for a failure you expect and pass on as a value: <code>checked</code>. <code>capture</code> for one that would stop the program: <code>good_price</code>.</li>
+<li><strong>Prices from outside.</strong> A service, <code>subscribe</code> and an adaptor: <code>price</code>, <code>replayed</code>.</li>
+</ol>
 <p>It ends with a drawing of the whole board and its output for one recorded day.</p>
 </section>
 
