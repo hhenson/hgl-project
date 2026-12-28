@@ -1,0 +1,24 @@
+# One recorded day, run as fast as the machine can.
+application explainer.day
+
+use explainer.portfolio::{Board, Trade, View, board, replayed}
+
+/** The day's trades. Each `yield` waits so long after the last. */
+fn trades() -> atomic<Trade> {
+    yield 1s: Trade(ticker: "ACME", shares: 10, price: 50.0)
+    yield 2s: Trade(ticker: "ACME", shares: 10, price: 54.0)
+    yield 1s: Trade(ticker: "BOLT", shares: 0, price: 20.0)
+    yield 1s: Trade(ticker: "BOLT", shares: 5, price: 21.0, fee: 1.5)
+}
+
+fn day(const opening: f64) -> Board => board(trades(), View.total, opening)
+
+bind replayed{changes: [
+    delta<dict<str, f64>>(updated: ["ACME": 50.0, "BOLT": 20.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 52.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 54.0]),
+    delta<dict<str, f64>>(updated: ["ACME": -1.0]),
+    delta<dict<str, f64>>(updated: ["ACME": 51.0, "BOLT": 21.0]),
+]}
+
+eval day(opening: 2000.0)

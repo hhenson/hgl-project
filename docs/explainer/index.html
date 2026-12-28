@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HGL explained</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --ink: #1b2430; --soft: #566274; --line: #d5dbe3; --panel: #f4f6f9;
+  --hot: #1a56c4; --hot-ink: #ffffff; --link: #1a56c4; --key: #7a2e8e; --note: #4c6b3c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d; --ink: #e4e9f0; --soft: #a0acbc; --line: #37414f; --panel: #1b212b;
+    --hot: #86b3ff; --hot-ink: #0d1626; --link: #9cc0ff; --key: #dba3ea; --note: #a5c78f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); text-underline-offset: .15em; }
+a:focus-visible, pre:focus-visible, .scroll:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem; }
+.frame { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 5rem; }
+header { padding: 3rem 0 1.5rem; max-width: 42rem; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.1; margin: 0 0 .75rem; letter-spacing: -.02em; }
+h2 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; letter-spacing: -.01em; }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 2.5rem 0 .5rem; }
+.lead { font-size: 1.2rem; color: var(--soft); margin: 0; }
+nav ol { margin: 0; padding-left: 1.4rem; }
+nav li { margin: .3rem 0; }
+nav p { font-weight: 650; margin: 0 0 .5rem; }
+main { max-width: 42rem; min-width: 0; }
+section { padding-top: 3.5rem; scroll-margin-top: 0; }
+nav { border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.25rem; }
+@media (min-width: 62rem) {
+  .cols { display: grid; grid-template-columns: minmax(0, 42rem) 15rem; gap: 5rem; align-items: start; }
+  nav { grid-column: 2; grid-row: 1; position: sticky; top: 1.5rem; margin-top: 3.5rem; font-size: .95rem; }
+  main { grid-column: 1; grid-row: 1; }
+}
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+p code, li code, td code { font-size: .9em; background: var(--panel); padding: .1em .3em; border-radius: 3px; overflow-wrap: anywhere; }
+figure { margin: 1.5rem 0; }
+.code { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.code figcaption { font-size: .85rem; color: var(--soft); padding: .4rem .9rem; border-bottom: 1px solid var(--line); }
+pre { margin: 0; padding: .9rem; background: var(--panel); overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+.k { color: var(--key); } .c { color: var(--note); }
+.step { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: .25rem; }
+.step h3 { margin-top: 1.25rem; }
+.step figure { margin: 1rem 0; }
+svg { display: block; width: 100%; height: auto; max-width: 36rem; margin: 0 auto; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg text { text-anchor: middle; fill: var(--ink); }
+.n { font-size: 12.5px; } .v { font-size: 14.5px; font-weight: 700; } svg .s { font-size: 11.5px; fill: var(--soft); }
+.b rect { fill: var(--bg); stroke: var(--soft); stroke-width: 1.2; }
+.tick rect { fill: var(--hot); stroke: var(--hot); }
+.tick .n, .tick .v { fill: var(--hot-ink); } .tick .s { fill: var(--hot); font-weight: 700; }
+.none rect { stroke-dasharray: 4 3; } .none .n, .none .v { fill: var(--soft); }
+.waits rect, .silent rect { stroke: var(--hot); stroke-width: 2.6; }
+.waits .s, .silent .s { fill: var(--hot); }
+.wire { fill: none; stroke: var(--soft); stroke-width: 1.2; } .wire.on { stroke: var(--hot); stroke-width: 2.8; }
+.head { fill: var(--soft); } .head.on { fill: var(--hot); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--soft); font-size: .9rem; padding-bottom: .5rem; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.series td, .series thead th + th { text-align: right; }
+.series .t { font-weight: 700; color: var(--hot); }
+.series .q { color: var(--soft); }
+.rules { padding-left: 1.4rem; } .rules li { margin: .7rem 0; }
+.draft { border: 1px solid var(--line); border-left: 5px solid var(--hot); padding: .75rem 1rem; margin: 1.5rem 0 0; border-radius: 4px; }
+.outline { color: var(--soft); }
+.outline strong, .outline b { color: var(--ink); }
+.tag { font-size: .8rem; font-weight: 650; color: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: .1rem .4rem; vertical-align: middle; letter-spacing: 0; white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<div class="frame">
+<header>
+<h1>HGL explained</h1>
+<p class="lead">A language for programs whose inputs never stop changing. For people who can read Python and have never seen HGL.</p>
+<p class="draft"><strong>Draft.</strong> Section 2 is written. The other sections are outlines, to show what will go where. The running example is complete.</p>
+</header>
+<div class="cols">
+<nav aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#why">Why HGL</a></li>
+<li><a href="#idea">The one idea</a></li>
+<li><a href="#language">The language, by one example</a></li>
+<li><a href="#tests">Tests</a></li>
+<li><a href="#compiler">The compiler</a></li>
+<li><a href="#libraries">The libraries</a></li>
+<li><a href="#tools">The tools</a></li>
+<li><a href="#next">What next, and what is missing</a></li>
+</ol>
+</nav>
+<main id="main">
+
+<section id="why" class="outline">
+<h2>1. Why HGL <span class="tag">outline</span></h2>
+<ul>
+<li>You own some shares and have some cash. <strong>What do you have altogether?</strong> One line of Python, until the price moves.</li>
+<li>The same thing with callbacks, in twenty lines of Python. You buy ten shares, and for a moment the total is wrong: the shares have changed and the cash has not. An alarm goes off for money that was never missing.</li>
+<li>What one then adds by hand: flags, an order of updates, a check for “do I have everything yet”, a fake clock for the tests.</li>
+<li>What a graph gives instead: you say what depends on what, and the engine does the rest.</li>
+</ul>
+</section>
+
+<section id="idea">
+<h2>2. The one idea</h2>
+<p>In Python, <code>price = 50</code> is a number in a drawer. When it becomes 52, somebody has to put the new number in, and somebody has to tell everyone who used the old one.</p>
+<p>In HGL, <code>price</code> stands for <strong>all the values it will have, each at its own moment</strong>: 50 now, 52 in a while, something else after lunch. That is a <strong>time series</strong>. Each time it is given a value, we say it <strong>ticks</strong>. Between ticks it is quiet, and its last value is still there to read.</p>
+<p>A program is a drawing of boxes with time series running between them. Here is a small one. You own shares in one company and have some cash, and you want to know what that comes to, and when it is the best it has ever been.</p>
+<figure class="code"><figcaption>From <a href="examples/one_share.hgl">one_share.hgl</a></figcaption><pre data-file="one_share.hgl" tabindex="0"><code><span class="c">/** What some shares are worth at a price. */</span>
+<span class="k">export</span> <span class="k">const fn</span> worth(price: f64, shares: i64) -&gt; f64 =&gt; price * shares
+
+<span class="c">/** The shares and the cash together. */</span>
+<span class="k">const fn</span> total(in_shares: f64, in_cash: f64) -&gt; f64 =&gt; in_shares + in_cash
+
+<span class="c">/** The best amount above zero so far. Silent unless it is beaten. */</span>
+<span class="k">export</span> <span class="k">fn</span> best(amount: f64) -&gt; f64 {
+    <span class="k">state</span> highest: f64 = 0.0
+    <span class="k">when</span> {
+        <span class="k">if</span> amount &gt; highest {
+            highest = amount
+            <span class="k">return</span> highest
+        }
+    }
+}
+
+<span class="c">/** What we have: two boxes wired together. */</span>
+<span class="k">fn</span> my_total(price: f64, shares: i64, cash: f64) -&gt; f64 {
+    <span class="k">let</span> in_shares = worth(price, shares)
+    <span class="k">return</span> total(in_shares, cash)
+}
+
+<span class="c">/** The best we have had: the third box on the end. */</span>
+<span class="k">fn</span> my_best(price: f64, shares: i64, cash: f64) -&gt; f64 {
+    <span class="k">return</span> best(my_total(price, shares, cash))
+}</code></pre></figure>
+<p>Three small functions, and two that only join them up. <code>worth</code> and <code>total</code> could be Python. <code>best</code> has something of its own to remember, which is what <code>state</code> is for; section 3 comes back to it. The last two are the interesting ones. <code>my_total</code> looks as if it multiplies and adds, but it doesn’t work out anything. It runs once, as the program starts, and says what is wired to what: price and shares go into <code>worth</code>, and what comes out goes into <code>total</code>, with the cash. <code>my_best</code> puts <code>best</code> on the end.</p>
+<p>So this is what gets built. We will watch it through four moments:</p>
+
+<div class="step">
+<h3>Cycle 1: a price arrives</h3>
+<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p1t p1d"><title id="p1t">Cycle 1: a price arrives</title><desc id="p1d">The price ticks with 50. It wakes worth, which has no shares yet and waits. Total and best sleep. Shares and cash have no value yet.</desc><path class="wire on" d="M82 31L106.0 51.8"/><path class="head on" d="M112 57L103.2 54.9L108.7 48.6z"/><path class="wire" d="M82 101L106.1 79.4"/><path class="head" d="M112 74L108.3 81.9L103.8 76.8z"/><path class="wire" d="M184 65L202.7 94.3"/><path class="head" d="M207 101L199.8 96.1L205.6 92.4z"/><path class="wire" d="M82 173L199.6 125.0"/><path class="head" d="M207 122L200.9 128.2L198.3 121.9z"/><path class="wire" d="M279 111L290.0 111.0"/><path class="head" d="M298 111L290.0 114.4L290.0 107.6z"/><g class="b tick"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">50</text><text class="s" x="42" y="66">ticks</text></g><g class="b none"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">–</text><text class="s" x="42" y="136">no value yet</text></g><g class="b none"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">–</text><text class="s" x="42" y="208">no value yet</text></g><g class="b waits"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">–</text><text class="s" x="148" y="100">woken, waits</text></g><g class="b none"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">–</text><text class="s" x="243" y="146">no value yet</text></g><g class="b none"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">–</text><text class="s" x="334" y="146">no value yet</text></g></svg></figure>
+<p>The price ticks: 50. A tick wakes the boxes that read it, and only <code>worth</code> does. But <code>worth</code> needs a number of shares too, and there has never been one. So it doesn’t run. It doesn’t guess zero and it doesn’t fail. It waits.</p>
+<p>Nothing came out of <code>worth</code>, so <code>total</code> and <code>best</code> were never woken.</p>
+</div>
+
+<div class="step">
+<h3>Cycle 2: shares and cash arrive</h3>
+<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p2t p2d"><title id="p2t">Cycle 2: shares and cash arrive</title><desc id="p2d">Shares tick with 10 and cash with 1000. The price is quiet and still 50. Worth ticks with 500, then total with 1500, then best with 1500.</desc><path class="wire" d="M82 31L106.0 51.8"/><path class="head" d="M112 57L103.7 54.3L108.2 49.2z"/><path class="wire on" d="M82 101L106.1 79.4"/><path class="head on" d="M112 74L108.9 82.5L103.2 76.2z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire on" d="M82 173L199.6 125.0"/><path class="head on" d="M207 122L201.2 128.9L198.0 121.1z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">50</text><text class="s" x="42" y="66">quiet</text></g><g class="b tick"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">10</text><text class="s" x="42" y="136">ticks</text></g><g class="b tick"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">1000</text><text class="s" x="42" y="208">ticks</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">500</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1500</text><text class="s" x="243" y="146">ticks</text></g><g class="b tick"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1500</text><text class="s" x="334" y="146">ticks</text></g></svg></figure>
+<p>We hear that you own 10 shares and have 1000 in cash. Both arrive at the same moment. <code>worth</code> wakes, and this time it has all it needs: 50 × 10 is 500.</p>
+<p>Look at where the 50 came from. The price didn’t tick. <strong>Quiet is not the same as gone:</strong> a box that is awake may read everything that is wired to it, however long ago it arrived.</p>
+<p><code>total</code> adds the cash, 1500. That is the best so far, so <code>best</code> ticks as well.</p>
+</div>
+
+<div class="step">
+<h3>Cycle 3: the price moves</h3>
+<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p3t p3d"><title id="p3t">Cycle 3: the price moves</title><desc id="p3d">Only the price arrives, with 52. Worth ticks with 520, total with 1520 and best with 1520. Shares are quiet at 10 and cash at 1000.</desc><path class="wire on" d="M82 31L106.0 51.8"/><path class="head on" d="M112 57L103.2 54.9L108.7 48.6z"/><path class="wire" d="M82 101L106.1 79.4"/><path class="head" d="M112 74L108.3 81.9L103.8 76.8z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire" d="M82 173L199.6 125.0"/><path class="head" d="M207 122L200.9 128.2L198.3 121.9z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b tick"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">52</text><text class="s" x="42" y="66">ticks</text></g><g class="b quiet"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">10</text><text class="s" x="42" y="136">quiet</text></g><g class="b quiet"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">1000</text><text class="s" x="42" y="208">quiet</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">520</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1520</text><text class="s" x="243" y="146">ticks</text></g><g class="b tick"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1520</text><text class="s" x="334" y="146">ticks</text></g></svg></figure>
+<p>One thing changed, and the news travels along the wires from there: 520, then 1520, then a new best. The shares and the cash stayed quiet, and their old values were used.</p>
+</div>
+
+<div class="step">
+<h3>Cycle 4: you buy ten more</h3>
+<figure><svg viewBox="0 0 372 212" role="img" aria-labelledby="p4t p4d"><title id="p4t">Cycle 4: ten more shares are bought</title><desc id="p4d">Shares tick with 20 and cash with 480, together. The price is quiet at 52. Worth ticks with 1040. Total then runs once and ticks with 1520. Best is woken, stays silent and still holds 1520.</desc><path class="wire" d="M82 31L106.0 51.8"/><path class="head" d="M112 57L103.7 54.3L108.2 49.2z"/><path class="wire on" d="M82 101L106.1 79.4"/><path class="head on" d="M112 74L108.9 82.5L103.2 76.2z"/><path class="wire on" d="M184 65L202.7 94.3"/><path class="head on" d="M207 101L199.2 96.5L206.2 92.0z"/><path class="wire on" d="M82 173L199.6 125.0"/><path class="head on" d="M207 122L201.2 128.9L198.0 121.1z"/><path class="wire on" d="M279 111L290.0 111.0"/><path class="head on" d="M298 111L290.0 115.2L290.0 106.8z"/><g class="b quiet"><rect x="2" y="8" width="80" height="46" rx="23"/><text class="n" x="42" y="26">price</text><text class="v" x="42" y="44">52</text><text class="s" x="42" y="66">quiet</text></g><g class="b tick"><rect x="2" y="78" width="80" height="46" rx="23"/><text class="n" x="42" y="96">shares</text><text class="v" x="42" y="114">20</text><text class="s" x="42" y="136">ticks</text></g><g class="b tick"><rect x="2" y="150" width="80" height="46" rx="23"/><text class="n" x="42" y="168">cash</text><text class="v" x="42" y="186">480</text><text class="s" x="42" y="208">ticks</text></g><g class="b tick"><rect x="112" y="42" width="72" height="46" rx="5"/><text class="n" x="148" y="60">worth</text><text class="v" x="148" y="78">1040</text><text class="s" x="148" y="100">ticks</text></g><g class="b tick"><rect x="207" y="88" width="72" height="46" rx="5"/><text class="n" x="243" y="106">total</text><text class="v" x="243" y="124">1520</text><text class="s" x="243" y="146">ticks</text></g><g class="b silent"><rect x="298" y="88" width="72" height="46" rx="5"/><text class="n" x="334" y="106">best</text><text class="v" x="334" y="124">1520</text><text class="s" x="334" y="146">woken, silent</text></g></svg></figure>
+<p>You buy 10 shares at 52. Now you have 20 shares, and 520 less in cash. You have swapped money for shares of the same value, so your total should not move.</p>
+<p>This is where programs written by hand go wrong. Two things that <code>total</code> depends on have changed. If it ran when the shares changed, it would say 1040 + 1000 = <strong>2040</strong>. If it ran when the cash changed, it would say 520 + 480 = <strong>1000</strong>. You never had either.</p>
+<p>In the graph, <code>total</code> is woken too, but it isn’t its turn yet: <code>worth</code> comes before it on the wires. So <code>worth</code> runs first. Then <code>total</code> runs, <strong>once</strong>, with both new values: 1040 + 480 = 1520.</p>
+<p>And <code>best</code>? It is woken, finds that 1520 does not beat 1520, and says nothing. Its last value is still there, but it hasn’t ticked, so anything wired after it would sleep on.</p>
+</div>
+
+<h3>What just happened, four times</h3>
+<p>Each of those four rounds is an <strong>engine cycle</strong>. The engine is the part of the program that waits for something to arrive. When it does, the engine wakes the boxes that need to know, in order, and goes back to waiting. Within a cycle no time passes: everything in it happens at one moment. Between two cycles there may be a microsecond or a weekend.</p>
+<p>Who runs, and when, comes down to four rules. You have seen each of them:</p>
+<ol class="rules">
+<li><strong>A tick wakes the boxes that read it.</strong> The rest sleep. (Cycle 1: <code>total</code> and <code>best</code>.)</li>
+<li><strong>A box runs when its inputs have a value.</strong> They need not be new. (Cycle 1 waits. Cycle 2 reads a price from before.)</li>
+<li><strong>A box runs at most once in a cycle, after everything it reads.</strong> The order comes from the wires, not from you. (Cycle 4: never 2040, never 1000.)</li>
+<li><strong>A box may say nothing.</strong> Then nothing after it wakes on its account. (Cycle 4: <code>best</code>.)</li>
+</ol>
+<p>Rule 2 is what you get if you don’t ask for anything else. A box can choose which inputs wake it and which it can do without, and section 3 does both.</p>
+
+<h3>A tick is not a change</h3>
+<p>One detail is easy to miss. In cycle 4 <code>total</code> ticked with 1520, and it was 1520 already. It ran, it had an answer, and it gave it. The same number again is still news: a second trade at the same price is a second trade. A box that wants to speak only when something is different has to say so, as <code>best</code> does.</p>
+
+<h3>The picture is also a test</h3>
+<p>Here are the four pictures again, one column each. A bold number is a tick. A dot is quiet.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Every tick of the four cycles">
+<table class="series">
+<caption>Every tick of the four cycles</caption>
+<thead><tr><th scope="col">Cycle</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+<tbody>
+<tr><th scope="row">price</th><td class="t">50</td><td class="q">·</td><td class="t">52</td><td class="q">·</td></tr>
+<tr><th scope="row">shares</th><td class="q">·</td><td class="t">10</td><td class="q">·</td><td class="t">20</td></tr>
+<tr><th scope="row">cash</th><td class="q">·</td><td class="t">1000</td><td class="q">·</td><td class="t">480</td></tr>
+<tr><th scope="row">worth</th><td class="q">·</td><td class="t">500</td><td class="t">520</td><td class="t">1040</td></tr>
+<tr><th scope="row">total</th><td class="q">·</td><td class="t">1500</td><td class="t">1520</td><td class="t">1520</td></tr>
+<tr><th scope="row">best</th><td class="q">·</td><td class="t">1500</td><td class="t">1520</td><td class="q">·</td></tr>
+</tbody>
+</table>
+</div>
+<p>In HGL you can write that table down and have it checked. Each list is a time series, with one place for each moment, and <code>_</code> means “no tick”:</p>
+<figure class="code"><figcaption>From <a href="examples/one_share.hgl">one_share.hgl</a></figcaption><pre data-file="one_share.hgl" tabindex="0"><code><span class="k">test</span> the_best_speaks_only_when_it_is_beaten {
+    <span class="k">assert</span> <span class="k">eval</span> my_best(
+        price:  [50.0,      _,   52.0,      _],
+        shares: [   _,     10,      _,     20],
+        cash:   [   _, 1000.0,      _,  480.0],
+    ) ==        [   _, 1500.0, 1520.0,      _]
+}</code></pre></figure>
+<p>Read the last line of numbers as a sentence: nothing, 1500, 1520, <em>nothing</em>. The silences are part of the answer, and the test fails if <code>best</code> speaks when it shouldn’t.</p>
+<p>That is the whole idea. The rest of the language is ways to write boxes, and ways to wire them.</p>
+</section>
+
+<section id="language" class="outline">
+<h2>3. The language, by one example <span class="tag">outline</span></h2>
+<p>The three boxes grow into a small program: a board that shows what a few holdings are worth while trades and prices come in. Each step adds one thing the board needs. The program is complete in <a href="examples/one_share.hgl">one_share.hgl</a>, <a href="examples/portfolio.hgl">portfolio.hgl</a> and <a href="examples/day.hgl">day.hgl</a>.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="The steps of the running example">
+<table>
+<thead><tr><th scope="col">The board needs</th><th scope="col">so we meet</th><th scope="col">in</th></tr></thead>
+<tbody>
+<tr><td>boxes, and a drawing of them</td><td><code>const fn</code>, and an <code>fn</code> that is a graph</td><td><code>worth</code>, <code>my_total</code></td></tr>
+<tr><td>to add up what was bought</td><td>an <code>fn</code> that is a node, and <code>state</code></td><td><code>held</code>, <code>cash_left</code></td></tr>
+<tr><td>to pay once, at the price of that moment</td><td><code>when modified(…)</code> and <code>valid(…)</code></td><td><code>cost</code></td></tr>
+<tr><td>trades with several parts, some with a fee</td><td>structs, <code>null</code>, <code>atomic</code></td><td><code>Trade</code>, <code>paid</code></td></tr>
+<tr><td>more than one company</td><td>dictionaries and <code>map</code></td><td><code>by_ticker</code>, <code>holdings</code></td></tr>
+<tr><td>to show the total or the best</td><td>enums and <code>switch</code>, and what a branch forgets</td><td><code>View</code>, <code>headline</code></td></tr>
+<tr><td>to refuse a trade of no shares</td><td><code>result</code>: a failure as a value</td><td><code>checked</code></td></tr>
+<tr><td>to survive a price of −1</td><td><code>capture</code>: a failure kept in its box</td><td><code>good_price</code></td></tr>
+<tr><td>prices from somewhere</td><td>a service, <code>subscribe</code>, an adaptor</td><td><code>price</code>, <code>replayed</code></td></tr>
+<tr><td>to see if a price is above its mean</td><td>windows</td><td><code>last_three</code>, <code>line</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>It ends with a drawing of the whole board and its output for one recorded day.</p>
+</section>
+
+<section id="tests" class="outline">
+<h2>4. Tests <span class="tag">outline</span></h2>
+<ul>
+<li>A plain <code>test</code> of a plain function, then <code>eval</code> with traces, as at the end of section 2.</li>
+<li>Time in a test is written, not waited for: <code>[1s: …, 5s: …]</code> takes no five seconds. A drawing of the two clocks.</li>
+<li>Prices without an exchange: the test gives the board a recorded day (<code>a_day_on_the_board</code>).</li>
+<li>What a failing test prints, from a real run.</li>
+</ul>
+</section>
+
+<section id="compiler" class="outline">
+<h2>5. The compiler <span class="tag">outline</span></h2>
+<ul>
+<li>One line of the example followed all the way: text, tree, checked program, shared form, target, running program.</li>
+<li>What is checked before anything runs. Three mistakes a newcomer makes, each with the real message and how to read it.</li>
+<li>The same board as a simulation and live: <code>eval</code> and <code>run</code>.</li>
+<li>Two targets: C++ on hgraph, which runs programs today, and Rust, which is experimental and runs a small part.</li>
+</ul>
+</section>
+
+<section id="libraries" class="outline">
+<h2>6. The libraries <span class="tag">outline</span></h2>
+<ul>
+<li><strong>Core</strong> is always there: arithmetic, collections, <code>map</code>, <code>capture</code>, text, dates.</li>
+<li><strong>Std</strong> is added to a project when wanted: more mathematics, files, sockets, streams.</li>
+<li>How to add a library, and where to look things up.</li>
+</ul>
+</section>
+
+<section id="tools" class="outline">
+<h2>7. The tools <span class="tag">outline</span></h2>
+<ul>
+<li>Installing <code>hgl</code>, and what else a machine needs to run a program.</li>
+<li>Which command answers which question: <code>check</code>, <code>test</code>, <code>run</code>, <code>build</code>, <code>doc</code>, <code>add</code>.</li>
+<li>The plugin for JetBrains editors: colours, completion, jumping to a definition, running a test from the margin, tidying indentation.</li>
+</ul>
+</section>
+
+<section id="next" class="outline">
+<h2>8. What next, and what is missing <span class="tag">outline</span></h2>
+<ul>
+<li>Where to go: the <a href="https://github.com/hhenson/hgl-compiler/blob/main/docs/cheat-sheet.md">cheat sheet</a>, the <a href="https://github.com/hhenson/hgl-compiler/tree/main/examples">examples</a>, the <a href="https://github.com/hhenson/hgl_spec">language rules</a>.</li>
+<li>Planned or not in a release yet: <code>dispatch</code>, <code>mesh</code>, <code>as</code>, <code>with key</code>, a formatter on the command line.</li>
+<li>What is accepted but does not run yet, and what runs on one target only.</li>
+<li>HGL is experimental: it claims no conformance, and spellings may still change.</li>
+</ul>
+</section>
+
+</main>
+</div>
+</div>
+</body>
+</html>
