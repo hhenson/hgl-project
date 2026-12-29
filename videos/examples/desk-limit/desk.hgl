@@ -1,0 +1,38 @@
+module desk
+
+const fn worth(price: f64, shares: i64) -> f64 => price * shares
+
+fn mean(last: rolling_window<f64, 3>) -> f64 {
+    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }
+}
+
+const fn alarm(price: f64, average: f64) -> str =>
+    if price - average > 4.0 { "ALARM" } else { "quiet" }
+
+const fn screen(value: f64, alert: str) -> str => format("{} {}", value, alert)
+
+fn last_three(price: f64) -> rolling_window<f64, 3> {
+    when { return price }
+}
+
+fn average_of_3(price: f64) -> f64 => mean(last_three(price))
+
+export fn desk(price: f64, shares: i64) -> str {
+    let value = worth(price, shares)
+    let average = average_of_3(price)
+    let alert = alarm(price, average)
+    return screen(value, alert)
+}
+
+test a_gap_of_four_is_an_alarm {
+    assert alarm(52.0, 50.0) == "quiet"
+    assert alarm(57.0, 53.0) == "ALARM"
+}
+
+test the_desk_follows {
+    assert eval desk(
+        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],
+        shares: [ 100,    _,    _,    _,    _, 120],
+    ) == [_, _, "5000.0 quiet", "5200.0 quiet",
+                "5700.0 ALARM", "6840.0 ALARM"]
+}

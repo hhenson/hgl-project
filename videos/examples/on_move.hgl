@@ -1,0 +1,15 @@
+module a
+
+/** Send a price only when it has moved by at least `by` from the one sent last. */
+fn on_move(price: f64, by: f64) -> f64 {
+    inject out
+    when modified(price) {
+        if !valid(out) || abs(price - out) >= by {
+            return price
+        }
+    }
+}
+
+test small_moves_are_not_sent {
+    assert eval on_move([100.0, 100.2, 101.0, 101.3], by: [0.5]) == [100.0, _, 101.0, _]
+}

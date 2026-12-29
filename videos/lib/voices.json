@@ -1,0 +1,9 @@
+{
+ "heart":   {"engine": "kokoro", "model": "af_heart",   "lang": "a", "name": "Kokoro Heart",   "kind": "American, woman"},
+ "emma":    {"engine": "kokoro", "model": "bf_emma",    "lang": "b", "name": "Kokoro Emma",    "kind": "British, woman"},
+ "george":  {"engine": "kokoro", "model": "bm_george",  "lang": "b", "name": "Kokoro George",  "kind": "British, man"},
+ "michael": {"engine": "kokoro", "model": "am_michael", "lang": "a", "name": "Kokoro Michael", "kind": "American, man"},
+ "alba":    {"engine": "piper",  "model": "en_GB-alba-medium",   "path": "en/en_GB/alba/medium",   "name": "Piper Alba",   "kind": "Scottish, woman"},
+ "norman":  {"engine": "piper",  "model": "en_US-norman-medium", "path": "en/en_US/norman/medium", "name": "Piper Norman", "kind": "American, man"},
+ "cori":    {"engine": "piper",  "model": "en_GB-cori-high",     "path": "en/en_GB/cori/high",     "name": "Piper Cori",   "kind": "British, woman"}
+}
