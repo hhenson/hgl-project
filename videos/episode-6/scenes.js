@@ -2,10 +2,10 @@
 const FILES = {"desk.hgl": ["module desk", "", "const fn worth(price: f64, shares: i64) -> f64 => price * shares", "", "fn mean(last: rolling_window<f64, 3>) -> f64 {", "    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }", "}", "", "const fn alarm(price: f64, average: f64) -> str =>", "    if price - average > 3.0 { \"ALARM\" } else { \"quiet\" }", "", "const fn screen(value: f64, alert: str) -> str => format(\"{} {}\", value, alert)", "", "fn last_three(price: f64) -> rolling_window<f64, 3> {", "    when { return price }", "}", "", "fn average_of_3(price: f64) -> f64 => mean(last_three(price))", "", "export fn desk(price: f64, shares: i64) -> str {", "    let value = worth(price, shares)", "    let average = average_of_3(price)", "    let alert = alarm(price, average)", "    return screen(value, alert)", "}", "", "test a_gap_of_four_is_an_alarm {", "    assert alarm(52.0, 50.0) == \"quiet\"", "    assert alarm(57.0, 53.0) == \"ALARM\"", "}", "", "test the_desk_follows {", "    assert eval desk(", "        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],", "        shares: [ 100,    _,    _,    _,    _, 120],", "    ) == [_, _, \"5000.0 quiet\", \"5200.0 quiet\",", "                \"5700.0 ALARM\", \"6840.0 ALARM\"]", "}", "", "fn quote_panel(open: bool, price: f64) -> f64 => if open { price }", "", "test the_panel_opens_on_the_held_price {", "    assert eval quote_panel(", "        open:  [false, true,    _, false, true],", "        price: [ 50.0,    _, 52.0,  51.0,    _],", "    ) ==       [    _, 50.0, 52.0,     _, 51.0]", "}", "", "enum Instrument { share, bond }", "", "fn highest_price(price: f64) -> f64 {", "    state highest: f64 = 0.0", "    when {", "        if price > highest {", "            highest = price", "            return highest", "        }", "    }", "}", "", "fn instrument_panel(kind: Instrument, price: f64) -> f64 {", "    switch kind {", "        case .share: { return highest_price(price) }", "        case .bond: { return price }", "    }", "}", "", "test the_share_high_restarts {", "    assert eval instrument_panel(", "        kind: [Instrument.share, _, Instrument.share, Instrument.bond, _, Instrument.share, _],", "        price: [50.0, 52.0, 51.0, _, 49.0, _, 53.0],", "    ) == [50.0, 52.0, _, 51.0, 49.0, 49.0, 53.0]", "}", "", "fn retained_panel(kind: Instrument, price: f64) -> f64 {", "    let high = highest_price(price)", "    switch kind {", "        case .share: { return high }", "        case .bond: { return price }", "    }", "}", "", "test the_high_outside_the_switch_keeps_running {", "    assert eval retained_panel(", "        kind: [Instrument.share, _, Instrument.share, Instrument.bond, _, Instrument.share, _],", "        price: [50.0, 52.0, 51.0, _, 49.0, _, 53.0],", "    ) == [50.0, 52.0, _, 51.0, 49.0, 52.0, 53.0]", "    assert eval retained_panel(", "        kind: [Instrument.share, Instrument.bond, Instrument.share],", "        price: [50.0, 57.0, _],", "    ) == [50.0, 57.0, 57.0]", "}"]};
 const source = FILES['desk.hgl'];
 
-function excerpt(start, count) {
+function excerpt(start, count, offset = 0) {
   const index = source.findIndex(line => line.startsWith(start));
   if (index < 0) throw new Error('Missing HGL excerpt: ' + start);
-  return source.slice(index, index + count).map(s => ({ s }));
+  return source.slice(index + offset, index + offset + count).map(s => ({ s }));
 }
 
 function cuesReached(c, marks) {
@@ -64,23 +64,23 @@ scene('gate', (t, c) => {
   heading('Open the quote panel');
   const marks = ['closed', 'opened', 'update', 'close', 'reopen'];
   const step = cuesReached(c, marks);
-  const price = port(285, 470, 'price', 'input');
-  const flag = port(820, 316, 'open', 'input');
-  const result = port(820, 490, 'if');
+  const price = port(285, 514, 'price', 'input');
+  const flag = port(820, 360, 'open', 'input');
+  const result = port(820, 534, 'if');
   const open = [false, true, true, false, true][step];
   const held = ['50', '50', '52', '51', '51'][step];
   code(120, 153, 1680, excerpt('fn quote_panel', 1), { size: 36, lh: 55 });
-  arrow(820, 386, 820, 420, { color: COL.input });
+  arrow(flag.x, flag.y + NH / 2, result.x, result.y - NH / 2, { color: COL.input });
   if (open) {
     edge(price, result, { live: flash(c(marks[step])) });
-    arrow(960, 490, 1260, 470, { color: COL.tick });
+    arrow(result.x + NW / 2, result.y, 1260, 514, { color: COL.tick });
   }
   node(price, { value: held });
   node(flag, { value: step < 0 ? '' : String(open) });
   node(result, { dim: open ? 0 : 1 });
-  deskScreen(1260, 386, 510, [{ label: 'price', value: open ? held : '' }],
+  deskScreen(1260, 430, 510, [{ label: 'price', value: open ? held : '' }],
     { title: 'quote panel', rh: 88 });
-  if (step >= 0) trace(645, [
+  if (step >= 0) trace(665, [
     ['open input', ['false', 'true', '_', 'false', 'true']],
     ['price input', ['50', '_', '52', '51', '_']],
     ['panel publication', ['_', '50', '52', '_', '51']],
@@ -133,7 +133,7 @@ scene('route', (t, c) => {
     code(120, 162, 1680, excerpt('enum Instrument', 1), { size: 34, lh: 45 });
     withAlpha(rise(c('switch')), () => {
       code(120, 280, 1680, excerpt('fn instrument_panel', 6), {
-        size: 33, lh: 43, active: bond ? 3 : 2,
+        size: 30, lh: 38, active: bond ? 3 : 2,
       });
       panelGraph({ y: 700, kind: bond ? 'bond' : 'share', price: '', high: '', panel: '' });
     });
@@ -158,9 +158,9 @@ scene('restart', (t, c) => {
 scene('keep', (t, c) => {
   heading('Keep the tracker outside');
   if (c('during') >= 0) {
-    code(120, 164, 1680, excerpt('        kind: [Instrument.share, Instrument.bond, Instrument.share]', 3),
+    code(120, 164, 1680, excerpt('        kind: [Instrument.share, Instrument.bond, Instrument.share]', 4, -1),
       { size: 31, lh: 47 });
-    trace(395, [['kind input', ['share', 'bond', 'share']],
+    trace(430, [['kind input', ['share', 'bond', 'share']],
       ['price input', ['50', '57', '_']], ['panel publication', ['50', '57', '57']]], 2);
     return;
   }
