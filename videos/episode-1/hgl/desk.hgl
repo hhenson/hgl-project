@@ -1,0 +1,3 @@
+module desk
+
+const fn worth(price: f64, shares: i64) -> f64 => price * shares
