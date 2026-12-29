@@ -26,8 +26,8 @@ With compiler 2026.12.18 and its bundled hgraph SDK and dependencies configured,
 hgl --version
 hgl check .
 hgl test . --target hgraph
-hgl run -q --application eval_day
-hgl run -q --application run_day --config length=8s
+hgl run -q --application eval_day .
+hgl run -q --application run_day --config length=8s .
 ```
 
 Expect four executable test passes. In simulated time expect four lines at elapsed times 3s, 4s, 5s and 21600s. The bounded live run checks the first three lines on the machine clock. Both modes use the same `session::day`. The live run stops before the closing purchase. Application checks cover the source waits and entry points, while the executable tests drive the desk with the matching timestamped inputs.

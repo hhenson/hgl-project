@@ -49,9 +49,10 @@ scene('open', (t, c) => {
   edge(average, alert, { toDy: 23, live: flash(c('alarm')) });
   edge(value, screen, { toDy: 24 });
   edge(alert, screen, { toDy: -24 });
-  [[price, '57'], [shares, '100'], [average, '53'], [value, '5,700'],
-    [alert, 'ALARM']].forEach(([n, v]) => node(n, { value: v, glow: n === alert ? flash(c('alarm')) : 0 }));
-  deskScreen(1400, 333, 370, [{ label: '', value: '5700.0 ALARM', color: COL.bad }],
+  const calm = c('quiet') >= 0;
+  [[price, calm ? '52' : '57'], [shares, '100'], [average, calm ? '50' : '53'], [value, calm ? '5,200' : '5,700'],
+    [alert, calm ? 'quiet' : 'ALARM']].forEach(([n, v]) => node(n, { value: v, glow: n === alert ? flash(c(calm ? 'quiet' : 'alarm')) : 0 }));
+  deskScreen(1400, 333, 370, [{ label: '', value: calm ? '5200.0 quiet' : '5700.0 ALARM', color: calm ? undefined : COL.bad }],
     { title: 'screen', rh: 85, size: 36 });
   withAlpha(rise(c('alarm')), () => {
     code(120, 700, 1680, excerpt('const fn alarm', 2), { size: 37, lh: 56, active: 1 });

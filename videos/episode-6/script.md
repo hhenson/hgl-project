@@ -28,13 +28,13 @@ Seen: the condition above the quote wire. Five test columns arrive at the cue ma
 (pause 0.6)
 > [closed] The first price is fifty. The panel is closed. The price wire still holds fifty.
 (pause 0.4)
-> [opened] The trader opens the panel. The quote is quiet in that cycle. The branch can already read fifty, so the panel shows it.
+> [opened] The trader opens the panel. The price is quiet in that cycle. The branch can already read fifty, so the panel shows it.
 (pause 0.5)
 > [update] Fifty-two comes in while the panel is open. That price goes through to the panel.
 (pause 0.4)
 > [close] Now the trader closes it as fifty-one arrives. The price is still available upstream. The panel goes blank.
 (pause 0.4)
-> [reopen] Open it again and fifty-one is there. Read down the last column. There is an arrival on open and a publication at the panel. Between them, the price input has an underscore. The trader can bring the quote into view without asking for a new quote.
+> [reopen] Open it again and fifty-one is there. Read down the last column. There is an arrival on open and a publication at the panel. Between them, the price input has an underscore. The panel shows fifty-one, a price that arrived while it was closed.
 (pause 0.9)
 
 ## route: Share or bond
@@ -64,7 +64,7 @@ Seen: follow the seven cycles. Show the held readings in the graph and the publi
 (pause 0.6)
 > [four] Change kind to bond. The share tracker goes away with its saved high. The bond panel shows fifty-one, the price already on the wire.
 (pause 0.5)
-> [five] Another bond price comes in, at forty-nine. The bond panel follows it.
+> [five] Then forty-nine arrives on the price wire. The bond panel follows it.
 (pause 0.4)
 > [six] Choose share again. A fresh tracker starts. It gets the price the wire holds right now, forty-nine. That is the first high of this visit.
 (pause 0.5)
@@ -83,7 +83,7 @@ Seen: move the tracker upstream. Compare the two publication traces. Then show t
 (pause 0.5)
 > [compare] Compare the return column. With the tracker inside, the high is forty-nine. With it outside, the high is fifty-two. The input lists are the same.
 (pause 0.6)
-> [during] There is one more check. This time the price reaches fifty-seven during the bond view. The panel gives the bond price then. On the return to the share, it gives the high, also fifty-seven. Read the last two columns of the assertion. Both expect fifty-seven. The second publication comes from selecting the share branch and sampling its result. The price input is quiet in that column.
+> [during] There is one more check. This time the price reaches fifty-seven during the bond view. The panel gives the bond price then. On the return to the share, it gives the high, also fifty-seven. The last two columns of the assertion check both. Choosing the share connects the high to the panel again, and the panel shows the fifty-seven that the high already holds. The price input is quiet in that column.
 (pause 0.9)
 
 ## next: A choice about lifetime
