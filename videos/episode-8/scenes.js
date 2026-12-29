@@ -40,7 +40,7 @@ function drawDesk(seconds, age = 99) {
   const average = [48, 50, 53][Math.min(seconds, 5) - 3];
   const latest = dayTrace.findLast(row => row.seconds <= seconds);
   const tick = flash(age);
-  const quoteTick = seconds <= 5 ? tick : 0;
+  const quoteTick = seconds >= 1 && seconds <= 5 ? tick : 0;
   edge(graph.price, graph.value, { fromDy: 24, toDy: -24, live: quoteTick });
   edge(graph.shares, graph.value, { toDy: 14, live: seconds === 1 || shares === 120 ? tick : 0 });
   edge(graph.price, graph.average, { fromDy: 6, live: quoteTick });
@@ -124,9 +124,9 @@ scene('sources', (t, c) => {
   heading('The simulated application');
   const source = FILES['session.hgl'];
   const active = c('relative') >= 0 ? 8 : c('waits') >= 0 ? 2 : null;
-  sourcePanel(source.slice(4), 164, active, 120, 1060, 33, 52);
+  sourcePanel(source.slice(4), 164, active, 120, 1100, 31, 44);
   withAlpha(rise(c('sim')), () => {
-    sourcePanel(FILES['eval_day.hgl'].slice(-1), 164, 0, 1220, 580, 41);
+    sourcePanel(FILES['eval_day.hgl'].slice(-1), 164, 0, 1260, 540, 41);
     timeline([1, 2, 3, 4, 5, 21600], 850);
   });
 });
