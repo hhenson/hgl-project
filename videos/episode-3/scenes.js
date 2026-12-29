@@ -90,12 +90,12 @@ scene('wiring', (t, c) => {
 
 scene('wake', (t, c) => {
   heading('Which input wakes the node?');
-  code(120, 165, 1050, excerpt('fn value_on_price(', 5), {
+  code(120, 165, 940, excerpt('fn value_on_price(', 5), {
     size: 30, lh: 42, active: 1, activeAlpha: rise(c('selector')),
   });
-  const price = { ...deskNodes.price, x: 1310, y: 220 };
-  const shares = { ...deskNodes.shares, x: 1310, y: 370 };
-  const value = { ...deskNodes.val, x: 1690, y: 295 };
+  const price = { ...deskNodes.price, x: 1260, y: 220 };
+  const shares = { ...deskNodes.shares, x: 1260, y: 370 };
+  const value = { ...deskNodes.val, x: 1610, y: 295 };
   const priceFlash = Math.max(flash(c('first')), flash(c('quote')), flash(c('equal')));
   edge(price, value, { live: priceFlash });
   edge(shares, value);
@@ -116,16 +116,18 @@ scene('ready', (t, c) => {
   heading('What has a value?');
   const body = c('guard') >= 0;
   code(120, 165, 1680, excerpt('fn show_early(', 6), {
-    size: 33, lh: 42, active: body ? 2 : 1,
+    size: 33, lh: 36, active: body ? 2 : 1,
     activeAlpha: rise(body ? c('guard') : c('admit')),
   });
+  withAlpha(rise(c('example')), () => {
+    code(120, 465, 1680, excerpt('test a_value_can', 6), { size: 28, lh: 33 });
+  });
   withAlpha(rise(c('early')), () => {
-    code(120, 470, 1680, excerpt('test a_value_can', 6), { size: 28, lh: 34 });
     trace(730, [
       ['value', ['4,600', '4,800', '5,000', '–']],
       ['alert', ['–', '–', '–', 'quiet']],
       ['screen', ['4600.0', '4800.0', '5000.0', '5000.0 quiet']],
-    ], [c('early'), c('early') - 2.6, c('early') - 3.2, c('later')]);
+    ], ['early', 'second', 'third', 'later'].map(c));
   });
 });
 
@@ -136,11 +138,11 @@ scene('result', (t, c) => {
     size: 39, lh: 64, active: alarm ? 1 : 2,
     activeAlpha: rise(alarm ? c('alarm') + .3 : c('quiet')),
   });
-  code(120, 500, 1680, excerpt('test the_first_return', 6), {
+  code(120, 480, 1680, excerpt('test the_first_return', 6), {
     size: 33, lh: 38, active: 4, activeAlpha: rise(c('once')),
   });
   withAlpha(rise(c('quiet')), () => {
-    node({ ...deskNodes.alert, x: 960, y: 852 }, {
+    node({ ...deskNodes.alert, x: 960, y: 860 }, {
       value: alarm ? 'ALARM' : 'quiet', valueColor: alarm ? COL.bad : COL.ink,
       glow: flash(alarm ? c('alarm') : c('quiet')),
     });
@@ -172,11 +174,11 @@ scene('together', (t, c) => {
   heading('The desk through a session');
   if (c('early') < 0) {
     ctx.save();
-    ctx.translate(120, 130);
-    ctx.scale(.53, .53);
+    ctx.translate(387, 130);
+    ctx.scale(.6, .6);
     deskGraph({ session: true });
     ctx.restore();
-    code(1100, 165, 700, excerpt('export fn open_desk(', 7), { size: 20, lh: 43 });
+    code(120, 615, 1680, excerpt('export fn open_desk(', 7), { size: 34, lh: 40 });
     return;
   }
   code(120, 165, 1680, excerpt('test the_new_desk', 7), {
@@ -186,7 +188,7 @@ scene('together', (t, c) => {
     ['price', ['46', '48', '50', '52', '57', '–']],
     ['shares', ['100', '–', '–', '–', '–', '120']],
     ['screen', ['4600.0', '4800.0', '5000.0 quiet', '5200.0 quiet', '5700.0 ALARM', '–']],
-  ], [c('early'), c('early') - 1.8, c('third'), c('third') - 1.8, c('fifth'), c('buy')]);
+  ], ['early', 'second', 'third', 'fourth', 'fifth', 'buy'].map(c));
 });
 
 scene('next', (t, c) => {

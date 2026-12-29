@@ -36,4 +36,8 @@ Set `STILL_TIMES` to comma-separated seconds from `build/timeline.json` inside t
 
 ## Checks pending
 
-The compiler, tests, voice and pictures were not run in this turn. Verify that the released hgraph target emits the lifecycle diagnostic lines in this application and that the empty-session test runs the guarded stop successfully. The lifecycle drawing is a diagram of the hooks. It does not show a captured terminal. The trace drawings come from the expected test columns. No shared drawing helper changes are needed.
+The compiler, tests, voice and pictures were not run in this turn. Verify that the released hgraph target emits the lifecycle diagnostic lines in this application and that the empty-session test runs the guarded stop successfully. The lifecycle drawing is a diagram of the hooks. It does not show a captured terminal. The trace drawings come from the expected test columns.
+
+## Shared drawing follow-ups
+
+Extract the desk graph geometry, connections and screen box shared by episodes 2 and 3 into `videos/lib/draw.js`. Move episode 2's syntax-highlighted `codeBox` there as well so later episodes can share it. Episode 3 uses the shared plain `code` helper here.

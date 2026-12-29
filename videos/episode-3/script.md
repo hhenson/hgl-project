@@ -48,7 +48,9 @@ Seen: the screen gets a value while the alert is still empty. Show `show_early` 
 (pause 0.6)
 > [guard] Inside the block, valid alert tests whether the alert can be read. If it can, the screen puts it beside the value. Otherwise the screen shows the value on its own.
 (pause 0.6)
-> [early] In the first column, the screen shows {4,600|four thousand six hundred}. The second and third columns also show the value alone.
+> [example] This test gives the screen three values before the alert arrives.
+(pause 0.5)
+> [early] In the first column, the screen shows {4,600|four thousand six hundred}. [second] In the second it shows {4,800|four thousand eight hundred}. [third] In the third it shows {5,000|five thousand}.
 (pause 0.6)
 > [later] In this test the alert arrives on its own in the last column. The value input still holds {5,000|five thousand}. The screen wakes and puts quiet beside it.
 (pause 1.0)
@@ -87,7 +89,9 @@ Seen: the updated graph and `open_desk`. Then the full desk test, column by colu
 
 > [connect] Here is the desk with the new nodes connected. The session note takes the price. The value node takes the price and shares. The alert takes the price and the average. The screen takes the value and the alert.
 (pause 0.6)
-> [early] The first two prices fill part of the window. Both give the screen a value. [third] On the third price the alert joins it. [fifth] On the fifth, the price reaches {57|fifty-seven} and the screen shows alarm.
+> [early] The first price gives the screen a value. [second] The second price updates it, and the window now has two prices.
+(pause 0.5)
+> [third] On the third price the alert joins the value. [fourth] On the fourth, the value rises and the alert still says quiet. [fifth] On the fifth, the price reaches {57|fifty-seven} and the screen shows alarm.
 (pause 0.6)
 > [buy] The purchase is the last column. The share count moves from {100|one hundred} to {120|one hundred and twenty}, and the screen has no new line. The price has held at {57|fifty-seven} since the previous column.
 (pause 0.6)
