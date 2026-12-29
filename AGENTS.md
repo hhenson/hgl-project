@@ -5,10 +5,14 @@ Use the exact Context7 ID for the owning repository and confirm the compiler/spe
 
 - Work on the forge. GitHub is only the public mirror and the release target;
   do not open pull requests or issues there.
-- Before every push, check the branch's pull request on the forge. If it is
+- For a person or a session that pushes from a clone of its own (a worker has no
+  Git; its tool commits, pushes and opens the pull request): before every push,
+  check the branch's pull request on the forge. If it is
   merged, start a fresh branch from the forge's `main` and carry forward only
   the new changes. Never push follow-up commits to a merged pull request's
   branch.
+- How to capture a lesson, ask the owner or measure a change: the skills in
+  `.agents/skills/`.
 - Keep documents, discussions, issues, and reviews terse. Avoid extended dialogue.
 - Read [FOUNDATION.md](FOUNDATION.md); preserve its agreed/proposed/open labels.
 - Follow [agent working rules](context/agent-working-rules.md): lessons the
