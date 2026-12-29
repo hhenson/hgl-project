@@ -41,7 +41,7 @@ Seen: the replay adaptor and the test binding. A second reader follows the same 
 (pause 0.6)
 > [bind] The test binds replay. That is where we choose the supplier. In an application the choice goes in a bind there. The desk's call has the same shape in either place.
 (pause 0.6)
-> [pair] Now a second reader joins. It asks for Acme too. The test reads both prices on the same line. From the moment both are following Acme, both see [shared48] forty-eight, then [shared50] fifty, [shared52] fifty-two, and [shared57] fifty-seven. Equal keys on this instance share the stream.
+> [pair] Now a second reader joins. It asks for Acme too. In a test with two readers, the second one joins after forty-six has passed. Each cycle puts both prices on one line. From the moment both are following Acme, both see [shared48] forty-eight, then [shared50] fifty, [shared52] fifty-two, and [shared57] fifty-seven. Equal keys on this instance share the stream.
 > [keys] The key names the instrument at the boundary. A lookup for a symbol with no entry has no price to give. The declaration says what kind of value will arrive, and the table says which symbols have values.
 (pause 0.6)
 > [fixed] Another test binds fixed. This adaptor has a single entry with the price fifty-two. Look at the reader in the two tests. Both call watched with Acme. The reader reads where the binding leads, and the adaptor supplies a table without referring to that reader.
@@ -55,12 +55,12 @@ Seen: the request declaration. The marking adaptor receives the quantities. Two 
 (pause 0.6)
 > [send] Send a hundred shares, then a hundred and twenty. Each tick of the quantity sends a request. Both questions can be on their way before either answer gets back.
 (pause 0.6)
-> [serve] The adaptor reads the requests and maps the same calculation over them. For each quantity, it multiplies by fifty-two and wraps the value in ok. The reply is assigned under the corresponding request key.
+> [serve] The adaptor reads the requests and maps the same calculation over them. For each quantity, it multiplies by fifty-two and wraps the value in ok. Each request has a key of its own, and the reply goes back under that key.
 (pause 0.6)
 > [reply] At the caller, the response brings two fields together. One is the quantity that went out. The other is the outcome that came back. Here the first card pairs a hundred shares with five thousand two hundred. The next pairs a hundred and twenty with six thousand two hundred and forty.
-> [trace] The first two columns of the reply trace are empty. A question has been sent in each of those columns. The next two contain the responses. Reading the request field on the first response gives a hundred even though the input has already moved on to a hundred and twenty.
+> [trace] A request takes one cycle to reach the desk and one to come back, so the first two columns of the reply trace are empty. A question has been sent in each of those columns. The next two contain the responses. Reading the request field on the first response gives a hundred even though the input has already moved on to a hundred and twenty.
 (pause 0.6)
-> [equal] In another test, the two quantities are both a hundred. The two answers are equal, and each has its own place in the trace. A repeated quantity can be a new question.
+> [equal] In another test, both quantities are a hundred, and a small function turns each reply into text. The two answers are equal, and each has its own place in the trace. A repeated quantity can be a new question.
 (pause 1.1)
 
 ## timeout: When the answer is due
@@ -71,7 +71,7 @@ Seen: the short call and its test. The binding to the silent adaptor is highligh
 (pause 0.6)
 > [silent] The test binds a silent adaptor. It receives the request and supplies no reply. The time limit is measured from the moment the caller sent the quantity.
 (pause 0.6)
-> [error] The run supplies the timeout outcome. The reader uses the same outcome field that held the value in the successful case. This time it finds an error and prints the error's code. The assertion checks for that code.
+> [error] The run supplies the timeout outcome. The reader uses the same outcome field that held the value in the successful case. This time it finds an error, and returns the error's code. The assertion checks for that code.
 (pause 1.1)
 
 ## close: Two conversations

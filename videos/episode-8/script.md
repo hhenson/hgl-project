@@ -33,7 +33,7 @@ Seen: the elapsed schedule on one row. A second row shows the same cycles runnin
 > [schedule] Follow the test from left to right. First the engine sets the simulated clock to the first arrival. It runs that cycle, and then advances to the next arrival.
 > [jump] After the fifth second, the next thing due here is the purchase. The clock moves straight to its time. The test has no intervening cycles to run in this example.
 (pause 0.6)
-> [wall] The top row shows the time inside the program. The bottom row shows the order of the work on your machine. The spacing on the bottom is a drawing of the sequence, with no measured times.
+> [wall] The top row shows the time inside the program. The bottom row shows the order of the work on your machine. It has one dot for each of the six times at which an input arrives.
 > [cost] The machine still does the work for each arrival. It can do that work back to back. The hours inside the test pass as soon as that work is done.
 > [assertion] When the evaluation is over, the assertion compares what came out with the times and values we wrote down. A line with the right value at the wrong time would fail this assertion.
 (pause 0.8)
@@ -45,9 +45,9 @@ Seen: the original assertion gives way to the second one. The purchase moves to 
 > [move] In the second test, move just the purchase. Put it at five seconds, alongside the price of fifty-seven. The two schedules now describe a different session.
 > [combined] At five seconds the value uses fifty-seven and a hundred and twenty shares. The screen says six thousand eight hundred and forty, alarm. There is one line for that instant.
 (pause 0.6)
-> [compare] The first test required two lines at two different times. This test requires one. In both sessions the final value is the same. Checking only the last value would miss the difference.
+> [compare] From the fifth second on, the first test required two lines at two different times. This test requires one. In both sessions the final value is the same. Checking only the last value would miss the difference.
 > [record] Here the histories tell us exactly which case we are testing. We can keep both cases and repeat them whenever the desk changes.
-> When you write a case like this, start with the two input times you care about. Then write down which lines belong at those times. Here the single change to the holding history is enough to separate the cases.
+> When you write a case like this, start with the two input times you care about. Then write down the whole output you expect, with the lines at those times. Here the single change to the holding history is enough to separate the cases.
 (pause 0.8)
 
 ## sources: Run the day
@@ -68,6 +68,6 @@ Seen: the two entry points side by side. The same graph stays on screen as the l
 > [entry] The live entry point calls the same day function with run. The sources and the desk are shared. The choice of clock sits at the entry point.
 > [seconds] Now the waits take wall-clock time. In the opening seconds, the five prices arrive one second apart. The first screen publication comes with the third quote. The closing purchase is due six hours from the start.
 (pause 0.7)
-> [feed] Those live opening prices still come from our scripted source. The clock is live. The prices are the ones we wrote.
+> [feed] Those live opening prices still come from our scripted source. The clock is live.
 > [next] The desk has been one graph in one program. Next, we will split the work across services.
 (pause 2.0)

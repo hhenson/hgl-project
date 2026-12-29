@@ -116,8 +116,8 @@ scene('ask', (t, c) => {
     text('caller', 150, 582, { size: 29, color: COL.muted });
     text('marking desk', 1770, 582, { size: 29, color: COL.muted, align: 'right' });
     arrow(150, 650, 1770, 650, { p: rise(c('send')), color: COL.input });
-    text(equal ? '100 shares, 100 shares' : '100 shares, 120 shares', 960, 616,
-      { size: 32, align: 'center', color: COL.input });
+    text(equal ? '100 shares, 100 shares' : '100 shares, 120 shares', 930, 616,
+      { size: 32, align: 'right', color: COL.input });
     arrow(1770, 705, 150, 705, { p: rise(reply), color: COL.tick });
     deskScreen(120, 746, 795, [{ label: '100 shares', value: '5,200.0', color: COL.good }],
       { title: 'reply', alpha: rise(reply), rh: 64 });

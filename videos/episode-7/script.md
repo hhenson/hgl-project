@@ -11,7 +11,7 @@ Seen: the episode 2 desk at price 50. The incoming price changes to minus one wh
 (pause 0.8)
 > [bad] Then the feed sends minus one. That is a number, and it fits on the price wire. But this desk only takes prices greater than zero.
 (pause 0.7)
-> [policy] A bad quote gives us two places to act. We can look at the quote before it reaches the desk and send a refusal.
+> [policy] There are two ways to turn a bad quote away. We can look at the quote before it reaches the desk and send a refusal.
 (pause 0.6)
 > Or we can give a part of the program a rule that must hold when it runs. Watch what happens to the desk's three-price history in each case.
 (pause 0.9)
@@ -30,7 +30,7 @@ Seen: the check, then its two readers. Good prices lead to the old desk, and the
 (pause 0.6)
 > Both returns fit the same result type. The reader can use the code to group refusals even when the messages contain different prices.
 (pause 0.7)
-> [split] That result goes along a wire. One reader takes the okay value and feeds it to the desk. The other takes the error value and reads its message.
+> [split] Each reader takes the side of the result that it handles. One reader takes the okay value and feeds it to the desk. The other takes the error value and reads its message.
 (pause 0.6)
 > [reject] When the refusal arrives, only the message reader has a tick. The desk gets no new price.
 (pause 1.0)
@@ -49,7 +49,7 @@ Seen: the symbol read without a written type, then the caption with the written 
 (pause 0.7)
 > [infer] Here the name outcome has no written type. It gets the result of the read. We can ask whether it is an error. In this test the store has no symbol, so the answer is true.
 (pause 0.8)
-> [typed] We write string as the type of the name symbol. That asks for the plain string from the result, and the caption uses it directly.
+> [typed] We write str as the type of symbol. That asks for the plain string from the result, and the caption uses it directly.
 (pause 0.6)
 > [caption] Here the setup writes {ABC|A B C} under symbol before any prices arrive. Then the test sends fifty and checks the entire caption, including the space between the symbol and the price.
 (pause 0.8)
@@ -77,7 +77,7 @@ Seen: a frame surrounds the price check and the original desk. Two wires leave i
 (pause 0.8)
 > [warm] Start with forty-six, forty-eight, and fifty. The desk fills its three slots and sends the line at fifty. The screen draws what it received.
 (pause 0.7)
-> [break] At minus one, the same expectation fails. This time the failure stops at the frame. The error wire ticks with the code. The value wire is quiet. The screen can still show the line it already received.
+> [break] At minus one, the same expectation fails. This time the failure stops at the frame. The error wire ticks, and fault code reads the code from it. The value wire is quiet. The screen can still show the line it already received.
 (pause 0.9)
 > [discard] The part inside the frame ends. Its three prices go with it. The next input starts a clean instance of that part.
 (pause 1.0)
