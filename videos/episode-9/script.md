@@ -65,7 +65,7 @@ Seen: the request declaration. The marking adaptor receives the quantities. Two 
 
 ## timeout: When the answer is due
 
-Seen: the short call and its test. A request travels to the silent adaptor and an error card appears at the caller.
+Seen: the short call and its test. The binding to the silent adaptor is highlighted, then a response card shows the timeout code.
 
 > [short] A request declaration sets a default time to wait. The call can give a different one. This test uses three microseconds, so we can see the wait in a row of test columns.
 (pause 0.6)
