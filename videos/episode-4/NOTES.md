@@ -11,7 +11,9 @@
 
 The original desk and its two tests are in `hgl/desk.hgl`. The five views and their
 tests are in `hgl/remembering.hgl`. The original alert uses the three-price average.
-The twenty-price window supplies a separate reference price.
+The twenty-price window supplies a separate reference price. The shared-symbol
+graph joins its two labelled lines with a lifted `const fn`, following the desk's
+screen formatter.
 
 ## Sources
 
@@ -47,7 +49,8 @@ checkpoint restoration? The counter test covers fresh evaluations.
 
 If any HGL source changes, refresh the source excerpts using the same embedder
 as episode 2. Then make Kokoro Heart narration and inspect `build/pace.tsv` and
-`build/timeline.json`. Sample stills at the comparison, the repeated price, the
+`build/timeline.json`. Confirm the final duration is five to eight minutes and
+check the fade after each scene's final sentence. Sample stills at the comparison, the repeated price, the
 twentieth and twenty-first arrivals, and the two labels. Check how long the
 code highlights stay visible and whether the captions clear the drawings.
 Use cue times in seconds from the timeline in place of `T1,T2`.

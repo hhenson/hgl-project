@@ -75,12 +75,14 @@ fn labelled_desk(line: str) -> str {
     when { return format("{} {}", get<str>(global_state, "symbol"), line) }
 }
 
+const fn join_lines(quote: str, summary: str) -> str => format("{} | {}", quote, summary)
+
 fn shared_symbol(price: f64, shares: i64) -> str {
     inject global_state
     put(global_state, "symbol", "ABC")
     let quote = labelled_price(price)
     let summary = labelled_desk(desk(price, shares))
-    return format("{} | {}", quote, summary)
+    return join_lines(quote, summary)
 }
 
 test both_readers_use_the_run_symbol {

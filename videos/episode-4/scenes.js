@@ -1,5 +1,5 @@
 // Episode 4. Refresh FILES with ../examples/embed.py after editing hgl/.
-const FILES = {"desk.hgl": ["module desk", "", "const fn worth(price: f64, shares: i64) -> f64 => price * shares", "", "fn mean(last: rolling_window<f64, 3>) -> f64 {", "    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }", "}", "", "const fn alarm(price: f64, average: f64) -> str =>", "    if price - average > 3.0 { \"ALARM\" } else { \"quiet\" }", "", "const fn screen(value: f64, alert: str) -> str => format(\"{} {}\", value, alert)", "", "fn last_three(price: f64) -> rolling_window<f64, 3> {", "    when { return price }", "}", "", "fn average_of_3(price: f64) -> f64 => mean(last_three(price))", "", "export fn desk(price: f64, shares: i64) -> str {", "    let value = worth(price, shares)", "    let average = average_of_3(price)", "    let alert = alarm(price, average)", "    return screen(value, alert)", "}", "", "test a_gap_of_four_is_an_alarm {", "    assert alarm(52.0, 50.0) == \"quiet\"", "    assert alarm(57.0, 53.0) == \"ALARM\"", "}", "", "test the_desk_follows {", "    assert eval desk(", "        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],", "        shares: [ 100,    _,    _,    _,    _, 120],", "    ) == [_, _, \"5000.0 quiet\", \"5200.0 quiet\",", "                \"5700.0 ALARM\", \"6840.0 ALARM\"]", "}"], "remembering.hgl": ["module remembering", "", "use desk::{desk}", "", "fn on_move(price: f64, by: f64) -> f64 {", "    inject out", "    when modified(price) {", "        if !valid(out) || abs(price - out) >= by {", "            return price", "        }", "    }", "}", "", "test measured_from_the_last_price_sent {", "    assert eval on_move(", "        price: [46.0, 48.0, 50.0, 52.0, 57.0],", "        by: [4.0],", "    ) == [46.0, _, 50.0, _, 57.0]", "}", "", "fn count_prices(price: f64) -> i64 {", "    state count: i64 = 0", "    when modified(price) {", "        count += 1", "        return count", "    }", "}", "", "test counts_arrivals_including_repeats {", "    assert eval count_prices([46.0, 48.0, _, 48.0]) == [1, 2, _, 3]", "    assert eval count_prices([57.0]) == [1]", "}", "", "fn holding_line(price: f64, const shares: i64) -> str {", "    cache caption: str = format(\"holding {} shares\", shares)", "    when { return format(\"{} at {}\", caption, price) }", "}", "", "test reuses_the_caption_across_prices {", "    assert eval holding_line(price: [46.0, _, 48.0], shares: 100)", "        == [\"holding 100 shares at 46.0\", _, \"holding 100 shares at 48.0\"]", "}", "", "fn last_twenty(price: f64) -> rolling_window<f64, 20> {", "    when { return price }", "}", "", "fn oldest_of_twenty(last: rolling_window<f64, 20>) -> f64 {", "    when all_valid(last) { return last[0] }", "}", "", "fn reference_price(price: f64) -> f64 => oldest_of_twenty(last_twenty(price))", "", "test the_twenty_first_price_displaces_the_first {", "    assert eval reference_price([", "        46.0, 48.0, 50.0, 52.0, 57.0,", "        58.0, 59.0, 60.0, 61.0, 62.0,", "        63.0, 64.0, 65.0, 66.0, 67.0,", "        68.0, 69.0, 70.0, 71.0, 72.0, 73.0,", "    ]) == [", "        _, _, _, _, _,", "        _, _, _, _, _,", "        _, _, _, _, _,", "        _, _, _, _, 46.0, 48.0,", "    ]", "}", "", "fn labelled_price(price: f64) -> str {", "    inject global_state", "    when { return format(\"{} {}\", get<str>(global_state, \"symbol\"), price) }", "}", "", "fn labelled_desk(line: str) -> str {", "    inject global_state", "    when { return format(\"{} {}\", get<str>(global_state, \"symbol\"), line) }", "}", "", "fn shared_symbol(price: f64, shares: i64) -> str {", "    inject global_state", "    put(global_state, \"symbol\", \"ABC\")", "    let quote = labelled_price(price)", "    let summary = labelled_desk(desk(price, shares))", "    return format(\"{} | {}\", quote, summary)", "}", "", "test both_readers_use_the_run_symbol {", "    assert eval shared_symbol(", "        price: [46.0, 48.0, 50.0, 52.0],", "        shares: [100],", "    ) == [_, _, \"ABC 50.0 | ABC 5000.0 quiet\",", "                \"ABC 52.0 | ABC 5200.0 quiet\"]", "}"]};
+const FILES = {"desk.hgl": ["module desk", "", "const fn worth(price: f64, shares: i64) -> f64 => price * shares", "", "fn mean(last: rolling_window<f64, 3>) -> f64 {", "    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }", "}", "", "const fn alarm(price: f64, average: f64) -> str =>", "    if price - average > 3.0 { \"ALARM\" } else { \"quiet\" }", "", "const fn screen(value: f64, alert: str) -> str => format(\"{} {}\", value, alert)", "", "fn last_three(price: f64) -> rolling_window<f64, 3> {", "    when { return price }", "}", "", "fn average_of_3(price: f64) -> f64 => mean(last_three(price))", "", "export fn desk(price: f64, shares: i64) -> str {", "    let value = worth(price, shares)", "    let average = average_of_3(price)", "    let alert = alarm(price, average)", "    return screen(value, alert)", "}", "", "test a_gap_of_four_is_an_alarm {", "    assert alarm(52.0, 50.0) == \"quiet\"", "    assert alarm(57.0, 53.0) == \"ALARM\"", "}", "", "test the_desk_follows {", "    assert eval desk(", "        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],", "        shares: [ 100,    _,    _,    _,    _, 120],", "    ) == [_, _, \"5000.0 quiet\", \"5200.0 quiet\",", "                \"5700.0 ALARM\", \"6840.0 ALARM\"]", "}"], "remembering.hgl": ["module remembering", "", "use desk::{desk}", "", "fn on_move(price: f64, by: f64) -> f64 {", "    inject out", "    when modified(price) {", "        if !valid(out) || abs(price - out) >= by {", "            return price", "        }", "    }", "}", "", "test measured_from_the_last_price_sent {", "    assert eval on_move(", "        price: [46.0, 48.0, 50.0, 52.0, 57.0],", "        by: [4.0],", "    ) == [46.0, _, 50.0, _, 57.0]", "}", "", "fn count_prices(price: f64) -> i64 {", "    state count: i64 = 0", "    when modified(price) {", "        count += 1", "        return count", "    }", "}", "", "test counts_arrivals_including_repeats {", "    assert eval count_prices([46.0, 48.0, _, 48.0]) == [1, 2, _, 3]", "    assert eval count_prices([57.0]) == [1]", "}", "", "fn holding_line(price: f64, const shares: i64) -> str {", "    cache caption: str = format(\"holding {} shares\", shares)", "    when { return format(\"{} at {}\", caption, price) }", "}", "", "test reuses_the_caption_across_prices {", "    assert eval holding_line(price: [46.0, _, 48.0], shares: 100)", "        == [\"holding 100 shares at 46.0\", _, \"holding 100 shares at 48.0\"]", "}", "", "fn last_twenty(price: f64) -> rolling_window<f64, 20> {", "    when { return price }", "}", "", "fn oldest_of_twenty(last: rolling_window<f64, 20>) -> f64 {", "    when all_valid(last) { return last[0] }", "}", "", "fn reference_price(price: f64) -> f64 => oldest_of_twenty(last_twenty(price))", "", "test the_twenty_first_price_displaces_the_first {", "    assert eval reference_price([", "        46.0, 48.0, 50.0, 52.0, 57.0,", "        58.0, 59.0, 60.0, 61.0, 62.0,", "        63.0, 64.0, 65.0, 66.0, 67.0,", "        68.0, 69.0, 70.0, 71.0, 72.0, 73.0,", "    ]) == [", "        _, _, _, _, _,", "        _, _, _, _, _,", "        _, _, _, _, _,", "        _, _, _, _, 46.0, 48.0,", "    ]", "}", "", "fn labelled_price(price: f64) -> str {", "    inject global_state", "    when { return format(\"{} {}\", get<str>(global_state, \"symbol\"), price) }", "}", "", "fn labelled_desk(line: str) -> str {", "    inject global_state", "    when { return format(\"{} {}\", get<str>(global_state, \"symbol\"), line) }", "}", "", "const fn join_lines(quote: str, summary: str) -> str => format(\"{} | {}\", quote, summary)", "", "fn shared_symbol(price: f64, shares: i64) -> str {", "    inject global_state", "    put(global_state, \"symbol\", \"ABC\")", "    let quote = labelled_price(price)", "    let summary = labelled_desk(desk(price, shares))", "    return join_lines(quote, summary)", "}", "", "test both_readers_use_the_run_symbol {", "    assert eval shared_symbol(", "        price: [46.0, 48.0, 50.0, 52.0],", "        shares: [100],", "    ) == [_, _, \"ABC 50.0 | ABC 5000.0 quiet\",", "                \"ABC 52.0 | ABC 5200.0 quiet\"]", "}"]};
 const memory = FILES['remembering.hgl'];
 
 function excerpt(start, source = memory) {
@@ -66,7 +66,7 @@ scene('saved', (t, c, at) => {
   heading('Prepare the caption once');
   const p = track(t, [[-1, ''], [at('read'), '46.0'], [at('reuse'), '48.0']]);
   showCode(excerpt('fn holding_line'), c('read') >= 0 && c('restart') < 0 ? 2 : 1);
-  branch('holding_line', p.v, [{ label: 'holding', value: p.v ? '100 shares at ' + p.v : '' }],
+  branch('holding_line', p.v, [{ label: '', value: p.v ? 'holding 100 shares at ' + p.v : '' }],
     p.age, p.age, { note: c('cache') >= 0 ? 'cache: holding 100 shares' : '' });
   withAlpha(rise(c('holding')), () => text('fixed holding: 100 shares', 760, 530,
     { size: 34, align: 'center', color: COL.input }));
@@ -116,20 +116,27 @@ scene('shared', (t, c) => {
   const summary = { x: 270, y: 850, label: 'desk summary', kind: 'calc' };
   const quote = { x: 780, y: 675, label: 'labelled_price', kind: 'calc' };
   const desk = { x: 780, y: 850, label: 'labelled_desk', kind: 'calc' };
-  pulseEdge(price, quote, c('wake'));
-  pulseEdge(summary, desk, c('wake'), 0.25);
+  const wake = c('wake');
+  const screenX = 1180;
+  const screenY = 685;
+  const rowHeight = 69;
+  const screenRow = row => ({ x: screenX + NW / 2, y: screenY + 64 + (row + 0.5) * rowHeight });
+  pulseEdge(price, quote, wake);
+  pulseEdge(summary, desk, wake, 0.25);
+  pulseEdge(quote, screenRow(0), wake, 0.6);
+  pulseEdge(desk, screenRow(1), wake, 0.85);
   node(price, { value: reading ? '50.0' : '' });
   node(summary);
-  node(quote, { glow: flash(c('wake')) });
-  node(desk, { glow: flash(c('wake') - 0.25) });
+  node(quote, { glow: flash(wake - 0.55) });
+  node(desk, { glow: flash(wake - 0.8) });
   withAlpha(rise(c('put')), () => {
-    box(1180, 590, 620, 68, { stroke: COL.calc });
-    text('global state   ·   symbol = ABC', 1490, 624, { size: 32, align: 'center', color: COL.calc });
+    box(1180, 607, 620, 62, { stroke: COL.calc });
+    text('global state   ·   symbol = ABC', 1490, 638, { size: 32, align: 'center', color: COL.calc });
   });
-  deskScreen(1180, 685, 620, [
-    { label: 'price', value: reading ? 'ABC 50.0' : '' },
-    { label: 'summary', value: reading ? 'ABC 5000.0 quiet' : '' },
-  ], { size: 34, rh: 69 });
+  deskScreen(screenX, screenY, 620, [
+    { label: 'price', value: wake >= 1.15 ? 'ABC 50.0' : '' },
+    { label: 'summary', value: wake >= 1.4 ? 'ABC 5000.0 quiet' : '' },
+  ], { size: 34, rh: rowHeight });
 });
 
 const deskGraph = {
@@ -150,12 +157,12 @@ scene('next', (t, c) => {
   withAlpha(1 - end, () => {
     heading('The desk');
     for (const [from, to, options] of deskEdges) edge(deskGraph[from], deskGraph[to], options);
-    const screen = { x: 1560, y: 570 };
+    const screen = { x: 1486, y: 570 };
     edge(deskGraph.value, screen, { toDy: 40 });
     edge(deskGraph.alert, screen, { toDy: -30 });
     const shown = { price: '50.0', shares: '100', value: '5000.0', average: '48.0', alert: 'quiet' };
     for (const [id, point] of Object.entries(deskGraph)) node(point, { value: shown[id] });
-    deskScreen(1430, 450, 370, [{ label: 'price', value: 'ABC 50.0' },
+    deskScreen(1340, 450, 480, [{ label: 'price', value: 'ABC 50.0' },
       { label: 'summary', value: 'ABC 5000.0 quiet' }], { size: 25, rh: 70 });
   });
   withAlpha(end, () => text('Next: Many of everything', 960, 485,
