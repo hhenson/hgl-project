@@ -13,6 +13,7 @@ Seen: the familiar graph at 52. The price source moves left of a dividing line.
 > [split] Put the price source on one side of the desk. On the other side sit the screen and the people who use the price. The screen still needs each new price. A colleague also wants to ask what a proposed holding is worth.
 (pause 0.6)
 > [title] Those are two different conversations. One continues as prices arrive. The other begins with a question and ends with an answer. In {HGL|H G L}, the service declaration gives each conversation its shape.
+(pause 1.1)
 
 ## stream: Follow a price
 
@@ -30,6 +31,7 @@ Seen: the subscription declaration and the desk's call. The same graph follows t
 
 (pause 0.6)
 > [holding] A purchase can still change the number of shares. [purchase] In the test the holding goes from a hundred to a hundred and twenty after the last price. The screen then shows six thousand eight hundred and forty. It uses the price of fifty-seven that the subscription already supplied.
+(pause 1.1)
 
 ## bind: Choose what serves the stream
 
@@ -39,10 +41,11 @@ Seen: the replay adaptor and the test binding. A second reader follows the same 
 (pause 0.6)
 > [bind] The test binds replay. That is where we choose the supplier. In an application the choice goes in a bind there. The desk's call has the same shape in either place.
 (pause 0.6)
-> [pair] Now a second reader joins. It asks for Acme too. The test reads both prices on the same line. From the moment both are following Acme, both see forty-eight, then fifty, fifty-two, and fifty-seven. Equal keys on this instance share the stream.
+> [pair] Now a second reader joins. It asks for Acme too. The test reads both prices on the same line. From the moment both are following Acme, both see [shared48] forty-eight, then [shared50] fifty, [shared52] fifty-two, and [shared57] fifty-seven. Equal keys on this instance share the stream.
 > [keys] The key names the instrument at the boundary. A lookup for a symbol with no entry has no price to give. The declaration says what kind of value will arrive, and the table says which symbols have values.
 (pause 0.6)
 > [fixed] Another test binds fixed. This adaptor has a single entry with the price fifty-two. Look at the reader in the two tests. Both call watched with Acme. The reader reads where the binding leads, and the adaptor supplies a table without referring to that reader.
+(pause 1.1)
 
 ## ask: Ask for a valuation
 
@@ -58,6 +61,7 @@ Seen: the request declaration. The marking adaptor receives the quantities. Two 
 > [trace] The first two columns of the reply trace are empty. A question has been sent in each of those columns. The next two contain the responses. Reading the request field on the first response gives a hundred even though the input has already moved on to a hundred and twenty.
 (pause 0.6)
 > [equal] In another test, the two quantities are both a hundred. The two answers are equal, and each has its own place in the trace. A repeated quantity can be a new question.
+(pause 1.1)
 
 ## timeout: When the answer is due
 
@@ -68,7 +72,7 @@ Seen: the short call and its test. A request travels to the silent adaptor and a
 > [silent] The test binds a silent adaptor. It receives the request and supplies no reply. The time limit is measured from the moment the caller sent the quantity.
 (pause 0.6)
 > [error] The run supplies the timeout outcome. The reader uses the same outcome field that held the value in the successful case. This time it finds an error and prints the error's code. The assertion checks for that code.
-(pause 0.6)
+(pause 1.1)
 
 ## close: Two conversations
 

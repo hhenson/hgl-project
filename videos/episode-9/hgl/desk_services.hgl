@@ -10,7 +10,7 @@ fn prices() -> f64 {
     }
 }
 
-const fn quote_table(price: f64) -> dict<str, f64> => ["ACME": price]
+const fn quote_table(price: f64) -> dict<str, f64> => {"ACME": price}
 
 adaptor replay serves spot {
     spot = quote_table(prices())
