@@ -8,7 +8,7 @@ Code on screen comes from `hgl/`.
 Seen: the desk from episode 2 at price 52. Then the wiring of `desk` and the body of `last_three`.
 
 (pause 0.3)
-> [desk] A trading desk watches one price. It follows the value of its shares, keeps a running average, and shows an alert when the price moves away from that average.
+> [desk] A trading desk watches one price. It follows the value of its shares, keeps a running average, and raises an alarm when the price is more than three above that average.
 (pause 0.5)
 > [wire] Here is the function that connects the desk. Follow the price into the average. Follow the average into the alert. The return line connects the screen to the result of the desk.
 (pause 0.6)
@@ -44,7 +44,7 @@ Seen: the screen gets a value while the alert is still empty. Show `show_early` 
 
 > [wait] At the start of the day, the desk can value the holding as soon as it has both a price and a share count. The alert has to wait for three prices. We can show the value while the average is filling.
 (pause 0.6)
-> [admit] In the screen node, when valid value means the block can run as soon as the value input is ready. This header subscribes to both inputs. Only the value is required for admission.
+> [admit] In the screen node, when valid value means the block can run as soon as the value input is ready. A tick on either input wakes the node. The alert may still have no value when the block runs.
 (pause 0.6)
 > [guard] Inside the block, valid alert tests whether the alert can be read. If it can, the screen puts it beside the value. Otherwise the screen shows the value on its own.
 (pause 0.6)
@@ -76,9 +76,9 @@ Seen: `session_note` above a timeline. The timeline moves from opening through t
 (pause 0.6)
 > [before] Start runs once when the node starts. It runs before the inputs have values. Here it prints desk open.
 (pause 0.6)
-> [middle] During trading, the when block is empty. The session note has no result for the screen. The price connection gives it access to the last quote at closing.
+> [middle] The empty when block makes this function a node. It does nothing as prices arrive, and sends no result to the screen. The price connection gives it access to the last quote at closing.
 (pause 0.6)
-> [close] Stop runs as the node shuts down. It checks valid price before reading the quote. On this run it writes the closing price, {57|fifty-seven}, as a diagnostic line.
+> [close] Stop runs as the node shuts down. It checks valid price before reading the quote. If the last quote was {57|fifty-seven}, it prints closing price {57|fifty-seven}.
 (pause 0.6)
 > [empty] If the session ends before a quote arrives, the guard fails and the closing price is left out.
 (pause 1.0)

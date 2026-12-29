@@ -26,7 +26,7 @@ Seen: the struct and a quote with a numbered bid and ask. Then the adapter draws
 (pause 0.4)
 > Here they are fifty and fifty-one.
 (pause 0.8)
-> [fields] A struct gives the two fields names and types. We call this struct Quote. Both prices are numbers with a decimal point.
+> [fields] A struct gives the two fields names and types. We call this struct Quote. The bid is a number with a decimal point. The ask has a question mark, which we come to next.
 (pause 0.8)
 > [names] When we make a quote, we write the field names next to their values.
 (pause 0.4)
@@ -76,7 +76,7 @@ Seen: the book signature and two aligned input lanes. Each lane has a quote and 
 (pause 0.4)
 > The two in each type gives the size of the list.
 (pause 0.7)
-> [pair] We put the quote for A next to the holding for A. The desk holds a hundred shares of A. It holds ten shares of B.
+> [pair] The quote for A comes first in one list. The holding for A comes first in the other. The desk holds a hundred shares of A. It holds ten shares of B.
 (pause 0.4)
 > The order of the two lists is how we match each quote to its holding.
 (pause 0.8)
@@ -116,11 +116,11 @@ Seen: the input bids and output rows from the book test, with the last cycle hig
 (pause 0.8)
 > [quiet] B receives no quote in that column. The test for the second row expects an underscore there. On the desk drawing we leave B's last line visible.
 (pause 0.9)
-> [asserts] The two assertions read the two positions separately. The names on the left of the input traces say which instrument gets each quote.
+> [asserts] First row puts A and B into a list, calls the book, and reads position zero. Second row reads position one. The names on the left of the input traces say which instrument gets each quote.
 (pause 0.4)
-> Read down a column to see what arrives in one cycle. Read across a row to follow one instrument through time.
+> The four entries for A and the four entries for B are the four cycles, in order.
 (pause 0.4)
 > In the first two columns, each desk is still filling its window. The expected lines start in the third column.
 (pause 0.4)
-> At the end, the two traces show what changed and what stayed on the screen.
+> The first trace checks A's alarm. The second checks that B sent nothing.
 (pause 0.9)
