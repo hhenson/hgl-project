@@ -20,11 +20,11 @@ The quote is a separate line from the desk summary. A test excerpt follows.
 > [code] The node asks for its own result with inject out. Out is the value at the end of its output arrow.
 > [valid] On a fresh run, that output has no price yet. The validity check lets the first price through.
 > [return] A return puts the new price on the arrow. It becomes the price the node will compare with next time.
-> [silence] If the body reaches the end without writing, the output keeps its value. No tick goes down that arrow.
+> [silence] If the body reaches the end without a return, the output keeps its value. No tick goes down that arrow.
 (pause 0.9)
 > The absolute value in the condition makes the rule work in both directions. A drop of four can send a quote just as a rise of four can.
 (pause 1.2)
-> [test] In the test, the top list has all five prices. The lower list has the three quotes. The two underscores check for silence.
+> [test] In the test, the first list has all five prices. The result list has the three quotes. The two underscores check for silence.
 > [title] That is the first kind of remembering. The node can read what it put on the screen.
 (pause 2.0)
 
@@ -41,8 +41,8 @@ Seen: the price now feeds a counter as well. A repeated price advances it. A fre
 > [repeat] Then forty-eight arrives again. This is a tick carrying the same number. The count reaches three.
 > [fresh] Start a new evaluation. Its first price gives one, because that evaluation has its own counter.
 (pause 0.7)
-> [history] The stored count belongs to this instance of the node. It carries the answer from one evaluation of the node to the next, across cycles.
-> [restore] State is the node's recordable history. If a runtime restores that history from a checkpoint, the initializer leaves the restored count in place.
+> [history] The stored count belongs to this instance of the node. Within one run, it carries the count from one price to the next.
+> [restore] If a saved run is resumed, the count keeps its saved value. It does not go back to zero.
 (pause 2.0)
 
 ## saved: Prepare the caption once
@@ -51,7 +51,7 @@ Seen: a fixed holding of 100 shares. The caption appears before the first price,
 
 > [holding] Now take a view of the desk where the holding is fixed at one hundred shares. Each new price gives us a line about that holding.
 > [make] The words holding one hundred shares are the same on every line. We can do that piece of formatting once.
-> [cache] The cache declaration saves the caption in this node. Its initializer takes the fixed share count and makes the text when the node starts.
+> [cache] The cache declaration saves the caption in this node. The share count is marked const, so it is fixed before the node starts. The text can be made right then.
 (pause 0.6)
 > [read] The first price arrives. The node reads the saved text and adds the price at the end.
 > [reuse] When forty-eight arrives, the same caption is ready to use. The price is the only new part of the line.
