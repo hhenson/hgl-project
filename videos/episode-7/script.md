@@ -11,22 +11,34 @@ Seen: the episode 2 desk at price 50. The incoming price changes to minus one wh
 (pause 0.8)
 > [bad] Then the feed sends minus one. That is a number, and it fits on the price wire. But this desk only takes prices greater than zero.
 (pause 0.7)
-> [policy] A bad quote gives us two places to act. We can look at the quote before it reaches the desk and send a refusal. Or we can give a part of the program a rule that must hold when it runs. Watch what happens to the desk's three-price history in each case.
+> [policy] A bad quote gives us two places to act. We can look at the quote before it reaches the desk and send a refusal.
+(pause 0.6)
+> Or we can give a part of the program a rule that must hold when it runs. Watch what happens to the desk's three-price history in each case.
 (pause 0.9)
 
 ## refuse: A refusal on a wire
 
 Seen: the check, then its two readers. Good prices lead to the old desk, and the refusal has a row of its own.
 
-> [check] Here is the check in front of the desk. Its return type is result. The first type in the brackets is what comes back on success. Here it is a price. The second is what comes back on refusal. Here it is an error.
+> [check] Here is the check in front of the desk. Its return type is result. The first type in the brackets is what comes back on success. Here it is a price.
+(pause 0.5)
+> The second is what comes back on refusal. Here it is an error.
 (pause 0.8)
-> [ok] With a price of fifty, the return at the bottom wraps fifty in okay. At minus one, the other return wraps an error. Here every nonpositive price gets the same code. A reader interested in this kind of refusal can use that code. The desk operator can use the message to see the number that came in. The message says which price was refused.
+> [ok] With a price of fifty, the return at the bottom wraps fifty in okay.
+(pause 0.5)
+> [err] At minus one, the other return wraps an error. Every nonpositive price gets the same code. The message carries the number that came in.
+(pause 0.6)
+> Both returns fit the same result type. The reader can use the code to group refusals even when the messages contain different prices.
 (pause 0.7)
-> [split] That result goes along a wire. One reader takes the okay value and feeds it to the desk. The other takes the error value and reads its message. [reject] When the refusal arrives, only the message reader has a tick. The desk gets no new price.
+> [split] That result goes along a wire. One reader takes the okay value and feeds it to the desk. The other takes the error value and reads its message.
+(pause 0.6)
+> [reject] When the refusal arrives, only the message reader has a tick. The desk gets no new price.
 (pause 1.0)
 > [next] Now fifty-two arrives. The last three prices the desk has accepted are forty-eight, fifty, and fifty-two. Its average is fifty. The holding is worth fifty-two hundred and the alert stays quiet.
 (pause 0.8)
-> [test] This is the desk's expected trace. In the column for minus one, the desk line is silent. In the next column it already has enough history to speak. The message has its own assertion, so a silent desk and a reported refusal are both checked.
+> [test] This is the desk's expected trace. In the column for minus one, the desk line is silent. In the next column it already has enough history to speak.
+(pause 0.5)
+> The message has its own assertion, so a silent desk and a reported refusal are both checked.
 (pause 1.0)
 
 ## lookup: A read that can fail
@@ -37,9 +49,11 @@ Seen: the symbol read without a written type, then the caption with the written 
 (pause 0.7)
 > [infer] Here the name outcome has no written type. It gets the result of the read. We can ask whether it is an error. In this test the store has no symbol, so the answer is true.
 (pause 0.8)
-> [typed] Here the desk is set up with a symbol before it starts reading prices. We write string as the type of the name symbol. That asks for the plain string from the result, and the caption uses it directly. In the test the stored symbol is A B C, and the caption pairs it with fifty. Put the same price through the other test and there is no caption to compare. That assertion looks at the outcome of the read itself.
+> [typed] We write string as the type of the name symbol. That asks for the plain string from the result, and the caption uses it directly.
+(pause 0.6)
+> [caption] Here the setup writes {ABC|A B C} under symbol before any prices arrive. Then the test sends fifty and checks the entire caption, including the space between the symbol and the price.
 (pause 0.8)
-> [choice] The type written after get tells the store what we are looking for. The type written after the name tells H G L that the rest of this block needs the value itself.
+> [choice] The type written after get tells the store what we are looking for. The type written after the name tells {HGL|H G L} that the rest of this block needs the value itself.
 (pause 1.0)
 
 ## fail: A rule on a call
@@ -47,6 +61,8 @@ Seen: the symbol read without a written type, then the caption with the written 
 Seen: the expectation and the test of the uncaptured desk. The trace stops at minus one.
 
 > [expect] Now put the price rule inside the desk's price check. This time it uses expect. The line says a price has to be greater than zero. When the rule holds, the function gives the price back.
+(pause 0.6)
+> Follow the argument to the desk. The price check sits on the way in, before any price reaches the window or the holding calculation.
 (pause 0.7)
 > [raise] When minus one arrives, the call raises price not positive. This is a failure of the call. The enclosing run ends here, so the price of fifty-two in the input list never reaches the desk.
 (pause 0.9)
@@ -74,7 +90,9 @@ Seen: the window starts empty and fills again. Then the two desk traces appear t
 (pause 0.8)
 > [third] Fifty-nine makes three. The new average is fifty-six. The gap is exactly three and the rule calls for more than three, so the alert is quiet. The holding is worth fifty-nine hundred.
 (pause 0.8)
-> [compare] Look at the column for fifty-two in the two traces. With the refusal sent around the desk, it speaks there. With the desk inside capture, it waits for a new window. Where you draw the frame decides which history the failure takes with it. The window belongs to the part inside the frame. The display is outside it. Those two places remember different things. The new window fills from scratch while the display holds the line it already received.
+> [compare] Look at the column for fifty-two in the two traces. With the refusal sent around the desk, it speaks there. With the desk inside capture, it waits for a new window.
+(pause 0.6)
+> Where you draw the frame decides which history the failure takes with it. A component that needs a history across this failure would keep that history outside the frame.
 (pause 1.0)
 > [next] Next, we will give tests a clock of their own.
 (pause 2.2)

@@ -65,7 +65,7 @@ scene('open', (t, c) => {
   heading('When things go wrong');
   originalDesk();
   withAlpha(rise(c('bad')), () => {
-    node({ x: 260, y: 914, label: 'incoming price', kind: 'input' },
+    node({ x: 260, y: 850, label: 'incoming price', kind: 'input' },
       { value: '−1', valueColor: COL.bad, glow: flash(c('bad')) });
   });
 });
@@ -79,7 +79,7 @@ scene('refuse', (t, c, at) => {
     return;
   }
   if (c('split') < 0) {
-    showCode('refusals', 'const fn checked', c('ok') < 0 ? 0 : c('ok') < 3 ? 5 : 3);
+    showCode('refusals', 'const fn checked', c('ok') < 0 ? 0 : c('err') < 0 ? 5 : 3);
   } else {
     showCode('refusals', 'fn checked_desk', 2);
     showCode('refusals', 'fn refusal', 2, 382);
@@ -89,7 +89,7 @@ scene('refuse', (t, c, at) => {
   const input = { x: 260, y: 750, label: 'incoming price', kind: 'input' };
   const outcome = { x: 765, y: 750, label: 'result', kind: 'calc' };
   const desk = { x: 1220, y: 685, label: 'desk', kind: 'calc' };
-  const message = { x: 1220, y: 889, label: 'refusal', kind: 'calc' };
+  const message = { x: 1220, y: 856, label: 'refusal', kind: 'calc' };
   pulse(input, outcome, step.age);
   pulse(outcome, desk, rejected ? 99 : step.age - 0.55, { fromDy: -25 });
   pulse(outcome, message, rejected ? step.age - 0.55 : 99, { fromDy: 25 });
@@ -98,15 +98,23 @@ scene('refuse', (t, c, at) => {
   node(desk, { value: step.v === 2 ? '5200.0' : '5000.0', dim: Number(rejected),
     note: rejected ? 'no price tick' : 'quiet' });
   node(message, { dim: Number(!rejected) });
-  if (rejected) text('refused price −1.0', 1410, 889, { size: 32, color: COL.bad });
+  if (rejected) text('refused price −1.0', 1410, message.y, { size: 32, color: COL.bad });
 });
 
 scene('lookup', (t, c) => {
   heading('A read that can fail');
   const typed = c('typed') >= 0;
-  showCode('refusals', typed ? 'fn labelled_price' : 'fn symbol_read_failed', 3);
-  showCode('refusals', typed ? 'test a_written_type' : 'test an_inferred_read', 1, 550);
-  withAlpha(rise(typed ? c('typed') : c('infer')), () => {
+  const caption = c('caption') >= 0;
+  if (caption) {
+    showCode('refusals', 'fn with_symbol', 2);
+    showCode('refusals', 'test a_written_type', 1, 550);
+  } else if (typed) {
+    showCode('refusals', 'fn labelled_price', 3);
+  } else {
+    showCode('refusals', 'fn symbol_read_failed', 3);
+    showCode('refusals', 'test an_inferred_read', 1, 550);
+  }
+  withAlpha(rise(typed ? c('caption') : c('infer')), () => {
     deskScreen(540, 790, 840, [{ label: typed ? 'caption' : 'is_err',
       value: typed ? 'ABC 50.0' : 'true' }], { size: 38, rh: 76 });
   });
@@ -118,8 +126,8 @@ scene('fail', (t, c) => {
   showCode('restart', 'fn price_desk', null, 348);
   showCode('restart', 'test a_failed_expect', c('assert') >= 0 ? 1 : null, 464);
   if (c('raise') >= 0) {
-    trace(766, [['desk line', capturedLines]], 3);
-    text('price.not_positive', 1020, 975, { size: 30, align: 'center', color: COL.bad });
+    trace(733, [['desk line', capturedLines]], 3);
+    text('price.not_positive', 1020, 927, { size: 30, align: 'center', color: COL.bad });
   }
 });
 
