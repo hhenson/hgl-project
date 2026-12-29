@@ -116,6 +116,12 @@ by a change to the lines there that name the rule.
   only when `main`'s changes since the merge base touch no file the pull
   request changed (documentation excepted). A conflict-free merge can still
   change what a reviewed edit means; it needs a merge-only review.
+  In hgl-ai, ROLE-11 in `docs/roles.md` governs carry. Only the gate tool
+  exempts documentation overlap. If `main` and the pull request edit different
+  sections of the same Markdown file and the patch changes, ordinary carry
+  fails even if the gate accepts the receipt. The controller needs a merge-only
+  review unless another ROLE-11 provision applies. See ROLE-11 for same-patch
+  carry and generated files.
 - **WRK-23.** Review starts at a pull request's first push, alongside its builds, not
   after them (owner, 2026-12-20). The land still needs both the clean review
   and the passing builds at the same head. A fix for a build failure gets a
