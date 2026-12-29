@@ -67,12 +67,18 @@ test the_twenty_first_price_displaces_the_first {
 
 fn labelled_price(price: f64) -> str {
     inject global_state
-    when { return format("{} {}", get<str>(global_state, "symbol"), price) }
+    when {
+        let symbol: str = get<str>(global_state, "symbol")
+        return format("{} {}", symbol, price)
+    }
 }
 
 fn labelled_desk(line: str) -> str {
     inject global_state
-    when { return format("{} {}", get<str>(global_state, "symbol"), line) }
+    when {
+        let symbol: str = get<str>(global_state, "symbol")
+        return format("{} {}", symbol, line)
+    }
 }
 
 const fn join_lines(quote: str, summary: str) -> str => format("{} | {}", quote, summary)
