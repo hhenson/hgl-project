@@ -1,0 +1,16 @@
+module session
+
+use desk::{desk}
+
+fn prices() -> f64 {
+    for price in [46.0, 48.0, 50.0, 52.0, 57.0] {
+        yield 1s: price
+    }
+}
+
+fn holding() -> i64 {
+    yield 1s: 100
+    yield 21599s: 120
+}
+
+export fn day() -> str => desk(prices(), holding())
