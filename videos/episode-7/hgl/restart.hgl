@@ -1,0 +1,39 @@
+module restart
+
+use desk::{desk}
+
+errors {
+    "price.not_positive",
+}
+
+const fn sane(given: f64) -> f64
+    expect given > 0.0 raises "price.not_positive"
+=> given
+
+fn price_desk(given: f64) -> str => desk(sane(given), 100)
+
+fn protected_desk(given: f64) -> str {
+    let seen = capture(price_desk, given)
+    return seen.value
+}
+
+fn fault_code(given: f64) -> str {
+    let seen = capture(price_desk, given)
+    return seen.error.code
+}
+
+test a_failed_expect_ends_the_uncaptured_run {
+    assert raises("price.not_positive") {
+        eval price_desk([46.0, 48.0, 50.0, -1.0, 52.0])
+    }
+}
+
+test the_captured_desk_needs_three_fresh_prices {
+    assert eval protected_desk([46.0, 48.0, 50.0, -1.0, 52.0, 57.0, 59.0])
+        == [_, _, "5000.0 quiet", _, _, _, "5900.0 quiet"]
+}
+
+test the_failure_appears_on_the_error_output {
+    assert eval fault_code([46.0, 48.0, 50.0, -1.0, 52.0, 57.0, 59.0])
+        == [_, _, _, "price.not_positive", _, _, _]
+}
