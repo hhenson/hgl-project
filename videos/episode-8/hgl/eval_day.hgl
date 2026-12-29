@@ -1,0 +1,5 @@
+application eval_day
+
+use session::{day}
+
+eval day()

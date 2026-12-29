@@ -88,8 +88,8 @@ scene('refuse', (t, c, at) => {
   const rejected = step.v === 1;
   const input = { x: 260, y: 750, label: 'incoming price', kind: 'input' };
   const outcome = { x: 765, y: 750, label: 'result', kind: 'calc' };
-  const desk = { x: 1220, y: 685, label: 'desk', kind: 'calc' };
-  const message = { x: 1220, y: 856, label: 'refusal', kind: 'calc' };
+  const desk = { x: 1220, y: 670, label: 'desk', kind: 'calc' };
+  const message = { x: 1220, y: 875, label: 'refusal', kind: 'calc' };
   pulse(input, outcome, step.age);
   pulse(outcome, desk, rejected ? 99 : step.age - 0.55, { fromDy: -25 });
   pulse(outcome, message, rejected ? step.age - 0.55 : 99, { fromDy: 25 });
@@ -104,7 +104,7 @@ scene('refuse', (t, c, at) => {
 scene('lookup', (t, c) => {
   heading('A read that can fail');
   const typed = c('typed') >= 0;
-  const caption = c('caption') >= 0;
+  const caption = c('caption') >= 0 && c('choice') < 0;
   if (caption) {
     showCode('refusals', 'fn with_symbol', 2);
     showCode('refusals', 'test a_written_type', 1, 550);
@@ -114,7 +114,8 @@ scene('lookup', (t, c) => {
     showCode('refusals', 'fn symbol_read_failed', 3);
     showCode('refusals', 'test an_inferred_read', 1, 550);
   }
-  withAlpha(rise(typed ? c('caption') : c('infer')), () => {
+  const resultAlpha = typed ? Number(caption) * rise(c('caption')) : rise(c('infer'));
+  withAlpha(resultAlpha, () => {
     deskScreen(540, 790, 840, [{ label: typed ? 'caption' : 'is_err',
       value: typed ? 'ABC 50.0' : 'true' }], { size: 38, rh: 76 });
   });
