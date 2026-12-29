@@ -91,7 +91,7 @@ scene('wiring', (t, c) => {
 scene('wake', (t, c) => {
   heading('Which input wakes the node?');
   code(120, 165, 940, excerpt('fn value_on_price(', 5), {
-    size: 30, lh: 42, active: 1, activeAlpha: rise(c('selector')),
+    size: 27, lh: 42, active: 1, activeAlpha: rise(c('selector')),
   });
   const price = { ...deskNodes.price, x: 1260, y: 220 };
   const shares = { ...deskNodes.shares, x: 1260, y: 370 };
@@ -135,7 +135,7 @@ scene('result', (t, c) => {
   heading('One result in a cycle');
   const alarm = c('alarm') >= 0;
   code(120, 175, 1680, excerpt('fn desk_alert(', 4), {
-    size: 39, lh: 64, active: alarm ? 1 : 2,
+    size: 39, lh: 54, active: alarm ? 1 : 2,
     activeAlpha: rise(alarm ? c('alarm') + .3 : c('quiet')),
   });
   code(120, 480, 1680, excerpt('test the_first_return', 6), {
