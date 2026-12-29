@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+build/
+voices/
+voices-compare*
+*.mp4
+*.srt
