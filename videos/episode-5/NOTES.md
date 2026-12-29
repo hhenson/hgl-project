@@ -16,7 +16,8 @@ The example uses the bid to value the holding and makes the ask nullable. A and 
 - The compiler tag [2026.12.18 pairs the spec and core](https://github.com/hhenson/hgl-compiler/tree/2026.12.18/spec). [TYPE-7, TYPE-14 and the field wiring examples](https://github.com/hhenson/hgl_spec/blob/ab30b0242caa8d162f4d97362c681b6f644bbf9d/spec/language/types-and-values.md) cover struct construction, projection and nullable fields. [The release's quote example](https://github.com/hhenson/hgl-compiler/blob/2026.12.18/docs/releases/2026.12.12/quotes.hgl) shows quote constructors in eval traces.
 - [MAP-1, MAP-6 and MAP-7](https://github.com/hhenson/hgl_core/blob/7dbfd453c5185500942cb53f2e25490e47cbd3dc/spec/mapping.md) specify fixed-size positional mapping. [Core's positional example](https://github.com/hhenson/hgl_core/blob/7dbfd453c5185500942cb53f2e25490e47cbd3dc/tests/core_conformance/positional_mapping.hgl) shows two lists of equal fixed size.
 - Does the 2026.12.18 hgraph target emit the combination of fixed lists of structural quotes, nullable ask projection and stateful callbacks as written? Check the named executable tests, especially the silent B position on A's fourth tick.
-- Check the legibility of the two reduced-size graphs and the time each assertion stays on screen after voice synthesis. The shared drawing library has the pieces used here.
+- Check the legibility of the two reduced-size graphs and the time each assertion stays on screen after voice synthesis.
+- The shared drawing library lacks a desk graph helper and the syntax colouring and overflow checks provided by episode 2's local code box. Episode 5 draws its own desk graph and sizes excerpts with the shared plain code panel.
 
 ## Operator commands
 

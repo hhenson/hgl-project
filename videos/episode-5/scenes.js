@@ -14,7 +14,6 @@ function graph(x, y, scale, values = {}, glow = 0) {
     avg: { x: 690, y: 460, label: 'average of 3', kind: 'calc' },
     val: { x: 690, y: 690, label: 'value', kind: 'calc' },
     alert: { x: 1130, y: 275, label: 'alert', kind: 'calc' },
-    screen: { x: 1580, y: 500, label: 'screen', kind: 'calc' },
   };
   ctx.save();
   ctx.translate(x, y);
@@ -50,11 +49,18 @@ scene('quote', (t, c) => {
     deskScreen(1030, 210, 770, [
       { label: 'bid', value: '50.0' }, { label: 'ask', value: '51.0' },
     ], { title: 'quote', alpha: rise(c('sides')) });
-    withAlpha(rise(c('names')), () => code(120, 610, 1680, excerpt('    let both =', 1), { size: 43 }));
+    withAlpha(rise(c('names')), () => code(120, 560, 1680, excerpt('    let both =', 1), { size: 43 }));
+    withAlpha(rise(c('field')), () => {
+      code(120, 700, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1 });
+    });
   });
   withAlpha(adapter, () => {
     code(120, 160, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1, activeAlpha: rise(c('same')) });
-    graph(190, 190, .83, a, flash(c('same')));
+    graph(300, 205, .76, a, flash(c('same')));
+    withAlpha(rise(c('same')), () => {
+      deskScreen(120, 395, 200, [{ label: 'bid', value: '50.0' }], { title: 'quote', size: 27, rh: 68 });
+      arrow(320, 463, 391, 463, { color: COL.tick });
+    });
   });
 });
 
@@ -69,16 +75,17 @@ scene('missing', (t, c) => {
     ], { title: 'quote' });
   });
   withAlpha(trace * (1 - desk), () => {
-    code(120, 160, 1680, excerpt('test the_ask_is_withdrawn', 5), { size: 33, lh: 57 });
+    code(120, 160, 1680, excerpt('fn has_ask', 1), { size: 36, lh: 45 });
+    code(120, 270, 1680, excerpt('test the_ask_is_withdrawn', 5), { size: 33, lh: 57 });
     const cards = [
       { label: 'ask 51.0', value: 'true' },
       { label: 'ask null', value: 'false' },
       { label: 'no new quote', value: '_' },
       { label: 'ask 51.0', value: 'true' },
     ];
-    const reveal = [c('trace'), c('trace') - 6, c('gap'), c('gap') - 6];
+    const reveal = [c('trace'), c('withdrawn'), c('gap'), c('returns')];
     cards.forEach((row, i) => {
-      deskScreen(120 + 425 * i, 600, 405, [row], { title: 'cycle ' + (i + 1), size: 35, alpha: rise(reveal[i]) });
+      deskScreen(120 + 425 * i, 630, 405, [row], { title: 'cycle ' + (i + 1), size: 35, alpha: rise(reveal[i]) });
     });
   });
   withAlpha(desk, () => {
@@ -89,7 +96,7 @@ scene('missing', (t, c) => {
 
 scene('collection', (t, c) => {
   heading('Two positions');
-  withAlpha(rise(c('lists')), () => code(120, 160, 1680, excerpt('fn book', 1), { size: 37 }));
+  withAlpha(rise(c('lists')), () => code(120, 160, 1680, excerpt('fn book', 1), { size: 33 }));
   const lanes = [
     { name: 'A', quote: '50.0 / null', shares: '100', result: '5000.0 quiet' },
     { name: 'B', quote: '84.0 / 85.0', shares: '10', result: '840.0 quiet' },
@@ -105,16 +112,24 @@ scene('collection', (t, c) => {
 
 scene('mapping', (t, c) => {
   heading('One desk per position');
-  code(120, 150, 1680, excerpt('fn book', 2), { size: 37, active: 1, activeAlpha: rise(c('map')) });
+  code(120, 150, 1680, excerpt('fn book', 2), { size: 33, lh: 52, active: 1, activeAlpha: rise(c('map')) });
+  const result = rise(c('result'));
   for (const [i, value] of [a, b].entries()) {
     const cue = c(i === 0 ? 'first' : 'second');
-    const y = 315 + i * 309;
+    const y = 330 + i * 302;
     withAlpha(rise(cue), () => {
-      box(120, y, 1680, 295, { stroke: COL.line });
-      text(i === 0 ? 'A' : 'B', 170, y + 148, { size: 62, color: COL.input });
-      graph(260, y - 104, .52, { ...value, screen: c('result') >= 0 ? value.screen : '' }, flash(cue));
+      box(120, y, 970, 284);
+      text(i === 0 ? 'A' : 'B', 160, y + 142, { size: 56, color: COL.input });
+      graph(230, y - 78, .47, value, flash(cue));
+      withAlpha(result, () => {
+        arrow(1058, y + 157, 1250, 618 + i * 104, { color: COL.tick });
+      });
     });
   }
+  deskScreen(1250, 502, 550, [
+    { label: 'A', value: a.screen },
+    { label: 'B', value: b.screen },
+  ], { title: 'result list', alpha: result });
 });
 
 scene('check', (t, c) => {
@@ -124,7 +139,7 @@ scene('check', (t, c) => {
     const bids = [['46', '48', '50', '57'], ['80', '82', '84', '_']];
     bids[0].forEach((_, i) => {
       const x = 310 + i * 370;
-      const age = i === 3 ? c('new') : i === 2 ? c('third') : c('warm') - i * 2;
+      const age = i === 3 ? c('new') : c('warm');
       withAlpha(rise(age), () => {
         box(x, 210, 340, 260, { glow: flash(age) });
         text('cycle ' + (i + 1), x + 170, 252, { size: 34, color: COL.muted, align: 'center' });
@@ -140,6 +155,8 @@ scene('check', (t, c) => {
     ], { alpha: rise(c('third')) });
   });
   withAlpha(assertions, () => {
-    code(120, 170, 1680, excerpt('    assert eval first_row', 6), { size: 41, lh: 80 });
+    code(120, 160, 1680, excerpt('fn first_row', 2), { size: 32, lh: 46 });
+    code(120, 320, 800, excerpt('test the_book_keeps', 8), { size: 26, lh: 50 });
+    code(945, 320, 855, excerpt('    assert eval first_row', 6), { size: 26, lh: 62 });
   });
 });
