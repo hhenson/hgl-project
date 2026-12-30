@@ -12,7 +12,7 @@
 
 **Pace.** The speaking speed of the first version of episode 1 (about 4.9 syllables a second; the build sets it for any voice), which gives 165 to 180 words a minute with pauses. A longer pause after each new idea and before each scene, a short one between sentences, none inside a phrase. A long sentence becomes two, each with its own breath. No line runs clearly faster than the rest: the build prints the speed of every spoken line, names those more than 8% above the middle one, and slows them. Look at that list before every video; a line that stands out is usually too long, so split it.
 
-**Pronunciation.** `eval` is spoken "ee-val". Write `{eval|ee-val}` in every spoken line; the captions show `eval`.
+**Pronunciation.** `eval` is spoken "ee-val". Write `{eval|ee-val}` in every spoken line; the captions show `eval`. A keyword said on its own, as a name and not as a word of the sentence, is stressed: `{when|*when*}`. Without the stars Kokoro says `when` in about 140 ms, with them in about 225 ms.
 
 Theme that runs through all: a small trading desk that grows. It starts with one price on a screen and ends with a desk that prices options from shares, split over services. Every episode adds one thing to the same program. The finance is only ever a price that changes and the things that depend on it.
 

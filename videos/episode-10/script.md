@@ -35,20 +35,20 @@ Seen: two instruments in the list. A second screen opens in the third cycle and 
 
 ## publish: What every trader tells
 
-Seen: two traders send a number each. The adaptor has both, each under a key.
+Seen: two traders send an instrument and a quantity each. The adaptor has both, each under a key.
 
-> [tell] Now the other direction. Each trader reports the shares bought so far, and waits for nothing. [declp] So the declaration has an argument and no result.
+> [tell] Now the other direction. Each trader reports a position, the instrument and the quantity held, and waits for nothing. [declp] So the declaration has an argument and no result.
 (pause 0.4)
-> [keys] The engine gives each trader a key. The adaptor reads the numbers under those keys, as bought dot shares.
-> [apart] Both traders send one hundred. The numbers are equal, and they stay apart, because the keys differ. The total is two hundred.
+> [keys] The engine gives each trader a key. The adaptor reads the positions under those keys, as holding dot position.
+> [apart] Both traders hold one hundred ACME. The positions are equal, and they stay apart, because the keys differ. The desk holds two hundred ACME.
 (pause 1.0)
 
 ## pair: Both in one adaptor
 
-Seen: the adaptor adds up what the traders report and serves the total as a feed. Then the test, column by column.
+Seen: the adaptor adds up the positions for each instrument and serves the totals as a feed. Then the test, column by column.
 
-> [sum] An adaptor can serve several services. This one adds up what the traders report, [total] and gives the total back as a feed.
-> [start] Before anyone trades, the total is zero. [one] The first trader reports a hundred. [two] The second adds twenty. [three] Then the first has a hundred and fifty, which replaces the hundred. The total is one hundred and seventy.
+> [sum] An adaptor can serve several services. This one adds up the positions for each instrument, [total] and gives the totals back as a feed.
+> [start] Before anyone reports, there are no totals. [one] The first trader reports one hundred ACME. [two] The second reports twenty BOLT. [three] Then the first reports one hundred and fifty ACME, which replaces the hundred.
 (pause 1.0)
 
 ## four: The four patterns

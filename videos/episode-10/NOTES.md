@@ -5,8 +5,8 @@
 | open | A subscription goes both ways. Without the question it is a feed, and without the answer a publish. |
 | feed | Reference data: the instrument list with the lot sizes, and the open accounts. One adaptor serves both. |
 | late | A screen that opens later has the whole list in the same cycle. After that only what is new travels. |
-| publish | Two traders report their shares. The adaptor reads them under a key for each trader, so equal numbers stay apart. |
-| pair | One adaptor reads the publish and serves the total as a feed. The test, column by column. |
+| publish | Two traders report a position each, instrument and quantity. The adaptor reads them under a key for each trader. |
+| pair | One adaptor reads the publish and serves the totals per instrument as a feed. The test, column by column. |
 | four | The four patterns: who speaks first, and who gets an answer. |
 
 ## Sources
