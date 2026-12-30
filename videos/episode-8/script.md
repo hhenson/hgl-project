@@ -19,7 +19,7 @@ Seen: the timed test, with successive highlights on the prices, the shares and t
 > [test] This is the test for the first version. The expression after {eval|ee-val} names the desk and gives it the two input histories. Each entry has a time before its value.
 > [first] At one second there are two entries, one on each input. Forty-six is the first price. One hundred is the first holding. The two times put those arrivals in the same engine cycle.
 (pause 0.7)
-> [shares] The next four prices each have a second of their own. The holding has just one more entry. Twenty-one thousand six hundred seconds is six hours from the start. That is when the new holding arrives.
+> [shares] The next four prices each have a second of their own. The holding has just one more entry. It arrives six hours from the start.
 > [expected] The right side reads the same way: a time, then the line that the desk has to send at that time.
 > [only] That list is the whole expected output trace. There is no entry at one or two seconds. There is also no entry between the last quote and the purchase. An extra publication in either gap would change the trace.
 (pause 0.8)
@@ -48,11 +48,11 @@ Seen: the original assertion gives way to the second one. The purchase moves to 
 
 ## sources: Run the day
 
-Seen: the shared source functions and the simulated entry point. The elapsed schedule reappears with a visible six-hour mark.
+Seen: the shared source functions and the simulated entry point. The elapsed schedule reappears with a mark at six hours and one second.
 
 > [source] To run the day as an application, the same desk gets two sources, one for the prices and one for the holding.
 > [waits] In a source, each yield waits for the duration written beside it, then sends its value. Five waits of one second put the prices at seconds one through five.
-> [relative] The holding starts after one second. Its second wait is twenty-one thousand five hundred and ninety-nine seconds. Add those two waits to get the time of the purchase. In the test we wrote that time from the start. Here we wrote the wait from the previous yield.
+> [relative] The holding starts after one second. Its second wait is six hours, so the purchase comes at six hours and one second. In the test we wrote a time from the start. Here we wrote the wait from the previous yield.
 (pause 0.7)
 > [sim] The application ends with {eval|ee-val} day. This selects simulated time for the whole application. The two sources follow the simulated clock, and the desk runs through the session without waiting for the wall clock to reach the close.
 (pause 0.8)
@@ -62,7 +62,7 @@ Seen: the shared source functions and the simulated entry point. The elapsed sch
 Seen: the two entry points side by side. The same graph stays on screen as the live clock advances through the opening seconds.
 
 > [entry] The live entry point calls the same day function with run. The sources and the desk are shared. The choice of clock sits at the entry point.
-> [seconds] Now the waits take wall-clock time. In the opening seconds, the five prices arrive one second apart. The first screen publication comes with the third quote. The closing purchase is due six hours from the start.
+> [seconds] Now the waits take wall-clock time. In the opening seconds, the five prices arrive one second apart. The first screen publication comes with the third quote. The purchase is due six hours after the first of them.
 (pause 0.7)
 > [feed] Those live opening prices still come from our scripted source. The clock is live.
 > [next] The desk has been one graph in one program. Next, we will split the work across services.

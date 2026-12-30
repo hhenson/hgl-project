@@ -1,0 +1,15 @@
+module desk
+
+fn position_value(price: f64, qty: f64) -> f64 => price * qty
+
+fn over_limit(value: f64, const limit: f64) -> bool => value > limit
+
+fn alarm(price: f64, qty: f64, const limit: f64) -> bool =>
+    over_limit(position_value(price, qty), limit)
+
+test alarm_rings {
+    assert eval alarm{limit: 5000.0}(
+        price: [12.0, 13.0],
+        qty: [400.0, _],
+    ) == [false, true]
+}

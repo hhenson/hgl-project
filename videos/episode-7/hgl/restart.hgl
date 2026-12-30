@@ -10,6 +10,10 @@ const fn sane(given: f64) -> f64
     expect given > 0.0 raises "price.not_positive"
 => given
 
+const fn tried(given: f64) -> result<f64, error>
+    expect given > 0.0 raises "price.not_positive"
+=> ok(given)
+
 fn price_desk(given: f64) -> str => desk(sane(given), 100)
 
 fn protected_desk(given: f64) -> str {
@@ -36,4 +40,13 @@ test the_captured_desk_needs_three_fresh_prices {
 test the_failure_appears_on_the_error_output {
     assert eval fault_code([46.0, 48.0, 50.0, -1.0, 52.0, 57.0, 59.0])
         == [_, _, _, "price.not_positive", _, _, _]
+}
+
+fn good(given: f64) -> f64 => ok_value(tried(given))
+
+fn refused(given: f64) -> str => err_value(tried(given)).code
+
+test a_result_carries_the_failed_rule {
+    assert eval good([50.0, -1.0, 52.0]) == [50.0, _, 52.0]
+    assert eval refused([50.0, -1.0, 52.0]) == [_, "price.not_positive", _]
 }
