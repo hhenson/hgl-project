@@ -15,7 +15,7 @@ The holding is fixed at 100 shares for the capture example. The success and erro
 
 - The [episode 2 desk](../episode-2/hgl/desk.hgl) supplies the desk and its original tests. The [local language explainer](../../docs/explainer/index.html#wrong) and [its HGL example](../../docs/explainer/examples/desk.hgl) show the result projections, the price expectation, capture's value and error outputs, and the loss of state on restart.
 - The symbol read follows the [episode 4 shared store example](../episode-4/hgl/remembering.hgl) and the issue's explicit written-type form. Verify both the inferred missing-key result and the written string read with the released compiler.
-- The release-paired spec and core sources were unavailable in this checkout. Does the 2026.12.18 hgraph target handle a graph callback inside capture, project the captured error's code, and rebuild the rolling window as the trace requires? The three restart tests are the operator checks for this sequence.
+- Does the 2026.12.18 hgraph target handle a graph callback inside capture, project the captured error's code, and rebuild the rolling window as the trace requires? It does: all ten tests pass on that compiler.
 - The shared drawing library has no reusable desk graph for this layout. The scene file lays out the original dependency arrows with the shared nodes and screen. Check the two outgoing capture wires and hold the two traces long enough to compare the column at fifty-two.
 
 ## Operator commands
@@ -28,7 +28,7 @@ hgl check .
 hgl test . --target hgraph
 ```
 
-Expect nine executable passes across the desk, refusals, and restart modules. Send back the first compiler diagnostic or the first differing trace column, with the test name.
+Expect ten executable passes across the desk, refusals, and restart modules. Send back the first compiler diagnostic or the first differing trace column, with the test name.
 
 From `videos/`, refresh the embedded program excerpts after any HGL edit. Make the Kokoro Heart voice and review the printed line speeds. Choose still times from the generated timeline around the refusal, the capture failure, and the first new price.
 

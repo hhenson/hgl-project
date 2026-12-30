@@ -22,7 +22,7 @@ Seen: the check, then its two readers. Good prices lead to the old desk, and the
 (pause 0.5)
 > The second is what comes back on refusal. Here it is an error.
 (pause 0.8)
-> [ok] With a price of fifty, the return at the bottom wraps fifty in okay.
+> [ok] With a price of fifty, the return at the bottom wraps fifty in {ok|**okay**}.
 (pause 0.5)
 > [err] At minus one, the other return wraps an error. Every nonpositive price gets the same code. The message carries the number that came in.
 (pause 0.6)
@@ -45,37 +45,41 @@ Seen: the symbol read without a written type, then the caption with the written 
 
 > [store] A result also comes back from a read that can fail. The desk keeps the symbol for its captions in global state. It asks for a string under the key symbol.
 (pause 0.7)
-> [infer] Here the name outcome has no written type. It gets the result of the read. We can ask whether it is an error. In this test the store has no symbol, so the answer is true.
+> [infer] Here the name {outcome|**outcome**} has no written type. It gets the result of the read. We can ask whether it is an error. In this test the store has no symbol, so the answer is true.
 (pause 0.8)
 > [typed] We write str as the type of symbol. That asks for the plain string from the result, and the caption uses it directly.
 (pause 0.6)
 > [caption] Here the setup writes {ABC|A B C} under symbol before any prices arrive. Then the test sends fifty and checks the entire caption, including the space between the symbol and the price.
 (pause 0.8)
-> [choice] The type written after get tells the store what we are looking for. The type written after the name tells {HGL|H G L} that the rest of this block needs the value itself.
+> [choice] The type written after {get|**get**} tells the store what we are looking for. The type written after the name tells {HGL|H G L} that the rest of this block needs the value itself.
 (pause 1.0)
 
 ## fail: A rule on a call
 
-Seen: the expectation and the test of the uncaptured desk. The trace stops at minus one.
+Seen: the expectation and the test of the uncaptured desk. The trace stops at minus one. Then the same line in a function that returns a result, and a trace that goes on.
 
-> [expect] Now put the price rule inside the desk's price check. This time it uses expect. The line says a price has to be greater than zero. When the rule holds, the function gives the price back.
+> [expect] Now put the price rule inside the desk's price check. This time it uses {expect|**expect**}. The line says a price has to be greater than zero. When the rule holds, the function gives the price back.
 (pause 0.6)
 > The check sits in front of the window, so no bad price gets in.
 (pause 0.7)
 > [raise] When minus one arrives, the call raises price not positive. This is a failure of the call. The enclosing run ends here, so the price of fifty-two in the input list never reaches the desk.
 (pause 0.9)
 > [assert] The test asks for that specific failure. An ordinary equality assertion on the desk's output would only describe a trace. This assertion describes how the run ends.
+(pause 0.9)
+> [same] Now let the function return a result, and keep the line with {expect|**expect**} as it is. [inside] The error goes into that result, and the program runs on. Fifty-two still arrives.
+(pause 0.6)
+> [decides] The return type decides. A result carries the error. Any other type has no place for it, so the call fails.
 (pause 1.0)
 
 ## capture: Where the failure stops
 
 Seen: a frame surrounds the price check and the original desk. Two wires leave it. The price of minus one reaches the frame, the error wire ticks, and the desk inside disappears.
 
-> [frame] Put capture around the price check and the desk that uses it. Here price desk names the part to run. Given is the price coming in. The screen line comes out on value. A failure comes out on error.
+> [frame] Put {capture|**capture**} around the price check and the desk that uses it. Here {price_desk|**price desk**} is the part to run. {given|**Given**} is the price coming in. The screen line comes out on {value|**value**}. A failure comes out on {error|**error**}.
 (pause 0.8)
 > [warm] Three good prices fill the window, and the desk sends its line.
 (pause 0.7)
-> [break] At minus one, the same expectation fails. This time the failure stops at the frame. The error wire ticks, and fault code reads the code from it. The value wire is quiet. The screen can still show the line it already received.
+> [break] At minus one, the same expectation fails. This time the failure stops at the frame. The error wire ticks, and {fault_code|**fault code**} reads the code from it. The value wire is quiet. The screen can still show the line it already received.
 (pause 0.9)
 > [discard] The part inside the frame ends. Its three prices go with it. The next input starts a clean instance of that part.
 (pause 1.0)
@@ -88,7 +92,7 @@ Seen: the window starts empty and fills again. Then the two desk traces appear t
 (pause 0.8)
 > [third] Fifty-nine makes three, and the desk speaks again.
 (pause 0.8)
-> [compare] Look at the column for fifty-two in the two traces. With the refusal sent around the desk, it speaks there. With the desk inside capture, it waits for a new window.
+> [compare] Look at the column for fifty-two in the two traces. With the refusal sent around the desk, it speaks there. With the desk inside {capture|**capture**}, it waits for a new window.
 (pause 0.6)
 > Where you draw the frame decides which history the failure takes with it. A component that needs a history across this failure would keep that history outside the frame.
 (pause 1.0)
