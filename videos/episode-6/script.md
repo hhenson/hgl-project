@@ -7,22 +7,20 @@ The scene and cue marks follow episode 2. Displayed code comes from `hgl/desk.hg
 Seen: the episode 2 desk at price 57. Follow the average to the alert, then show the alarm function.
 
 (pause 0.3)
-> [desk] A trading desk watches a price. The price feeds the value of a holding and the average on the desk. The screen shows the value with an alert.
+> [desk] The desk already makes a choice. [alarm] Its if picks a word, alarm [quiet] or quiet, from two numbers.
 (pause 0.5)
-> [alarm] Here is the choice the desk already makes. At fifty-seven, the average is fifty-three. The gap is four. The alert says alarm.
+> Now the choice is a bigger one: which part of the desk runs at all.
 (pause 0.5)
-> [quiet] When the gap is two, the alert says quiet. The same function makes both decisions. Its if chooses a piece of text from the numbers in this call.
 (pause 0.7)
-> Today the desk gets a panel for the instrument in view. The trader can open it or close it. The trader can also choose whether to view a share or a bond.
+> The desk gets a panel. The trader can open it or close it, and can view a share or a bond.
 (pause 0.5)
-> One reading on that panel is the highest price. When should the desk start counting towards a new high?
 (pause 1.0)
 
 ## gate: Open the quote panel
 
 Seen: the condition above the quote wire. Five test columns arrive at the cue marks.
 
-> [code] Start with a panel that shows the current price. The word open names a condition that can change over time. It has a wire of its own.
+> [code] Start with a panel that shows the current price. Open is a condition that changes over time, with a wire of its own.
 (pause 0.5)
 > The if here belongs to the graph. When open is true, the branch connects the price to the panel. With open false and no else, the panel has no value.
 (pause 0.6)
@@ -34,7 +32,7 @@ Seen: the condition above the quote wire. Five test columns arrive at the cue ma
 (pause 0.4)
 > [close] Now the trader closes it as fifty-one arrives. The price is still available upstream. The panel goes blank.
 (pause 0.4)
-> [reopen] Open it again and fifty-one is there. Read down the last column. There is an arrival on open and a publication at the panel. Between them, the price input has an underscore. The panel shows fifty-one, a price that arrived while it was closed.
+> [reopen] Open it again and fifty-one is there, a price that arrived while the panel was closed.
 (pause 0.9)
 
 ## route: Share or bond
@@ -49,7 +47,7 @@ Seen: the enum and switch. Show each path, then open the share branch to show th
 (pause 0.6)
 > [high] Open the high tracker. Inside it, an if compares the price with the saved high. A higher price changes that number and sends it on. The node keeps the number between arrivals.
 (pause 0.5)
-> This if runs inside the node when it handles a price. The switch outside the node controls how long that copy of the tracker lives.
+> The if inside the node compares two numbers. The switch outside decides how long this tracker lives.
 (pause 0.9)
 
 ## restart: Return to the share
@@ -79,18 +77,18 @@ Seen: move the tracker upstream. Compare the two publication traces. Then show t
 (pause 0.6)
 > [outside] Follow the price wire. It feeds the tracker even while the panel shows the bond price. The tracker belongs to the enclosing graph, so changing cases leaves that box in place.
 (pause 0.6)
-> [same] Walk through the same prices. At the change to bond, the feed holds fifty-one. Then it drops to forty-nine. Both are below fifty-two. When the trader returns to the share, the panel reads fifty-two.
+> [same] The same prices again. At the return to the share, the panel reads fifty-two.
 (pause 0.5)
 > [compare] Compare the return column. With the tracker inside, the high is forty-nine. With it outside, the high is fifty-two. The input lists are the same.
 (pause 0.6)
-> [during] There is one more check. This time the price reaches fifty-seven during the bond view. The panel gives the bond price then. On the return to the share, it gives the high, also fifty-seven. The last two columns of the assertion check both. Choosing the share connects the high to the panel again, and the panel shows the fifty-seven that the high already holds. The price input is quiet in that column.
+> [during] And a price of fifty-seven during the bond view counts too. Back at the share, the panel shows it at once.
 (pause 0.9)
 
 ## next: A choice about lifetime
 
 Seen: the upstream tracker and the selected share path. Close on the next episode title.
 
-> [review] Put work inside a case when it belongs to that visit. Put a running measurement upstream when it should span visits. The position of the box tells you when its memory begins and ends.
+> [review] Put work inside a case when it belongs to that visit, and before the switch when it has to outlive it.
 (pause 0.6)
-> [next] Next, a price can arrive that the desk cannot use. We will give that failure a value of its own and decide where to handle it.
+> [next] Next, a price arrives that the desk cannot use.
 (pause 2.4)

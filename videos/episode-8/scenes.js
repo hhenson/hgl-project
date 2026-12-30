@@ -21,7 +21,7 @@ const dayTrace = outputTrace(dayTest);
 const earlyTrace = outputTrace(earlyTest);
 
 function sourcePanel(lines, y, active = null, x = 120, w = 1680, size = 35, lh = 59) {
-  code(x, y, w, lines.map(s => ({ s })), { size, lh, active });
+  hglCode(x, y, w, lines.map(s => ({ s })), { size, lh, active });
 }
 
 // The desk geometry and edges from episode 2.

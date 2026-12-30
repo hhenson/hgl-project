@@ -94,17 +94,44 @@ function deskScreen(x, y, w, rows, o = {}) {
 const alertRow = on => on ? { value: 'ALARM', color: COL.bad } : { value: 'quiet' };
 
 // ---- code ----------------------------------------------------------------------------------------
+// Keywords from the episode programs. Match strings and comments as whole tokens.
+const HGL_TOKENS = /("(?:\\.|[^"\\])*")|(#.*)|\b(?:module|var|impl|operator|publish|subscribe|request|feed|channel|serves|bind|switch|case|capture|expect|requires|mesh|fn|export|struct|enum|adaptor|inject|state|cache|start|stop|when|if|else|for|let|const|return|test|assert|eval|run|raises|use|true|false|null|in|yield|application)\b/g;
+
+function hglLine(s, x, y, size, charWidth) {
+  ctx.save();
+  ctx.font = `400 ${size}px ${MONO}`;
+  const put = (part, at, color) => {
+    const offset = charWidth === undefined ? ctx.measureText(s.slice(0, at)).width : at * charWidth * size;
+    text(part, x + offset, y, { size, mono: true, color });
+  };
+  let end = 0;
+  for (const token of s.matchAll(HGL_TOKENS)) {
+    put(s.slice(end, token.index), end, COL.ink);
+    put(token[0], token.index, token[1] ? COL.good : token[2] ? COL.muted : COL.calc);
+    end = token.index + token[0].length;
+  }
+  put(s.slice(end), end, COL.ink);
+  ctx.restore();
+}
+
+// HGL panels share the plain panel layout used for episode 1's made-up code.
+const hglCode = (x, y, w, lines, o) => code(x, y, w, lines, { ...o, hgl: true });
+
 // lines: [{ s, alpha, dy (in lines), color, note, noteColor, box }]; active: index with fraction, or null
 function code(x, y, w, lines, o = {}) {
-  const { lh = 66, size = 38, active = null, activeAlpha = 1, h = lines.length * lh + 50, title = '' } = o;
+  const { lh = 66, size = 38, active = null, activeAlpha = 1, h = lines.length * lh + 50, title = '', hgl = false } = o;
   box(x, y, w, h, { r: 18 });
   if (title) text(title, x + w - 28, y + h + 30, { size: 26, color: COL.muted, align: 'right' });
   if (active !== null) withAlpha(activeAlpha, () => { const ay = y + 25 + active * lh; box(x + 12, ay + 3, w - 24, lh - 6, { r: 8, fill: '#3a3220', stroke: null }); box(x + 12, ay + 3, 8, lh - 6, { r: 4, fill: COL.tick, stroke: null }); });
-  lines.forEach((l, i) => withAlpha(l.alpha ?? 1, () => {
-    const ly = y + 25 + (i + (l.dy || 0)) * lh + lh / 2;
-    text(l.s, x + 40, ly, { size, mono: true, color: l.color || COL.ink });
-    if (l.note) { ctx.font = `400 ${size}px ${MONO}`; const tw = ctx.measureText(l.s).width; text(l.note, x + 40 + tw + 36, ly, { size: 32, weight: 500, color: l.noteColor || COL.bad, alpha: l.noteAlpha ?? 1 }); }
-  }));
+  lines.forEach((line, i) => {
+    const l = typeof line === 'string' ? { s: line } : line;
+    withAlpha(l.alpha ?? 1, () => {
+      const ly = y + 25 + (i + (l.dy || 0)) * lh + lh / 2;
+      if (hgl && !l.color) hglLine(l.s, x + 40, ly, size);
+      else text(l.s, x + 40, ly, { size, mono: true, color: l.color || COL.ink });
+      if (l.note) { ctx.font = `400 ${size}px ${MONO}`; const tw = ctx.measureText(l.s).width; text(l.note, x + 40 + tw + 36, ly, { size: 32, weight: 500, color: l.noteColor || COL.bad, alpha: l.noteAlpha ?? 1 }); }
+    });
+  });
 }
 
 // ---- a value over time, in steps -------------------------------------------------------------------
