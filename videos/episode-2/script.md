@@ -151,7 +151,7 @@ Seen: the program `today` with its two sources. Then the terminal: `hgl run`, an
 (pause 0.7)
 > [know] The desk itself does not know where its prices come from. [both] The test and the run use the same desk.
 (pause 0.7)
-> [eval] The last line starts the desk. [clock] With eval, the engine sets the clock itself, so six seconds of trading are over at once.
+> [eval] The last line starts the desk. [clock] With {eval|ee-val}, the engine sets the clock itself, so six seconds of trading are over at once.
 (pause 0.6)
 > [go] Here is the first run.
 (pause 1.6)
@@ -159,7 +159,7 @@ Seen: the program `today` with its two sources. Then the terminal: `hgl run`, an
 (pause 0.7)
 > [same] These are the four lines from the test. [again] Run the day again, and you get them again.
 (pause 0.6)
-> [live] Write run in place of eval, and the same desk follows the clock on the wall.
+> [live] Write run in place of {eval|ee-val}, and the same desk follows the clock on the wall.
 (pause 3.2)
 
 ## next: What comes next

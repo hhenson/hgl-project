@@ -4,9 +4,15 @@
 
 **Level, for every episode.** The example is the trading desk, and it stays as small as in episode 1: one price, and a few things that depend on it. A new feature is shown on an example of that size.
 
+**Only the difference, for every episode.** The viewer has seen the desk. From episode 3 on, no episode explains it again: at most one sentence and one picture say where we are, then the new thing starts, within the first fifteen seconds. On the screen the known part of the graph stays grey and small, and only what the episode adds has colour, size and words. In code, show the lines that are new or changed, not the whole program. The end does not list again what the episode has said.
+
+**Say where it runs and how it works.** For each new part show three things: where its code sits, what the engine hands to it, and what comes back in which cycle. Naming a feature and showing its call is not an explanation.
+
 **Voice, for every episode.** Kokoro Heart, as in rough-2 of episode 1.
 
 **Pace.** The speaking speed of the first version of episode 1 (about 4.9 syllables a second; the build sets it for any voice), which gives 165 to 180 words a minute with pauses. A longer pause after each new idea and before each scene, a short one between sentences, none inside a phrase. A long sentence becomes two, each with its own breath. No line runs clearly faster than the rest: the build prints the speed of every spoken line, names those more than 8% above the middle one, and slows them. Look at that list before every video; a line that stands out is usually too long, so split it.
+
+**Pronunciation.** `eval` is spoken "ee-val". Write `{eval|ee-val}` in every spoken line; the captions show `eval`.
 
 Theme that runs through all: a small trading desk that grows. It starts with one price on a screen and ends with a desk that prices options from shares, split over services. Every episode adds one thing to the same program. The finance is only ever a price that changes and the things that depend on it.
 
@@ -19,8 +25,10 @@ Theme that runs through all: a small trading desk that grows. It starts with one
 7. When things go wrong: `result` and `capture`. An error as a value that one handles, and a part that fails without taking the desk down.
 8. Testing time: `eval`, simulated and live time.
 9. Services: the desk is split; `subscribe`, request and reply.
-10. Dispatch: choice by the kind of instrument, the next step after `switch`. Waits until the released compiler has it.
-11. Mesh: options priced from shares, shared work, circles. Waits for the same reason.
-12. From text to a running program: compiler, targets, tools, editor.
+10. The other two service patterns: `feed` and `publish`. A feed has no question: every screen reads what the adaptor assigns. Main example: reference data, such as the instrument list, the accounts available and other items; a screen that opens later has the whole list at once, and from then on only changes travel. Second, short: is the market open? A publish has no answer: each screen sends, and the adaptor sees all of them, each under its own client (what did each trader do?). Closes with the four patterns side by side: who speaks, and who gets an answer. Follows straight on from episode 9 and uses its picture.
+11. The connector: `channel`. In episode 9 the exchange was a list in the test. Here a real one takes its place: the one way that an outside event enters a program. Where the connector sits (between the adaptor and the outside), the queue in it, and how the adaptor takes what waits: one a cycle, all together (`burst`), or only the newest (`conflate`). The state of the link. A test puts a pretend exchange on the other side, and the adaptor's code stays the same.
+12. Dispatch: choice by the kind of instrument, the next step after `switch`. Waits until the released compiler has it.
+13. Mesh: options priced from shares, shared work, circles. Waits for the same reason.
+14. From text to a running program: compiler, targets, tools, editor.
 
 Each 5 to 8 minutes. Same colours, same drawing of a graph, same desk throughout.
