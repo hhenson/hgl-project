@@ -40,9 +40,9 @@ test the_desk_follows {
 test the_desk_through_the_day {
     assert eval desk(
         price: [1s: 46.0, 2s: 48.0, 3s: 50.0, 4s: 52.0, 5s: 57.0],
-        shares: [1s: 100, 21600s: 120],
+        shares: [1s: 100, 6h: 120],
     ) == [3s: "5000.0 quiet", 4s: "5200.0 quiet",
-          5s: "5700.0 ALARM", 21600s: "6840.0 ALARM"]
+          5s: "5700.0 ALARM", 6h: "6840.0 ALARM"]
 }
 
 test the_buy_arrives_with_the_last_price {

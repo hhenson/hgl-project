@@ -18,6 +18,7 @@ V = json.loads((ROOT / "lib" / "voices.json").read_text())[args.voice]
 THREADS = 6
 SENTENCE, LINE, LEAD = 0.30, 0.32, 0.35      # silence after a sentence, after a line, at the start of a scene
 FAST = 1.08                                  # a line this much above the middle speed is slowed
+NAME = .16                                   # silence on each side of a **name**, in seconds
 LOUD = -16.0                                 # LUFS
 CUE = re.compile(r"\[(\w+)\]\s*")
 shown = lambda s: re.sub(r"\{([^|}]*)\|([^}]*)\}", r"\1", s)
@@ -40,7 +41,9 @@ if V["engine"] == "kokoro":
     def raw(text, speed):
         audio, words, pos, off = [], [], 0, 0.0
         # *word* in a script is said with full stress: a keyword such as `when` is weak without it.
-        for r in pipe(re.sub(r"\*(\w+)\*", r"[\1](2)", text), voice=V["model"], speed=speed, split_pattern=None):
+        # **name** is the name of a function or a setting: full stress, and a little space on both sides (see speak).
+        say = re.sub(r"\*\*(\w+)\*\*", r"[\1](2)", text); say = re.sub(r"\*\*([\w ]+)\*\*", r"\1", say)
+        for r in pipe(re.sub(r"\*(\w+)\*", r"[\1](2)", say), voice=V["model"], speed=speed, split_pattern=None):
             for k in r.tokens:
                 i = text.find(k.text, pos)
                 if i < 0: continue
@@ -88,6 +91,26 @@ def trim(a):
     y = r[-1][0] + .06 if r and r[-1][1] > end - .02 else end
     x = max(0, x); return a[int(x * RATE):int(y * RATE)], x
 
+def spaced(p, b, words):
+    """Puts NAME seconds of silence before and after each **name** inside a sentence."""
+    for m in reversed(list(re.finditer(r"\*\*([\w ]+)\*\*", p))):
+        inside = [x for x in words if m.start() <= x[0] < m.end()]
+        if not inside: continue
+        for at, edge in ((inside[-1][3], words[-1] is inside[-1]), (inside[0][2], words[0] is inside[0])):
+            if edge: continue
+            # the quietest 10 ms near the boundary, faded on both sides
+            lo, hi = max(0, int((at - .05) * RATE)), min(len(b), int((at + .05) * RATE)); n = int(.01 * RATE)
+            i = min(range(lo, max(lo + 1, hi - n), n // 2), key=lambda j: float((b[j:j + n] ** 2).sum())) + n // 2
+            have = sum(y - x for x, y in quiet_runs(b, .03) if x - .03 <= i / RATE <= y + .03); need = NAME - have
+            if need <= .02: continue
+            f = min(int(.008 * RATE), i, len(b) - i); l, r = b[:i].copy(), b[i:].copy()
+            if f > 0: l[-f:] *= np.linspace(1, 0, f); r[:f] *= np.linspace(0, 1, f)
+            b = np.concatenate([l, np.zeros(int(need * RATE), b.dtype), r])
+            for x in words:
+                if x[2] >= i / RATE - .02: x[2] += need
+                if x[3] > i / RATE + .02: x[3] += need
+    return b
+
 def speak(text, speed):
     """One line -> [(sentence, samples, words or None)], each trimmed."""
     parts = sentences(text)
@@ -114,6 +137,7 @@ def speak(text, speed):
                 m = (q0 + q1) / 2; d = q1 - q0 - keep; b = np.concatenate([b[:int((m - d / 2) * RATE)], b[int((m + d / 2) * RATE):]])
                 for x in words:
                     if x[2] > m - d / 2: x[2] = max(m - d / 2, x[2] - d); x[3] -= d
+        b = spaced(p, b, words)
         out.append((p, b, words)); t0 = t1
     return out
 

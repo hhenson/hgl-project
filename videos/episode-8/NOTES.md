@@ -30,7 +30,7 @@ hgl run -q --application eval_day .
 hgl run -q --application run_day --config length=8s .
 ```
 
-Expect four executable test passes. In simulated time expect four lines at elapsed times 3s, 4s, 5s and 21600s. The bounded live run checks the first three lines on the machine clock. Both modes use the same `session::day`. The live run stops before the closing purchase. Application checks cover the source waits and entry points, while the executable tests drive the desk with the matching timestamped inputs.
+Expect four executable test passes. In simulated time expect four lines at elapsed times 3s, 4s, 5s and 6h 1s. The bounded live run checks the first three lines on the machine clock. Both modes use the same `session::day`. The live run stops before the closing purchase. Application checks cover the source waits and entry points, while the executable tests drive the desk with the matching timestamped inputs.
 
 From `videos`, refresh embedded HGL after any source changes. Make the Kokoro Heart voice and choose still times from `episode-8/build/timeline.json`.
 

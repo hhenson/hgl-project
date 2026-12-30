@@ -1,5 +1,5 @@
 // Refresh FILES with ../examples/embed.py after editing hgl/.
-const FILES = {"desk.hgl": ["module desk", "", "const fn worth(price: f64, shares: i64) -> f64 => price * shares", "", "fn mean(last: rolling_window<f64, 3>) -> f64 {", "    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }", "}", "", "const fn alarm(price: f64, average: f64) -> str =>", "    if price - average > 3.0 { \"ALARM\" } else { \"quiet\" }", "", "const fn screen(value: f64, alert: str) -> str => format(\"{} {}\", value, alert)", "", "fn last_three(price: f64) -> rolling_window<f64, 3> {", "    when { return price }", "}", "", "fn average_of_3(price: f64) -> f64 => mean(last_three(price))", "", "export fn desk(price: f64, shares: i64) -> str {", "    let value = worth(price, shares)", "    let average = average_of_3(price)", "    let alert = alarm(price, average)", "    return screen(value, alert)", "}", "", "test a_gap_of_four_is_an_alarm {", "    assert alarm(52.0, 50.0) == \"quiet\"", "    assert alarm(57.0, 53.0) == \"ALARM\"", "}", "", "test the_desk_follows {", "    assert eval desk(", "        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],", "        shares: [ 100,    _,    _,    _,    _, 120],", "    ) == [_, _, \"5000.0 quiet\", \"5200.0 quiet\",", "                \"5700.0 ALARM\", \"6840.0 ALARM\"]", "}", "", "test the_desk_through_the_day {", "    assert eval desk(", "        price: [1s: 46.0, 2s: 48.0, 3s: 50.0, 4s: 52.0, 5s: 57.0],", "        shares: [1s: 100, 21600s: 120],", "    ) == [3s: \"5000.0 quiet\", 4s: \"5200.0 quiet\",", "          5s: \"5700.0 ALARM\", 21600s: \"6840.0 ALARM\"]", "}", "", "test the_buy_arrives_with_the_last_price {", "    assert eval desk(", "        price: [1s: 46.0, 2s: 48.0, 3s: 50.0, 4s: 52.0, 5s: 57.0],", "        shares: [1s: 100, 5s: 120],", "    ) == [3s: \"5000.0 quiet\", 4s: \"5200.0 quiet\", 5s: \"6840.0 ALARM\"]", "}"], "eval_day.hgl": ["application eval_day", "", "use session::{day}", "", "eval day()"], "run_day.hgl": ["application run_day", "", "use session::{day}", "", "run day()"], "session.hgl": ["module session", "", "use desk::{desk}", "", "fn prices() -> f64 {", "    for price in [46.0, 48.0, 50.0, 52.0, 57.0] {", "        yield 1s: price", "    }", "}", "", "fn holding() -> i64 {", "    yield 1s: 100", "    yield 21599s: 120", "}", "", "export fn day() -> str => desk(prices(), holding())"]};
+const FILES = {"desk.hgl": ["module desk", "", "const fn worth(price: f64, shares: i64) -> f64 => price * shares", "", "fn mean(last: rolling_window<f64, 3>) -> f64 {", "    when all_valid(last) { return (last[0] + last[1] + last[2]) / 3.0 }", "}", "", "const fn alarm(price: f64, average: f64) -> str =>", "    if price - average > 3.0 { \"ALARM\" } else { \"quiet\" }", "", "const fn screen(value: f64, alert: str) -> str => format(\"{} {}\", value, alert)", "", "fn last_three(price: f64) -> rolling_window<f64, 3> {", "    when { return price }", "}", "", "fn average_of_3(price: f64) -> f64 => mean(last_three(price))", "", "export fn desk(price: f64, shares: i64) -> str {", "    let value = worth(price, shares)", "    let average = average_of_3(price)", "    let alert = alarm(price, average)", "    return screen(value, alert)", "}", "", "test a_gap_of_four_is_an_alarm {", "    assert alarm(52.0, 50.0) == \"quiet\"", "    assert alarm(57.0, 53.0) == \"ALARM\"", "}", "", "test the_desk_follows {", "    assert eval desk(", "        price:  [46.0, 48.0, 50.0, 52.0, 57.0,   _],", "        shares: [ 100,    _,    _,    _,    _, 120],", "    ) == [_, _, \"5000.0 quiet\", \"5200.0 quiet\",", "                \"5700.0 ALARM\", \"6840.0 ALARM\"]", "}", "", "test the_desk_through_the_day {", "    assert eval desk(", "        price: [1s: 46.0, 2s: 48.0, 3s: 50.0, 4s: 52.0, 5s: 57.0],", "        shares: [1s: 100, 6h: 120],", "    ) == [3s: \"5000.0 quiet\", 4s: \"5200.0 quiet\",", "          5s: \"5700.0 ALARM\", 6h: \"6840.0 ALARM\"]", "}", "", "test the_buy_arrives_with_the_last_price {", "    assert eval desk(", "        price: [1s: 46.0, 2s: 48.0, 3s: 50.0, 4s: 52.0, 5s: 57.0],", "        shares: [1s: 100, 5s: 120],", "    ) == [3s: \"5000.0 quiet\", 4s: \"5200.0 quiet\", 5s: \"6840.0 ALARM\"]", "}"], "eval_day.hgl": ["application eval_day", "", "use session::{day}", "", "eval day()"], "run_day.hgl": ["application run_day", "", "use session::{day}", "", "run day()"], "session.hgl": ["module session", "", "use desk::{desk}", "", "fn prices() -> f64 {", "    for price in [46.0, 48.0, 50.0, 52.0, 57.0] {", "        yield 1s: price", "    }", "}", "", "fn holding() -> i64 {", "    yield 1s: 100", "    yield 6h: 120", "}", "", "export fn day() -> str => desk(prices(), holding())"]};
 const deskSource = FILES['desk.hgl'];
 
 function testSource(name) {
@@ -13,8 +13,8 @@ const earlyTest = testSource('the_buy_arrives_with_the_last_price');
 
 function outputTrace(source) {
   const expected = source.join('\n').split('==')[1];
-  return Array.from(expected.matchAll(/(\d+)s: "([\d.]+) (quiet|ALARM)"/g),
-    ([, seconds, value, alert]) => ({ seconds: Number(seconds), value, alert }));
+  return Array.from(expected.matchAll(/(\d+)(s|h): "([\d.]+) (quiet|ALARM)"/g),
+    ([, time, unit, value, alert]) => ({ seconds: Number(time) * (unit === 'h' ? 3600 : 1), value, alert }));
 }
 
 const dayTrace = outputTrace(dayTest);
@@ -64,14 +64,14 @@ function timeLabel(seconds) {
 }
 
 // The long gap has a broken axis. The lower row shows cycle order.
-function timeline(seconds, y, active = seconds.length) {
+function timeline(seconds, y, active = seconds.length, close = '6h') {
   arrow(170, y, 1170, y);
   arrow(1430, y, 1760, y);
   text('⋯', 1300, y, { size: 46, color: COL.muted, align: 'center' });
   seconds.forEach((s, i) => {
     const x = s === 21600 ? 1650 : 180 + s * 175;
     if (i < active) dot(x, y, 11);
-    text(timeLabel(s), x, y - 42, { size: 32, align: 'center', color: i < active ? COL.ink : COL.muted });
+    text(s === 21600 ? close : timeLabel(s), x, y - 42, { size: 32, align: 'center', color: i < active ? COL.ink : COL.muted });
   });
 }
 
@@ -127,7 +127,7 @@ scene('sources', (t, c) => {
   sourcePanel(source.slice(4), 164, active, 120, 1100, 31, 44);
   withAlpha(rise(c('sim')), () => {
     sourcePanel(FILES['eval_day.hgl'].slice(-1), 164, 0, 1260, 540, 41);
-    timeline([1, 2, 3, 4, 5, 21600], 850);
+    timeline([1, 2, 3, 4, 5, 21600], 850, 6, '6h 1s');
   });
 });
 

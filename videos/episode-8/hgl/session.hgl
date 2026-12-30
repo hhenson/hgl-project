@@ -10,7 +10,7 @@ fn prices() -> f64 {
 
 fn holding() -> i64 {
     yield 1s: 100
-    yield 21599s: 120
+    yield 6h: 120
 }
 
 export fn day() -> str => desk(prices(), holding())

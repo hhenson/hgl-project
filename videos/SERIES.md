@@ -8,6 +8,10 @@
 
 **Say where it runs and how it works.** For each new part show three things: where its code sits, what the engine hands to it, and what comes back in which cycle. Naming a feature and showing its call is not an explanation.
 
+**Names in speech.** The name of a function, a parameter or an output, said in a sentence, gets stress and a little space on both sides: `{get|**get**}`.
+
+**Durations.** Write a time in the unit a person would use: `6h`, not `21600s`. No large count of seconds in code, on the screen or in speech.
+
 **Voice, for every episode.** Kokoro Heart, as in rough-2 of episode 1.
 
 **Pace.** The speaking speed of the first version of episode 1 (about 4.9 syllables a second; the build sets it for any voice), which gives 165 to 180 words a minute with pauses. A longer pause after each new idea and before each scene, a short one between sentences, none inside a phrase. A long sentence becomes two, each with its own breath. No line runs clearly faster than the rest: the build prints the speed of every spoken line, names those more than 8% above the middle one, and slows them. Look at that list before every video; a line that stands out is usually too long, so split it.
