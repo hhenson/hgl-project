@@ -76,21 +76,19 @@ function trace(y, rows, elapsed) {
 
 scene('wiring', (t, c) => {
   heading('Nodes and when');
-  if (c('wire') < 0) {
-    deskGraph({ values: { price: '52', shares: '100', avg: '50', val: '5,200', alert: 'quiet', screen: '5200.0 quiet' } });
-    return;
-  }
-  code(120, 195, 1680, excerpt('export fn desk(', 6), { size: 38, lh: 55 });
-  withAlpha(rise(c('node')), () => {
-    code(120, 610, 1680, excerpt('fn last_three(', 3), {
-      size: 38, lh: 55, active: 1, activeAlpha: rise(c('window')),
+  const opened = rise(c('node'));
+  withAlpha(0.4 * (1 - opened), () => deskGraph({}));
+  withAlpha(rise(c('wire')), () => node(deskNodes.avg, { glow: 1 - 0.6 * opened }));
+  withAlpha(opened, () => {
+    hglCode(120, 650, 1680, excerpt('fn last_three(', 3), {
+      size: 36, lh: 50, active: 1, activeAlpha: rise(c('window')),
     });
   });
 });
 
 scene('wake', (t, c) => {
   heading('Which input wakes the node?');
-  code(120, 165, 940, excerpt('fn value_on_price(', 5), {
+  hglCode(120, 165, 940, excerpt('fn value_on_price(', 5), {
     size: 27, lh: 42, active: 1, activeAlpha: rise(c('selector')),
   });
   const price = { ...deskNodes.price, x: 1260, y: 220 };
@@ -103,7 +101,7 @@ scene('wake', (t, c) => {
   node(shares, { glow: flash(c('holding')) });
   node(value, { glow: Math.max(flash(c('quote')), flash(c('equal'))) });
   withAlpha(rise(c('first')), () => {
-    code(120, 460, 1680, excerpt('test only_a_price', 6), { size: 28, lh: 34 });
+    hglCode(120, 460, 1680, excerpt('test only_a_price', 6), { size: 28, lh: 34 });
     trace(730, [
       ['price', ['52', '–', '57', '57']],
       ['shares', ['–', '120', '–', '–']],
@@ -115,12 +113,12 @@ scene('wake', (t, c) => {
 scene('ready', (t, c) => {
   heading('What has a value?');
   const body = c('guard') >= 0;
-  code(120, 165, 1680, excerpt('fn show_early(', 6), {
+  hglCode(120, 165, 1680, excerpt('fn show_early(', 6), {
     size: 33, lh: 36, active: body ? 2 : 1,
     activeAlpha: rise(body ? c('guard') : c('admit')),
   });
   withAlpha(rise(c('example')), () => {
-    code(120, 465, 1680, excerpt('test a_value_can', 6), { size: 28, lh: 33 });
+    hglCode(120, 465, 1680, excerpt('test a_value_can', 6), { size: 28, lh: 33 });
   });
   withAlpha(rise(c('early')), () => {
     trace(730, [
@@ -134,11 +132,11 @@ scene('ready', (t, c) => {
 scene('result', (t, c) => {
   heading('One result in a cycle');
   const alarm = c('alarm') >= 0;
-  code(120, 175, 1680, excerpt('fn desk_alert(', 4), {
+  hglCode(120, 175, 1680, excerpt('fn desk_alert(', 4), {
     size: 39, lh: 54, active: alarm ? 1 : 2,
     activeAlpha: rise(alarm ? c('alarm') + .3 : c('quiet')),
   });
-  code(120, 480, 1680, excerpt('test the_first_return', 6), {
+  hglCode(120, 480, 1680, excerpt('test the_first_return', 6), {
     size: 33, lh: 38, active: 4, activeAlpha: rise(c('once')),
   });
   withAlpha(rise(c('quiet')), () => {
@@ -152,7 +150,7 @@ scene('result', (t, c) => {
 scene('lifetime', (t, c) => {
   heading('Start and stop');
   const phase = ['before', 'middle', 'close'].findLastIndex(cue => c(cue) >= 0);
-  code(120, 165, 1680, excerpt('fn session_note(', 7), {
+  hglCode(120, 165, 1680, excerpt('fn session_note(', 7), {
     size: 36, lh: 53, active: [1, 2, 4][phase] ?? null,
   });
   if (phase < 0) return;
@@ -178,10 +176,10 @@ scene('together', (t, c) => {
     ctx.scale(.6, .6);
     deskGraph({ session: true });
     ctx.restore();
-    code(120, 615, 1680, excerpt('export fn open_desk(', 7), { size: 34, lh: 40 });
+    hglCode(120, 615, 1680, excerpt('export fn open_desk(', 7), { size: 34, lh: 40 });
     return;
   }
-  code(120, 165, 1680, excerpt('test the_new_desk', 7), {
+  hglCode(120, 165, 1680, excerpt('test the_new_desk', 7), {
     size: 34, lh: 53, active: 5, activeAlpha: rise(c('test')),
   });
   trace(680, [

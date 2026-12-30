@@ -7,13 +7,11 @@ The scene names and marks follow episode 2. Displayed code comes from `hgl/`.
 Seen: the episode 2 desk at price 50. The incoming price changes to minus one while the desk drawing holds its earlier reading.
 
 (pause 0.5)
-> [desk] The desk holds a hundred shares. The latest price is fifty, so the holding is worth five thousand. The screen says quiet.
+> [desk] The price is fifty, and all is quiet. [bad] Then the feed sends minus one. It is a number, so it fits on the wire. But this desk only takes prices greater than zero.
 (pause 0.8)
-> [bad] Then the feed sends minus one. That is a number, and it fits on the price wire. But this desk only takes prices greater than zero.
 (pause 0.7)
-> [policy] There are two ways to turn a bad quote away. We can look at the quote before it reaches the desk and send a refusal.
+> [policy] There are two ways to deal with it. Turn it away before it reaches the desk, or let a part of the program fail. Watch the three prices in the window in each case.
 (pause 0.6)
-> Or we can give a part of the program a rule that must hold when it runs. Watch what happens to the desk's three-price history in each case.
 (pause 0.9)
 
 ## refuse: A refusal on a wire
@@ -34,11 +32,11 @@ Seen: the check, then its two readers. Good prices lead to the old desk, and the
 (pause 0.6)
 > [reject] When the refusal arrives, only the message reader has a tick. The desk gets no new price.
 (pause 1.0)
-> [next] Now fifty-two arrives. The last three prices the desk has accepted are forty-eight, fifty, and fifty-two. Its average is fifty. The holding is worth fifty-two hundred and the alert stays quiet.
+> [next] Now fifty-two arrives. The window holds the last three good prices, so the desk goes on as if nothing had happened.
 (pause 0.8)
-> [test] This is the desk's expected trace. In the column for minus one, the desk line is silent. In the next column it already has enough history to speak.
+> [test] In the test, the column of minus one is silent, and the next one speaks.
 (pause 0.5)
-> The message has its own assertion, so a silent desk and a reported refusal are both checked.
+> The refusal has its own assertion.
 (pause 1.0)
 
 ## lookup: A read that can fail
@@ -62,7 +60,7 @@ Seen: the expectation and the test of the uncaptured desk. The trace stops at mi
 
 > [expect] Now put the price rule inside the desk's price check. This time it uses expect. The line says a price has to be greater than zero. When the rule holds, the function gives the price back.
 (pause 0.6)
-> Follow the argument to the desk. The price check sits on the way in, before any price reaches the window or the holding calculation.
+> The check sits in front of the window, so no bad price gets in.
 (pause 0.7)
 > [raise] When minus one arrives, the call raises price not positive. This is a failure of the call. The enclosing run ends here, so the price of fifty-two in the input list never reaches the desk.
 (pause 0.9)
@@ -75,7 +73,7 @@ Seen: a frame surrounds the price check and the original desk. Two wires leave i
 
 > [frame] Put capture around the price check and the desk that uses it. Here price desk names the part to run. Given is the price coming in. The screen line comes out on value. A failure comes out on error.
 (pause 0.8)
-> [warm] Start with forty-six, forty-eight, and fifty. The desk fills its three slots and sends the line at fifty. The screen draws what it received.
+> [warm] Three good prices fill the window, and the desk sends its line.
 (pause 0.7)
 > [break] At minus one, the same expectation fails. This time the failure stops at the frame. The error wire ticks, and fault code reads the code from it. The value wire is quiet. The screen can still show the line it already received.
 (pause 0.9)
@@ -88,7 +86,7 @@ Seen: the window starts empty and fills again. Then the two desk traces appear t
 
 > [first] Fifty-two is the first price in the new window. There is one price in it, so there is no desk line yet. [second] Fifty-seven makes two. The desk still has no average to report.
 (pause 0.8)
-> [third] Fifty-nine makes three. The new average is fifty-six. The gap is exactly three and the rule calls for more than three, so the alert is quiet. The holding is worth fifty-nine hundred.
+> [third] Fifty-nine makes three, and the desk speaks again.
 (pause 0.8)
 > [compare] Look at the column for fifty-two in the two traces. With the refusal sent around the desk, it speaks there. With the desk inside capture, it waits for a new window.
 (pause 0.6)

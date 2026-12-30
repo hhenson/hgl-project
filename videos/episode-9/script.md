@@ -1,84 +1,101 @@
 # Episode 9: Services
 
 How to read this file: see the top of `../episode-1/script.md`. Tone, level and pace: `../SERIES.md`.
-Code excerpts come from `hgl/`. The response cards illustrate the test expectations.
+One picture stays for the first seven scenes: the screens, what they want, the adaptor, the prices. Code comes from `hgl/`.
 
-## open: Split the desk
+## open: Something in between
 
-Seen: the familiar graph at 52. The price source moves left of a dividing line.
+Seen: three screens on the left, the exchange on the right, nothing between them.
 
 (pause 0.3)
-> [desk] The trading desk holds a hundred shares. The price is fifty-two. On the screen, the holding is worth five thousand two hundred, and the alert is quiet.
+> [screens] Three screens show a price. Two follow Acme. The third follows Bolt.
+> [exchange] The prices come from an exchange. [gap] Something has to stand between them. It finds out what the screens want, takes that from the exchange, and gives each screen its own price.
+> [title] In {HGL|H G L} that is a service.
+(pause 0.9)
+
+## sits: Where the work is done
+
+Seen: the declaration and a screen's call. Then the adaptor appears in the gap, inside the same program.
+
+> [decl] A service has two halves. The first is its declaration. Spot takes a symbol and gives a price. [call] A screen calls it like a function, and that is all a screen knows.
 (pause 0.5)
-> [split] Put the price source on one side of the desk. On the other side sit the screen and the people who use the price. The screen still needs each new price. A colleague also wants to ask what a proposed holding is worth.
-(pause 0.6)
-> [title] Those are two different conversations. One continues as prices arrive. The other begins with a question and ends with an answer. In {HGL|H G L}, the service declaration gives each conversation its shape.
-(pause 1.1)
-
-## stream: Follow a price
-
-Seen: the subscription declaration and the desk's call. The same graph follows the replay up to 57.
-
-> [decl] The first declaration says subscribe. We call the service spot. The input is the symbol and the output is the price. The symbol here is Acme, the one share we watch.
-(pause 0.6)
-> [wire] The desk calls spot with the symbol, and wires the result into its price input. All the connections downstream of that input are the ones we already had. The holding still has its own input.
-(pause 0.6)
-> [fifty] The replay starts with forty-six, forty-eight, and fifty. At fifty the desk has enough history to show its first line. The hundred shares are worth five thousand.
-(pause 0.6)
-> [fiftytwo] The next price is fifty-two. It arrives through the same call. The holding is now worth five thousand two hundred.
-(pause 0.6)
-> [alarm] Then fifty-seven arrives, and the alert lights up. One call supplied the whole sequence. Each price after the first reached a desk that was already following this symbol.
-
-(pause 0.6)
-> [holding] A purchase can still change the number of shares. [purchase] In the test the holding goes from a hundred to a hundred and twenty after the last price. The screen then shows six thousand eight hundred and forty. It uses the price of fifty-seven that the subscription already supplied.
-(pause 1.1)
-
-## bind: Choose what serves the stream
-
-Seen: the replay adaptor and the test binding. A second reader follows the same symbol. Then the fixed adaptor takes the replay's place.
-
-> [replay] Here is the side that supplies those prices. It is an adaptor. The serves line names the interface it provides. This adaptor reads the replay and assigns a table to spot. Acme is the key in that table. Each replayed price updates its entry.
-(pause 0.6)
-> [bind] The test binds replay. That is where we choose the supplier. In an application the choice goes in a bind there. The desk's call has the same shape in either place.
-(pause 0.6)
-> [pair] Now a second reader joins. It asks for Acme too. In a test with two readers, the second one joins after forty-six has passed. Each cycle puts both prices on one line. From the moment both are following Acme, both see [shared48] forty-eight, then [shared50] fifty, [shared52] fifty-two, and [shared57] fifty-seven. Equal keys on this instance share the stream.
-> [keys] The key names the instrument at the boundary. A lookup for a symbol with no entry has no price to give. The declaration says what kind of value will arrive, and the table says which symbols have values.
-(pause 0.6)
-> [fixed] Another test binds fixed. This adaptor has a single entry with the price fifty-two. Look at the reader in the two tests. Both call watched with Acme. The reader reads where the binding leads, and the adaptor supplies a table without referring to that reader.
-(pause 1.1)
-
-## ask: Ask for a valuation
-
-Seen: the request declaration. The marking adaptor receives the quantities. Two reply cards arrive at the caller.
-
-> [request] Now the colleague wants a valuation for a quantity. For this example, the marking desk uses the price of fifty-two throughout. The quantity is the input to a new declaration. This one says request.
-(pause 0.6)
-> [send] Send a hundred shares, then a hundred and twenty. Each tick of the quantity sends a request. Both questions can be on their way before either answer gets back.
-(pause 0.6)
-> [serve] The adaptor reads the requests and maps the same calculation over them. For each quantity, it multiplies by fifty-two and wraps the value in ok. Each request has a key of its own, and the reply goes back under that key.
-(pause 0.6)
-> [reply] At the caller, the response brings two fields together. One is the quantity that went out. The other is the outcome that came back. Here the first card pairs a hundred shares with five thousand two hundred. The next pairs a hundred and twenty with six thousand two hundred and forty.
-> [trace] A request takes one cycle to reach the desk and one to come back, so the first two columns of the reply trace are empty. A question has been sent in each of those columns. The next two contain the responses. Reading the request field on the first response gives a hundred even though the input has already moved on to a hundred and twenty.
-(pause 0.6)
-> [equal] In another test, both quantities are a hundred, and a small function turns each reply into text. The two answers are equal, and each has its own place in the trace. A repeated quantity can be a new question.
-(pause 1.1)
-
-## timeout: When the answer is due
-
-Seen: the short call and its test. The binding to the silent adaptor is highlighted, then a response card shows the timeout code.
-
-> [short] A request declaration sets a default time to wait. The call can give a different one. This test uses three microseconds, so we can see the wait in a row of test columns.
-(pause 0.6)
-> [silent] The test binds a silent adaptor. It receives the request and supplies no reply. The time limit is measured from the moment the caller sent the quantity.
-(pause 0.6)
-> [error] The run supplies the timeout outcome. The reader uses the same outcome field that held the value in the successful case. This time it finds an error, and returns the error's code. The assertion checks for that code.
-(pause 1.1)
-
-## close: Two conversations
-
-Seen: the stream leading into the original desk graph. Below it, one quantity and one reply move in opposite directions.
-
-> [stream] On the left, the price supplier can keep sending prices while the desk follows Acme. The screen, average, and alert still belong to the desk.
+> [adaptor] The second half is the adaptor. This is the code that does the work. The word serves names the services it works for.
 (pause 0.5)
-> [answer] Below, a quantity travels to the marking desk and a single outcome comes back for that quantity. The binding is where each conversation meets the code that serves it.
+> [inside] The adaptor runs in the same program as the screens. There is one of it, however many screens there are. [bind] Bind puts it there. An application binds it once. Here, a test does.
+(pause 1.0)
+
+## collect: What the adaptor is given
+
+Seen: each screen's symbol moves into one set. The set goes to the adaptor.
+
+> [ask] Each screen calls spot with its symbol. [set] The engine collects the symbols in one set. Two screens want Acme, and Acme is in the set once.
+(pause 0.5)
+> [keys] The adaptor reads that set as spot dot keys. It sees what is wanted. It does not see who wants it.
+(pause 1.0)
+
+## serve: What the adaptor does
+
+Seen: three prices arrive from the exchange. Two of them go into the table.
+
+> [three] The exchange sends three prices: Acme, Bolt, and Core. [loop] The function quotes goes through the wanted symbols and puts the price of each in a table. [core] No screen asked for Core, so it is left out.
+(pause 0.5)
+> [assign] The adaptor assigns the table to spot. That is its whole answer.
+(pause 1.0)
+
+## back: How a price gets to its screen
+
+Seen: the entries go to the screens. Then the test, one column for each engine cycle.
+
+> [entry] The engine takes each entry to the screens that asked for it. Acme goes to two of them.
+> [count] The adaptor counts the set as well, and serves that number as following. Three screens, two symbols.
+(pause 0.6)
+> [trace] In the test, each column is one engine cycle. [empty] In the first, the screens ask. [first] In the next, the first prices are there. [later] From then on only prices travel. The screens do not ask again.
+(pause 1.0)
+
+## join: A second screen joins later
+
+Seen: one screen follows ACME. A second joins in the fourth cycle, first for ACME, then, in the other test, for BOLT.
+
+> [one] One screen follows Acme. In the fourth cycle, a second screen joins.
+> [acme] It asks for Acme too. Acme is in the set already, and its price is in the table. [now] The second screen has fifty-two at once, in the same cycle.
+(pause 0.7)
+> [bolt] Now let it ask for Bolt instead. Bolt is new, so the set changes, and the adaptor makes a new table. [later] Bolt arrives one cycle later.
+(pause 0.5)
+> [why] Asking takes no time. A new symbol takes a cycle, because the adaptor has to answer it.
+(pause 1.0)
+
+## turn: A screen changes its mind
+
+Seen: one screen. Its symbol changes from ACME to BOLT, and the set changes with it.
+
+> [one] A screen that follows Acme turns to Bolt. [bolt] Acme leaves the set, because no other screen wants it, and Bolt comes in.
+> [again] The function quotes reads the set, so a new set makes it run, just as a new price does. [cycle] A cycle later, the screen shows Bolt.
+(pause 1.0)
+
+## swap: Another adaptor
+
+Seen: the adaptor in the middle is replaced by one with a fixed table. The screen stays as it was.
+
+> [fixed] A different adaptor can serve the same declaration. This one has a fixed table. [bindfixed] The test binds it, and every price is known in advance.
+> [same] The screen's code has not changed. It names the service, never the adaptor.
+(pause 1.0)
+
+## request: One question, one answer
+
+Seen: two positions travel to the marking desk, each with a key of its own. Two answers come back.
+
+> [question] A subscription goes on until the screen lets go. A request is one question with one answer. What is this position worth?
+(pause 0.5)
+> [route] It takes the same way in. The engine collects the open questions, and gives each one a key. [requests] The adaptor reads them as valuation dot requests.
+> [mark] It maps the function mark over them. Each answer goes back under the key of its question. [answers] A hundred Acme are worth five thousand two hundred. A hundred and twenty Bolt are worth two thousand four hundred.
+(pause 0.5)
+> [twice] Two screens can share one price. Two questions never share an answer. The same question, asked twice, gets two.
+(pause 1.0)
+
+## late: No answer
+
+Seen: the question goes in and nothing comes back. A clock runs from the question to the limit.
+
+> [silent] This adaptor never answers. [limit] The call has a time limit, and the engine measures it from the moment the question was sent.
+> [error] When the time is up, the caller gets an error in the place of the value. Its code is request dot timeout.
 (pause 1.5)
