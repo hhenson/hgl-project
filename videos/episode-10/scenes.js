@@ -1,5 +1,5 @@
 // Episode 10. Refresh FILES with ../examples/embed.py after editing hgl/. The picture is the one of episode 9.
-const FILES = {"desk_data.hgl": ["module desk_data", "", "# A feed: the desk's reference data.", "", "feed instruments() -> dict<str, i64>", "feed accounts() -> set<str>", "", "adaptor reference_data serves instruments, accounts {", "    instruments = lots()", "    accounts = books()", "}", "", "fn lots() -> dict<str, i64> {", "    yield 1us: {\"ACME\": 100, \"BOLT\": 10}", "    yield 3us: {\"CORE\": 50}", "}", "", "fn books() -> set<str> {", "    yield 1us: {\"alpha\", \"beta\"}", "}", "", "fn listed(open: bool) -> dict<str, i64> => if open { instruments() }", "", "fn lot_size(symbol: str) -> i64 => instruments()[symbol]", "", "test open_from_the_start {", "    bind reference_data", "    assert eval listed(open: [true])", "        == [_, {\"ACME\": 100, \"BOLT\": 10}, _, _, {\"CORE\": 50}]", "}", "", "test a_screen_opens_later {", "    bind reference_data", "    assert eval listed(open: [_, _, true])", "        == [_, _, {\"ACME\": 100, \"BOLT\": 10}, _, {\"CORE\": 50}]", "}", "", "test the_lot_size_of_one {", "    bind reference_data", "    assert eval lot_size(symbol: [_, _, \"BOLT\", _, _, \"CORE\"]) == [_, _, 10, _, _, 50]", "}", "", "test the_accounts {", "    bind reference_data", "    assert eval accounts() == [_, {\"alpha\", \"beta\"}]", "}", "", "# A publish: what each trader has bought.", "", "publish bought(shares: i64)", "feed total() -> i64", "", "adaptor position_desk serves bought, total {", "    total = sum_of(bought.shares)", "}", "", "const fn sum_of(held: dict<requestor_id, i64>) -> i64 {", "    var sum = 0", "    for trader, shares in held { sum += shares }", "    return sum", "}", "", "fn trader(shares: i64) { bought(shares) }", "", "fn trading(first: i64, second: i64) -> i64 {", "    trader(first)", "    trader(second)", "    return total()", "}", "", "test two_traders_one_total {", "    bind position_desk", "    assert eval trading(first: [100, _, 150], second: [_, 20])", "        == [0, 100, 120, 170]", "}", "", "test equal_numbers_stay_apart {", "    bind position_desk", "    assert eval trading(first: [100], second: [100]) == [0, 200]", "}"]};
+const FILES = {"desk_data.hgl": ["module desk_data", "", "# A feed: the desk's reference data.", "", "feed instruments() -> dict<str, i64>", "feed accounts() -> set<str>", "", "adaptor reference_data serves instruments, accounts {", "    instruments = lots()", "    accounts = books()", "}", "", "fn lots() -> dict<str, i64> {", "    yield 1us: {\"ACME\": 100, \"BOLT\": 10}", "    yield 3us: {\"CORE\": 50}", "}", "", "fn books() -> set<str> {", "    yield 1us: {\"alpha\", \"beta\"}", "}", "", "fn listed(open: bool) -> dict<str, i64> => if open { instruments() }", "", "fn lot_size(symbol: str) -> i64 => instruments()[symbol]", "", "test open_from_the_start {", "    bind reference_data", "    assert eval listed(open: [true])", "        == [_, {\"ACME\": 100, \"BOLT\": 10}, _, _, {\"CORE\": 50}]", "}", "", "test a_screen_opens_later {", "    bind reference_data", "    assert eval listed(open: [_, _, true])", "        == [_, _, {\"ACME\": 100, \"BOLT\": 10}, _, {\"CORE\": 50}]", "}", "", "test the_lot_size_of_one {", "    bind reference_data", "    assert eval lot_size(symbol: [_, _, \"BOLT\", _, _, \"CORE\"]) == [_, _, 10, _, _, 50]", "}", "", "test the_accounts {", "    bind reference_data", "    assert eval accounts() == [_, {\"alpha\", \"beta\"}]", "}", "", "# A publish: what each trader holds.", "", "struct Position {", "    instrument: str", "    qty: i64", "}", "", "publish holding(position: atomic<Position>)", "feed totals() -> dict<str, i64>", "", "adaptor position_desk serves holding, totals {", "    totals = sums_of(holding.position)", "}", "", "const fn sums_of(held: dict<requestor_id, Position>) -> dict<str, i64> {", "    var sums: dict<str, i64> = {:}", "    for trader, position in held {", "        let name = position.instrument", "        if get(sums, name) == null { sums[name] = 0 }", "        sums[name] += position.qty", "    }", "    return sums", "}", "", "fn trader(position: atomic<Position>) { holding(position) }", "", "fn trading(first: atomic<Position>, second: atomic<Position>) -> dict<str, i64> {", "    trader(first)", "    trader(second)", "    return totals()", "}", "", "const fn pos(instrument: str, qty: i64) -> Position => Position(instrument: instrument, qty: qty)", "", "test two_traders {", "    bind position_desk", "    assert eval trading(", "        first: [pos(\"ACME\", 100), _, pos(\"ACME\", 150)],", "        second: [_, pos(\"BOLT\", 20)],", "    ) == [{:}, {\"ACME\": 100}, {\"ACME\": 100, \"BOLT\": 20}, {\"ACME\": 150, \"BOLT\": 20}]", "}", "", "test equal_positions_stay_apart {", "    bind position_desk", "    assert eval trading(first: [pos(\"ACME\", 100)], second: [pos(\"ACME\", 100)])", "        == [{:}, {\"ACME\": 200}]", "}"]};
 
 function excerpt(start, count) {
   const source = FILES['desk_data.hgl'];
@@ -61,8 +61,11 @@ function listScreen(i, rows, o = {}) {
 }
 const LOTS = [['ACME', '100'], ['BOLT', '10'], ['CORE', '50']];
 const listPanel = (rows, o) => panel(622, 250, 280, 230, 'instruments', rows.map(([label, value, fresh]) => ({ label, value, color: fresh ? COL.tick : undefined })), { stroke: COL.tick, ...o });
-const boughtPanel = (rows, o) => panel(622, 180, 280, 200, 'bought.shares', rows.map(([label, value]) => ({ label, value })), o);
-const totalPanel = (value, o) => panel(622, 430, 280, 200, 'total', value === '' ? [] : [{ label: value, color: COL.ink }], { stroke: COL.tick, ...o });
+const holdingPanel = (rows, o) => panel(622, 180, 280, 200, 'holding.position', rows.map(([label, value]) => ({ label, value, small: true })), o);
+const totalPanel = (rows, o) => panel(622, 430, 280, 200, 'totals', rows.map(([label, value]) => ({ label, value })), { stroke: COL.tick, ...o });
+const positionScreen = (i, [instrument, qty], o) => screenAt(i, instrument || 'no position', qty || '', o);
+// The desk's own screen: the totals for each instrument.
+const totalsScreen = (rows, o = {}) => withAlpha(o.alpha ?? 1, () => deskScreen(110, Y[2] - 2, 400, (rows.length ? rows : [['no totals', '']]).map(([label, value]) => ({ label, value })), { title: 'desk', rh: 38, size: 29, glow: o.glow || 0 }));
 
 scene('open', (t, c) => {
   heading('One way only');
@@ -114,31 +117,37 @@ scene('publish', (t, c) => {
   heading('What every trader tells');
   program(1);
   const s = rise(c('tell'));
-  [0, 1].forEach(i => screenAt(i, 'bought', '100', { title: 'trader ' + (i + 1), alpha: s, glow: flash(c('tell'), 0.4 * i) }));
+  [0, 1].forEach(i => positionScreen(i, ['ACME', '100'], { title: 'trader ' + (i + 1), alpha: s, glow: flash(c('tell'), 0.4 * i) }));
   inFlow(rise(c('tell'), 0.8), 2);
-  boughtPanel([['key 1', '100'], ['key 2', '100']], { alpha: rise(c('keys')), glow: Math.max(flash(c('keys')), flash(c('apart'))) });
+  holdingPanel([['key 1', 'ACME 100'], ['key 2', 'ACME 100']], { alpha: rise(c('keys')), glow: Math.max(flash(c('keys')), flash(c('apart'))) });
   toAdaptor(rise(c('keys'), 1));
-  adaptorBox('position_desk', rise(c('keys')), 0, 'sum_of');
-  if (c('apart') >= 0) under(excerpt('test equal_numbers', 4), 2);
+  adaptorBox('position_desk', rise(c('keys')), 0, 'sums_of');
+  if (c('apart') >= 0) under(excerpt('test equal_positions', 4), 3);
   else if (c('keys') >= 0) under(excerpt('adaptor position_desk', 3), 1);
-  else under(excerpt('publish bought', 1), c('declp') >= 0 ? 0 : null);
+  else if (c('declp') >= 0) under(excerpt('publish holding', 1), 0);
+  else under(excerpt('struct Position', 4), null);
 });
 
 scene('pair', (t, c, at) => {
   heading('Both in one adaptor');
   program(1);
-  const { v, age } = track(t, [[-1, ['', '', '']], [at('start'), ['', '', '0']], [at('one'), ['100', '', '100']], [at('two'), ['100', '20', '120']], [at('three'), ['150', '20', '170']]]);
-  const [a, b, sum] = v, g = sum ? flash(age) : 0;
-  screenAt(0, 'bought', a, { title: 'trader 1', glow: a && b !== '20' || a === '150' ? g : 0 });
-  screenAt(1, 'bought', b, { title: 'trader 2', glow: b && a === '100' ? g : 0 });
-  screenAt(2, 'total', sum, { title: 'desk', alpha: rise(c('total')), glow: g });
+  const { v, age } = track(t, [
+    [-1, [[], [], [], 0]],
+    [at('start'), [[], [], [], 3]],
+    [at('one'), [['ACME', '100'], [], [['ACME', '100']], 1]],
+    [at('two'), [['ACME', '100'], ['BOLT', '20'], [['ACME', '100'], ['BOLT', '20']], 2]],
+    [at('three'), [['ACME', '150'], ['BOLT', '20'], [['ACME', '150'], ['BOLT', '20']], 1]]]);
+  const [a, b, sums, who] = v, g = who ? flash(age) : 0;
+  positionScreen(0, a, { title: 'trader 1', glow: who === 1 ? g : 0 });
+  positionScreen(1, b, { title: 'trader 2', glow: who === 2 ? g : 0 });
+  totalsScreen(sums, { alpha: rise(c('total')), glow: g });
   inFlow(1, 2); toAdaptor(1);
-  boughtPanel([...(a ? [['key 1', a]] : []), ...(b ? [['key 2', b]] : [])], { glow: a ? g : 0 });
-  adaptorBox('position_desk', 1, flash(c('sum')), 'sum_of');
+  holdingPanel([...(a.length ? [['key 1', a.join(' ')]] : []), ...(b.length ? [['key 2', b.join(' ')]] : [])], { glow: who < 3 ? g : 0 });
+  adaptorBox('position_desk', 1, flash(c('sum')), 'sums_of');
   toTable(rise(c('total')));
   arrow(618, 530, 515, 540, { p: rise(c('total')), color: COL.tick });
-  totalPanel(sum, { alpha: rise(c('total')), glow: g });
-  if (c('start') >= 0) under(excerpt('test two_traders', 4), 3);
+  totalPanel(sums, { alpha: rise(c('total')), glow: g });
+  if (c('start') >= 0) under(excerpt('    assert eval trading(', 4), 3);
   else under(excerpt('adaptor position_desk', 3), c('total') >= 0 ? 1 : 0);
 });
 

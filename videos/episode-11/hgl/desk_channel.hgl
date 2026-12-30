@@ -1,0 +1,150 @@
+module desk_channel
+
+struct Quote {
+    symbol: str
+    price: f64
+}
+
+subscribe spot(symbol: str) -> f64
+feed link() -> str
+
+channel exchange(send: set<str>) -> atomic<Quote>
+
+adaptor market_desk serves spot, link {
+    spot = book(exchange(spot.keys))
+    link = named(exchange.status)
+}
+
+fn book(quote: atomic<Quote>) -> dict<str, f64> {
+    when {
+        return delta<dict<str, f64>>(updated: {quote.symbol: quote.price})
+    }
+}
+
+fn named(status: channel_status) -> str {
+    when modified(status) { return format("{}", status) }
+}
+
+fn screen(symbol: str) -> f64 => spot(symbol)
+fn light() -> str => link()
+
+# The pretend exchange.
+
+feed asked() -> set<str>
+
+adaptor pretend serves exchange, asked {
+    exchange = recorded()
+    asked = exchange.send
+}
+
+fn recorded() -> atomic<Quote> {
+    yield 1us: Quote(symbol: "ACME", price: 50.0)
+    yield 1us: Quote(symbol: "ACME", price: 52.0)
+    yield 1us: Quote(symbol: "ACME", price: 57.0)
+}
+
+fn screen_and_asked(symbol: str) -> set<str> {
+    screen(symbol)
+    return asked()
+}
+
+test prices_come_in {
+    bind market_desk
+    bind pretend
+    assert eval screen(symbol: ["ACME"]) == [_, _, 50.0, 52.0, 57.0]
+}
+
+test the_link_is_up {
+    bind market_desk
+    bind pretend
+    assert eval light() == ["connected"]
+}
+
+# Three quotes wait before the desk opens.
+
+feed quotes_taken() -> f64
+feed quotes_together() -> atomic<list<f64>>
+
+fn opening() -> bool {
+    yield 0us: false
+    yield 5us: true
+}
+
+const fn price_of(quote: Quote) -> f64 => quote.price
+
+adaptor one_by_one serves quotes_taken {
+    let open = opening()
+    quotes_taken = if open { price_of(exchange({"ACME",})) }
+}
+
+adaptor newest serves quotes_taken {
+    let open = opening()
+    quotes_taken = if open { price_of(conflate(exchange({"ACME",}))) }
+}
+
+fn taken() -> f64 => quotes_taken()
+
+test one_in_each_cycle {
+    bind one_by_one
+    bind pretend
+    assert eval taken() == [_, _, _, _, _, 50.0, 52.0, 57.0]
+}
+
+test only_the_newest {
+    bind newest
+    bind pretend
+    assert eval taken() == [_, _, _, _, _, 57.0]
+}
+
+adaptor all_together serves quotes_together {
+    let open = opening()
+    quotes_together = if open { prices_of(burst(exchange({"ACME",}))) }
+}
+
+fn prices_of(quotes: atomic<list<Quote>>) -> atomic<list<f64>> {
+    when {
+        var prices: list<f64> = []
+        for quote in quotes { prices += [quote.price] }
+        return prices
+    }
+}
+
+test all_in_one_cycle {
+    bind all_together
+    bind pretend
+    assert eval quotes_together() == [_, _, _, _, _, [50.0, 52.0, 57.0]]
+}
+
+# What the desk sends.
+
+fn two_screens(first: str, second: str) -> set<str> {
+    let a = screen(first)
+    let b = screen(second)
+    return asked()
+}
+
+test the_wanted_symbols_go_out {
+    bind market_desk
+    bind pretend
+    assert eval two_screens(first: ["ACME"], second: [_, _, _, "BOLT"])
+        == [{"ACME",}, _, _, delta<set<str>>(added: {"BOLT",})]
+}
+
+# A link that drops and comes back.
+
+adaptor unsteady serves exchange {
+    exchange = recorded()
+    exchange.status = line()
+}
+
+fn line() -> result<channel_status, error> {
+    yield 2us: err(error(message: "line down"))
+    yield 1us: ok(channel_status.connecting)
+    yield 1us: ok(channel_status.connected)
+}
+
+test the_link_drops {
+    bind market_desk
+    bind unsteady
+    assert eval light() == ["connected", _, _, "failed", "connecting", "connected"]
+}

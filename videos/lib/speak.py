@@ -39,7 +39,8 @@ if V["engine"] == "kokoro":
     pipe, RATE = KPipeline(lang_code=V["lang"], repo_id="hexgrad/Kokoro-82M"), 24000
     def raw(text, speed):
         audio, words, pos, off = [], [], 0, 0.0
-        for r in pipe(text, voice=V["model"], speed=speed, split_pattern=None):
+        # *word* in a script is said with full stress: a keyword such as `when` is weak without it.
+        for r in pipe(re.sub(r"\*(\w+)\*", r"[\1](2)", text), voice=V["model"], speed=speed, split_pattern=None):
             for k in r.tokens:
                 i = text.find(k.text, pos)
                 if i < 0: continue

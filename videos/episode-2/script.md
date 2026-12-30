@@ -85,7 +85,7 @@ Seen: the box "average of 3" opens and shows two boxes, `last_three` and `mean`,
 
 > [open] The average is a small graph of its own. [keep3] One box keeps the last three prices, and [mean] the next one takes their mean.
 (pause 0.9)
-> [node] Both boxes are nodes. [when] The when block of the first one runs each time a price arrives.
+> [node] Both boxes are nodes. [when] The {when|*when*} block of the first one runs each time a price arrives.
 (pause 0.6)
 > [mem] The three prices live in that node, [stay] and the mean reads them once there are three.
 (pause 0.8)
@@ -166,5 +166,5 @@ Seen: the program `today` with its two sources. Then the terminal: `hgl run`, an
 
 Seen: the graph; the box that keeps the prices lights up. Then the closing title.
 
-> [conn] This episode connected the boxes. [next] The next one opens them: nodes and when, where the work gets done.
+> [conn] This episode connected the boxes. [next] The next one opens them: nodes and {when|*when*}, where the work gets done.
 (pause 2.6)

@@ -10,9 +10,9 @@ Seen: the desk from episode 2 at price 52. Then the wiring of `desk` and the bod
 (pause 0.3)
 > [desk] The desk connects its boxes. [wire] The work gets done inside them.
 (pause 0.5)
-> [node] Open the average. The box that takes the prices has a when block. That makes it a node, and it handles each price as it arrives.
+> [node] Open the average. The box that takes the prices has a {when|*when*} block. That makes it a node, and it handles each price as it arrives.
 (pause 0.6)
-> [window] This when has no condition beside it. A price arrives, and the block sends it into the window.
+> [window] This {when|*when*} has no condition beside it. A price arrives, and the block sends it into the window.
 (pause 0.6)
 > The graph is built once. The node runs again for every price.
 (pause 0.6)
@@ -24,7 +24,7 @@ Seen: `value_on_price` and its test. The price and shares have separate paths in
 
 > [mark] The desk wants to mark its holding when a quote arrives. A purchase changes the number of shares it holds. The next quote will put a value on that new holding.
 (pause 0.5)
-> [selector] The value node still takes two inputs. In the when header, modified price picks the price as the input that wakes this node. The body multiplies it by the shares on hand.
+> [selector] The value node still takes two inputs. In the {when|*when*} header, modified price picks the price as the input that wakes this node. The body multiplies it by the shares on hand.
 (pause 0.6)
 > [first] Read the test from left to right. The first price is {52|fifty-two}. The desk has yet to receive the number of shares. By default the block needs both inputs to hold a value. This column stays empty.
 (pause 0.7)
@@ -43,7 +43,7 @@ Seen: the screen gets a value while the alert is still empty. Show `show_early` 
 
 > [wait] At the start of the day, the desk can value the holding as soon as it has both a price and a share count. The alert has to wait for three prices. We can show the value while the average is filling.
 (pause 0.6)
-> [admit] In the screen node, when valid value means the block can run as soon as the value input is ready. A tick on either input wakes the node. The alert may still have no value when the block runs.
+> [admit] In the screen node, {when|*when*} valid value means the block can run as soon as the value input is ready. A tick on either input wakes the node. The alert may still have no value when the block runs.
 (pause 0.6)
 > [guard] Inside the block, valid alert tests whether the alert can be read. If it can, the screen puts it beside the value. Otherwise the screen shows the value on its own.
 (pause 0.6)
@@ -58,7 +58,7 @@ Seen: the screen gets a value while the alert is still empty. Show `show_early` 
 
 Seen: `desk_alert` and its test. Highlight the condition and the line that returns on each price.
 
-> [two] The alert node has two when blocks. The engine checks them in the order they are written. Both blocks need a price and an average.
+> [two] The alert node has two {when|*when*} blocks. The engine checks them in the order they are written. Both blocks need a price and an average.
 (pause 0.6)
 > [quiet] At {52|fifty-two}, the average is {50|fifty}. The gap is two. The first condition fails. The second block returns quiet.
 (pause 0.7)
@@ -75,7 +75,7 @@ Seen: `session_note` above a timeline. The timeline moves from opening through t
 (pause 0.6)
 > [before] Start runs once when the node starts. It runs before the inputs have values. Here it prints desk open.
 (pause 0.6)
-> [middle] The empty when block makes this function a node. It does nothing as prices arrive, and sends no result to the screen. The price connection gives it access to the last quote at closing.
+> [middle] The empty {when|*when*} block makes this function a node. It does nothing as prices arrive, and sends no result to the screen. The price connection gives it access to the last quote at closing.
 (pause 0.6)
 > [close] Stop runs as the node shuts down. It checks valid price before reading the quote. If the last quote was {57|fifty-seven}, it prints closing price {57|fifty-seven}.
 (pause 0.6)
