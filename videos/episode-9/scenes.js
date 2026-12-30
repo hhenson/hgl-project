@@ -52,7 +52,7 @@ const wanted = (rows, o) => panel(622, 180, 280, 200, 'spot.keys', rows, o);
 const table = (rows, o) => panel(622, 430, 280, 200, 'spot', rows, { stroke: COL.tick, ...o });
 const PRICES = [['ACME', '50'], ['BOLT', '20'], ['CORE', '7']];
 const quoteRows = (n = 3, coreAlpha = 1) => PRICES.slice(0, n).map(([label, value]) => ({ label, value, alpha: label === 'CORE' ? coreAlpha : 1 }));
-const under = (lines, active, o = {}) => code(110, 676, 1700, lines, { size: 31, lh: 42, active, ...o });
+const under = (lines, active, o = {}) => hglCode(110, 676, 1700, lines, { size: 31, lh: 42, active, ...o });
 
 scene('open', (t, c) => {
   heading(c('title') < 0 ? 'Three screens, one exchange' : 'Services');

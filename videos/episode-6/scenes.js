@@ -42,20 +42,22 @@ scene('open', (t, c) => {
   const value = port(690, 575, 'value');
   const alert = port(1130, 270, 'alert');
   const screen = port(1540, 418, 'screen');
-  edge(price, average, { fromDy: 10 });
-  edge(price, value, { fromDy: 27, toDy: -24 });
-  edge(shares, value, { toDy: 14 });
-  edge(price, alert, { fromDy: -24, toDy: -20 });
-  edge(average, alert, { toDy: 23, live: flash(c('alarm')) });
-  edge(value, screen, { toDy: 24 });
-  edge(alert, screen, { toDy: -24 });
+  withAlpha(0.35, () => {
+    edge(price, average, { fromDy: 10 });
+    edge(price, value, { fromDy: 27, toDy: -24 });
+    edge(shares, value, { toDy: 14 });
+    edge(price, alert, { fromDy: -24, toDy: -20 });
+    edge(average, alert, { toDy: 23 });
+    edge(value, screen, { toDy: 24 });
+    edge(alert, screen, { toDy: -24 });
+  });
   const calm = c('quiet') >= 0;
   [[price, calm ? '52' : '57'], [shares, '100'], [average, calm ? '50' : '53'], [value, calm ? '5,200' : '5,700'],
-    [alert, calm ? 'quiet' : 'ALARM']].forEach(([n, v]) => node(n, { value: v, glow: n === alert ? flash(c(calm ? 'quiet' : 'alarm')) : 0 }));
-  deskScreen(1400, 333, 370, [{ label: '', value: calm ? '5200.0 quiet' : '5700.0 ALARM', color: calm ? undefined : COL.bad }],
-    { title: 'screen', rh: 85, size: 36 });
+    [alert, calm ? 'quiet' : 'ALARM']].forEach(([n, v]) => node(n, { value: v, dim: n === alert ? 0 : 1, glow: n === alert ? flash(c(calm ? 'quiet' : 'alarm')) : 0 }));
+  withAlpha(0.35, () => deskScreen(1400, 333, 370, [{ label: '', value: calm ? '5200.0 quiet' : '5700.0 ALARM', color: calm ? undefined : COL.bad }],
+    { title: 'screen', rh: 85, size: 36 }));
   withAlpha(rise(c('alarm')), () => {
-    code(120, 700, 1680, excerpt('const fn alarm', 2), { size: 37, lh: 56, active: 1 });
+    hglCode(120, 700, 1680, excerpt('const fn alarm', 2), { size: 37, lh: 56, active: 1 });
     text(c('quiet') < 0 ? '57 − 53 = 4  →  ALARM' : '52 − 50 = 2  →  quiet',
       1755, 895, { size: 32, align: 'right', color: COL.tick });
   });
@@ -70,7 +72,7 @@ scene('gate', (t, c) => {
   const result = port(820, 534, 'if');
   const open = [false, true, true, false, true][step];
   const held = ['50', '50', '52', '51', '51'][step];
-  code(120, 153, 1680, excerpt('fn quote_panel', 1), { size: 36, lh: 55 });
+  hglCode(120, 153, 1680, excerpt('fn quote_panel', 1), { size: 36, lh: 55 });
   arrow(flag.x, flag.y + NH / 2, result.x, result.y - NH / 2, { color: COL.input });
   if (open) {
     edge(price, result, { live: flash(c(marks[step])) });
@@ -129,11 +131,11 @@ scene('route', (t, c) => {
   const bond = c('active') >= 0;
   const high = c('high') >= 0;
   if (high) {
-    code(120, 162, 1680, excerpt('fn highest_price', 9), { size: 35, lh: 48, active: 3 });
+    hglCode(120, 162, 1680, excerpt('fn highest_price', 9), { size: 35, lh: 48, active: 3 });
   } else {
-    code(120, 162, 1680, excerpt('enum Instrument', 1), { size: 34, lh: 45 });
+    hglCode(120, 162, 1680, excerpt('enum Instrument', 1), { size: 34, lh: 45 });
     withAlpha(rise(c('switch')), () => {
-      code(120, 280, 1680, excerpt('fn instrument_panel', 6), {
+      hglCode(120, 280, 1680, excerpt('fn instrument_panel', 6), {
         size: 30, lh: 38, active: bond ? 3 : 2,
       });
       panelGraph({ y: 700, kind: bond ? 'bond' : 'share', price: '', high: '', panel: '' });
@@ -159,13 +161,13 @@ scene('restart', (t, c) => {
 scene('keep', (t, c) => {
   heading('Keep the tracker outside');
   if (c('during') >= 0) {
-    code(120, 164, 1680, excerpt('        kind: [Instrument.share, Instrument.bond, Instrument.share]', 4, -1),
+    hglCode(120, 164, 1680, excerpt('        kind: [Instrument.share, Instrument.bond, Instrument.share]', 4, -1),
       { size: 31, lh: 47 });
     trace(430, [['kind input', ['share', 'bond', 'share']],
       ['price input', ['50', '57', '_']], ['panel publication', ['50', '57', '57']]], 2);
     return;
   }
-  code(120, 158, 1680, excerpt('fn retained_panel', 7), { size: 31, lh: 42, active: 1 });
+  hglCode(120, 158, 1680, excerpt('fn retained_panel', 7), { size: 31, lh: 42, active: 1 });
   if (c('same') >= 0) {
     trace(570, [['kind input', kindTicks], ['price input', priceTicks],
       ['Tracker inside', localTicks], ['Tracker outside', retainedTicks]], 6, c('compare') >= 0 ? 5 : -1);

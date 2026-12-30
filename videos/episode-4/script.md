@@ -8,10 +8,10 @@ Tone, level and pace: [series plan](../SERIES.md).
 Seen: the desk sends 46, holds it through 48, sends 50, holds it through 52, and sends 57.
 The quote is a separate line from the desk summary. A test excerpt follows.
 
-> [desk] A trading desk watches a price. It sends a quote when the price has moved by at least four.
+> [desk] The desk now sends quotes, and it sends one only when the price has moved by at least four.
 > [first] The first price is forty-six. The desk sends it straight away.
 (pause 0.7)
-> [small] Then the price is forty-eight. The move is two. The quote on the screen stays at forty-six.
+> [small] At forty-eight the move is two. The quote stays at forty-six.
 > [enough] At fifty the move is four. The desk sends fifty.
 (pause 0.7)
 > [compare] Look at what we compared. From forty-eight to fifty is only two. From forty-six, the price we sent, it is four.
@@ -24,15 +24,15 @@ The quote is a separate line from the desk summary. A test excerpt follows.
 (pause 0.9)
 > The absolute value in the condition makes the rule work in both directions. A drop of four can send a quote just as a rise of four can.
 (pause 1.2)
-> [test] In the test, the first list has all five prices. The result list has the three quotes. The two underscores check for silence.
-> [title] That is the first kind of remembering. The node can read what it put on the screen.
+> [test] In the test, two underscores check for silence.
+> [title] So a node can read what it sent last.
 (pause 2.0)
 
 ## count: Count the arrivals
 
 Seen: the price now feeds a counter as well. A repeated price advances it. A fresh count starts at one.
 
-> [want] The desk also wants a count of the prices it has received. A price can arrive and leave the quote alone. It still belongs in this count.
+> [want] The desk also counts the prices it receives, whether or not it sends a quote.
 > [state] Inside the counter, state declares a whole number called count. A fresh counter starts at zero.
 (pause 1.0)
 > [tick] Each price tick adds one. The return sends the new total to the screen.
@@ -41,7 +41,7 @@ Seen: the price now feeds a counter as well. A repeated price advances it. A fre
 > [repeat] Then forty-eight arrives again. This is a tick carrying the same number. The count reaches three.
 > [fresh] Start a new evaluation. Its first price gives one, because that evaluation has its own counter.
 (pause 0.7)
-> [history] The stored count belongs to this instance of the node. Within one run, it carries the count from one price to the next.
+> [history] Each instance of the node has a count of its own.
 > [restore] If a saved run is resumed, the count keeps its saved value. It does not go back to zero.
 (pause 2.0)
 
@@ -49,8 +49,8 @@ Seen: the price now feeds a counter as well. A repeated price advances it. A fre
 
 Seen: a fixed holding of 100 shares. The caption appears before the first price, then feeds each line.
 
-> [holding] Now take a view of the desk where the holding is fixed at one hundred shares. Each new price gives us a line about that holding.
-> [make] The words holding one hundred shares are the same on every line. We can do that piece of formatting once.
+> [holding] Here the holding is fixed at one hundred shares, and each price gives one line about it.
+> [make] The words holding one hundred shares are the same on every line, so they are made once.
 > [cache] The cache declaration saves the caption in this node. The share count is marked const, so it is fixed before the node starts. The text can be made right then.
 (pause 0.6)
 > [read] The first price arrives. The node reads the saved text and adds the price at the end.
@@ -63,11 +63,11 @@ Seen: a fixed holding of 100 shares. The caption appears before the first price,
 
 Seen: the average-of-three box from the desk opens on a strip of twenty cells. Arrivals fill it, then its first cell changes as the oldest price drops away.
 
-> [three] The desk already had a window of three prices for its average. Now give the price a second window with room for twenty arrivals.
+> [three] The average used a window of three. This one has room for twenty arrivals.
 > [slots] Each return from last twenty adds one price to the window. The cells read from oldest to newest. A cycle with no price adds no cell.
-> Two arrivals at the same price would take two places. A window of twenty arrivals can hold twenty different prices or several copies of the same one.
+> Two arrivals at the same price take two places.
 (pause 1.0)
-> [grow] The first five prices are the same ones we saw at the start. More arrive. The window keeps filling.
+> [grow] Prices arrive, and the window fills.
 (pause 0.7)
 > [guard] The box on the right waits for all twenty. All valid is the test for that. The window size in this declaration also sets how many the reader waits for.
 > [full] The twentieth arrival fills the strip. The reader takes position zero. That is forty-six, the oldest price still in the window.
@@ -85,8 +85,8 @@ Seen: wiring seeds one store entry. Two readers use it to label the price and th
 > [put] Here the graph puts {ABC|A B C} under the key symbol as it is built. The entry is in global state before either reader starts.
 (pause 1.1)
 > [get] Both readers inject global state and get the text at that key.
-> [wake] Follow the arrows into the two boxes. A price or a summary wakes its box. The price reader puts the name beside fifty. The summary reader puts it beside the value and the alert.
-> Reading the store adds no arrow, so writing the entry does not wake a reader. The name is already there when the first prices arrive. The summary still waits for the three prices that its average needs.
+> [wake] A price or a summary wakes its box, and the box reads the name.
+> Reading the store adds no arrow, so writing the entry does not wake a reader.
 (pause 1.2)
 > [run] The store lasts for this run. A new run has its own store and this graph puts the name there again.
 > [key] A key has one type throughout the program. Symbol holds text. A reader that asks for a number under that key disagrees with the writer about what the entry holds.

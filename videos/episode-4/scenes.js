@@ -10,7 +10,7 @@ function excerpt(start, source = memory) {
 }
 
 function showCode(lines, active = null) {
-  code(120, 155, 1680, lines.map(s => ({ s })), { size: 29, lh: 43, active });
+  hglCode(120, 155, 1680, lines.map(s => ({ s })), { size: 29, lh: 43, active });
 }
 
 const priceNode = { x: 270, y: 690, label: 'price', kind: 'input' };

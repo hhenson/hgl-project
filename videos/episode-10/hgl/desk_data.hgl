@@ -1,0 +1,80 @@
+module desk_data
+
+# A feed: the desk's reference data.
+
+feed instruments() -> dict<str, i64>
+feed accounts() -> set<str>
+
+adaptor reference_data serves instruments, accounts {
+    instruments = lots()
+    accounts = books()
+}
+
+fn lots() -> dict<str, i64> {
+    yield 1us: {"ACME": 100, "BOLT": 10}
+    yield 3us: {"CORE": 50}
+}
+
+fn books() -> set<str> {
+    yield 1us: {"alpha", "beta"}
+}
+
+fn listed(open: bool) -> dict<str, i64> => if open { instruments() }
+
+fn lot_size(symbol: str) -> i64 => instruments()[symbol]
+
+test open_from_the_start {
+    bind reference_data
+    assert eval listed(open: [true])
+        == [_, {"ACME": 100, "BOLT": 10}, _, _, {"CORE": 50}]
+}
+
+test a_screen_opens_later {
+    bind reference_data
+    assert eval listed(open: [_, _, true])
+        == [_, _, {"ACME": 100, "BOLT": 10}, _, {"CORE": 50}]
+}
+
+test the_lot_size_of_one {
+    bind reference_data
+    assert eval lot_size(symbol: [_, _, "BOLT", _, _, "CORE"]) == [_, _, 10, _, _, 50]
+}
+
+test the_accounts {
+    bind reference_data
+    assert eval accounts() == [_, {"alpha", "beta"}]
+}
+
+# A publish: what each trader has bought.
+
+publish bought(shares: i64)
+feed total() -> i64
+
+adaptor position_desk serves bought, total {
+    total = sum_of(bought.shares)
+}
+
+const fn sum_of(held: dict<requestor_id, i64>) -> i64 {
+    var sum = 0
+    for trader, shares in held { sum += shares }
+    return sum
+}
+
+fn trader(shares: i64) { bought(shares) }
+
+fn trading(first: i64, second: i64) -> i64 {
+    trader(first)
+    trader(second)
+    return total()
+}
+
+test two_traders_one_total {
+    bind position_desk
+    assert eval trading(first: [100, _, 150], second: [_, 20])
+        == [0, 100, 120, 170]
+}
+
+test equal_numbers_stay_apart {
+    bind position_desk
+    assert eval trading(first: [100], second: [100]) == [0, 200]
+}

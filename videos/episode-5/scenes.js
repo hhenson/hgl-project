@@ -38,24 +38,33 @@ const b = { price: '84', shares: '10', avg: '82', val: '840', alert: 'quiet', sc
 
 scene('open', (t, c) => {
   heading(c('more') < 0 ? 'One price' : 'Many of everything');
-  graph(30, -35, 1, { ...a, screen: c('screen') >= 0 ? a.screen : '' }, flash(c('desk')));
+  const more = rise(c('more'));
+  withAlpha(0.35, () => graph(560, 90, 0.68, {}, 0));
+  withAlpha(rise(c('screen')) * (1 - more), () => box(150, 270, 300, 190, { fill: null, stroke: COL.tick, dash: [12, 10], width: 4 }));
+  withAlpha(more, () => {
+    deskScreen(110, 230, 400, [{ label: 'bid', value: '50' }, { label: 'ask', value: '51' }], { title: 'a quote', rh: 72, size: 42 });
+    withAlpha(rise(c('more'), 2.4), () => {
+      node({ x: 250, y: 610, label: 'instrument A', kind: 'input' });
+      node({ x: 250, y: 780, label: 'instrument B', kind: 'input' });
+    });
+  });
 });
 
 scene('quote', (t, c) => {
   heading('Two sides of a quote');
   const adapter = rise(c('bid'));
   withAlpha(1 - adapter, () => {
-    withAlpha(rise(c('fields')), () => code(120, 210, 730, excerpt('struct Quote', 4), { size: 44 }));
+    withAlpha(rise(c('fields')), () => hglCode(120, 210, 730, excerpt('struct Quote', 4), { size: 44 }));
     deskScreen(1030, 210, 770, [
       { label: 'bid', value: '50.0' }, { label: 'ask', value: '51.0' },
     ], { title: 'quote', alpha: rise(c('sides')) });
-    withAlpha(rise(c('names')), () => code(120, 560, 1680, excerpt('    let both =', 1), { size: 43 }));
+    withAlpha(rise(c('names')), () => hglCode(120, 560, 1680, excerpt('    let both =', 1), { size: 43 }));
     withAlpha(rise(c('field')), () => {
-      code(120, 700, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1 });
+      hglCode(120, 700, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1 });
     });
   });
   withAlpha(adapter, () => {
-    code(120, 160, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1, activeAlpha: rise(c('same')) });
+    hglCode(120, 160, 1680, excerpt('fn quote_desk', 2), { size: 42, active: 1, activeAlpha: rise(c('same')) });
     graph(300, 205, .76, a, flash(c('same')));
     withAlpha(rise(c('same')), () => {
       deskScreen(120, 395, 200, [{ label: 'bid', value: '50.0' }], { title: 'quote', size: 27, rh: 68 });
@@ -68,15 +77,15 @@ scene('missing', (t, c) => {
   heading('The ask is withdrawn');
   const trace = rise(c('trace')), desk = rise(c('still'));
   withAlpha(1 - trace, () => {
-    code(120, 210, 730, excerpt('struct Quote', 4), { size: 44, active: 2, activeAlpha: rise(c('nullable')) });
+    hglCode(120, 210, 730, excerpt('struct Quote', 4), { size: 44, active: 2, activeAlpha: rise(c('nullable')) });
     deskScreen(1030, 210, 770, [
       { label: 'bid', value: '50.0' },
       { label: 'ask', value: 'null', color: COL.tick, glow: flash(c('withdraw')) },
     ], { title: 'quote' });
   });
   withAlpha(trace * (1 - desk), () => {
-    code(120, 160, 1680, excerpt('fn has_ask', 1), { size: 36, lh: 45 });
-    code(120, 270, 1680, excerpt('test the_ask_is_withdrawn', 5), { size: 33, lh: 57 });
+    hglCode(120, 160, 1680, excerpt('fn has_ask', 1), { size: 36, lh: 45 });
+    hglCode(120, 270, 1680, excerpt('test the_ask_is_withdrawn', 5), { size: 33, lh: 57 });
     const cards = [
       { label: 'ask 51.0', value: 'true' },
       { label: 'ask null', value: 'false' },
@@ -89,14 +98,14 @@ scene('missing', (t, c) => {
     });
   });
   withAlpha(desk, () => {
-    code(120, 155, 1680, excerpt('test the_desk_can_read', 10), { size: 34, lh: 52 });
+    hglCode(120, 155, 1680, excerpt('test the_desk_can_read', 10), { size: 34, lh: 52 });
     deskScreen(120, 760, 650, [{ label: 'screen', value: '5000.0 quiet' }], { title: 'third cycle', rh: 84 });
   });
 });
 
 scene('collection', (t, c) => {
   heading('Two positions');
-  withAlpha(rise(c('lists')), () => code(120, 160, 1680, excerpt('fn book', 1), { size: 33 }));
+  withAlpha(rise(c('lists')), () => hglCode(120, 160, 1680, excerpt('fn book', 1), { size: 33 }));
   const lanes = [
     { name: 'A', quote: '50.0 / null', shares: '100', result: '5000.0 quiet' },
     { name: 'B', quote: '84.0 / 85.0', shares: '10', result: '840.0 quiet' },
@@ -112,7 +121,7 @@ scene('collection', (t, c) => {
 
 scene('mapping', (t, c) => {
   heading('One desk per position');
-  code(120, 150, 1680, excerpt('fn book', 2), { size: 33, lh: 52, active: 1, activeAlpha: rise(c('map')) });
+  hglCode(120, 150, 1680, excerpt('fn book', 2), { size: 33, lh: 52, active: 1, activeAlpha: rise(c('map')) });
   const result = rise(c('result'));
   for (const [i, value] of [a, b].entries()) {
     const cue = c(i === 0 ? 'first' : 'second');
@@ -155,8 +164,8 @@ scene('check', (t, c) => {
     ], { alpha: rise(c('third')) });
   });
   withAlpha(assertions, () => {
-    code(120, 160, 1680, excerpt('fn first_row', 2), { size: 32, lh: 46 });
-    code(120, 320, 800, excerpt('test the_book_keeps', 8), { size: 26, lh: 50 });
-    code(945, 320, 855, excerpt('    assert eval first_row', 6), { size: 26, lh: 62 });
+    hglCode(120, 160, 1680, excerpt('fn first_row', 2), { size: 32, lh: 46 });
+    hglCode(120, 320, 800, excerpt('test the_book_keeps', 8), { size: 26, lh: 50 });
+    hglCode(945, 320, 855, excerpt('    assert eval first_row', 6), { size: 26, lh: 62 });
   });
 });

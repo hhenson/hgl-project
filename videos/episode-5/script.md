@@ -7,15 +7,11 @@ The scene names and marks follow episode 2. Displayed code comes from `hgl/desk.
 Seen: the episode 2 graph, then its screen at price 50.
 
 (pause 0.3)
-> [desk] A trading desk watches a price. It holds a hundred shares. The price tells the desk what the shares are worth.
+> [desk] So far the desk has had one number coming in. [screen] Now it gets two things that belong together. [more] First the two sides of a quote, then two instruments.
 (pause 0.4)
-> The desk also keeps an average of the last three prices. It raises an alert when the price is more than three above that average.
 (pause 0.8)
-> [screen] Here is the desk from episode two. The price is fifty. The holding is worth five thousand, and the alert is quiet.
 (pause 0.7)
-> [more] Today the desk gets two new things to keep together. First it gets two sides of a quote. Then it gets two instruments to watch.
 (pause 0.4)
-> The price calculation will run for each instrument.
 (pause 1.0)
 
 ## quote: Two sides of a quote
@@ -32,13 +28,11 @@ Seen: the struct and a quote with a numbered bid and ask. Then the adapter draws
 (pause 0.4)
 > [field] To read the bid, look at the second line of the function. Write the name of the quote, a dot, and the name of the field.
 (pause 0.8)
-> [bid] This desk uses the bid as its price. A small function takes a quote and the number of shares.
+> [bid] This desk uses the bid as its price, and passes it on with the number of shares.
 (pause 0.4)
-> It passes the bid and the shares into the desk we already have.
 (pause 0.8)
-> [same] Follow the arrow from the quote into the price input of the graph. A quote can tell us about both sides of the market.
+> [same] The desk behind it has not changed.
 (pause 0.4)
-> For the value and the alert, the desk has chosen one side to watch.
 (pause 1.0)
 
 ## missing: The ask is withdrawn
@@ -61,9 +55,8 @@ Seen: the ask becomes null, then the ask test and the bid-only desk test.
 (pause 0.4)
 > [returns] In the fourth column the two-sided quote arrives again, and the answer is true.
 (pause 0.8)
-> [still] Now give the desk three bids. They are forty-six, forty-eight, and fifty. The last quote has no ask. That third bid completes the average.
+> [still] The desk reads only the bid, so a quote with no ask still gives it a price.
 (pause 0.4)
-> The desk says five thousand, quiet.
 (pause 1.0)
 
 ## collection: Two positions
@@ -91,11 +84,10 @@ Seen: the map call, then the episode 2 graph in each lane, fed by the quote's bi
 
 > [map] Read the body of book. Map takes the one-instrument function first. After it come the two lists that supply its arguments.
 (pause 0.8)
-> [first] For the first position, map wires one call with the first quote and the first holding. Inside that call is the single-instrument graph we have been using.
+> [first] For the first position, map wires one desk with the first quote and the first holding.
 (pause 0.8)
-> [second] For the second position, map wires another call. This one reads the second quote and the second holding. Each call has a window of its own.
+> [second] For the second, it wires another desk. Each has a window of its own.
 (pause 0.4)
-> As bids arrive, each average uses the bids from its own instrument.
 (pause 0.8)
 > [result] Follow the arrows out of the two calls. Each produces one line for the screen. Map puts those lines in the corresponding positions of the result list.
 (pause 1.0)
@@ -104,23 +96,18 @@ Seen: the map call, then the episode 2 graph in each lane, fed by the quote's bi
 
 Seen: the input bids and output rows from the book test, with the last cycle highlighted. Then the row functions, quote definitions and two assertions.
 
-> [warm] In the book test, each instrument starts with three quotes. A has bids of forty-six, forty-eight, and fifty. B has eighty, eighty-two, and eighty-four.
+> [warm] Each instrument starts with three quotes.
 (pause 0.8)
-> [third] Read the third column. A's hundred shares are worth five thousand. B's ten shares are worth eight hundred and forty.
+> [third] In the third column both desks have an average, and both speak.
 (pause 0.4)
-> Each bid is two above its own average, so both lines say quiet.
 (pause 0.8)
-> [new] In the fourth column only A gets a new quote. Its bid is fifty-seven. Its window now holds forty-eight, fifty, and fifty-seven.
+> [new] In the fourth column only A gets a quote, at fifty-seven. A raises the alarm.
 (pause 0.4)
-> The bid is more than three above their average. A's line says five thousand seven hundred, alarm.
 (pause 0.8)
-> [quiet] B receives no quote in that column. The test for the second row expects an underscore there. On the desk drawing we leave B's last line visible.
+> [quiet] B gets no quote, and its desk does not run. The test expects an underscore there.
 (pause 0.9)
-> [asserts] First row puts A and B into a list, calls the book, and reads position zero. Second row reads position one. The names on the left of the input traces say which instrument gets each quote.
+> [asserts] Each row has its own assertion. The first checks the alarm of A. The second checks that B sent nothing.
 (pause 0.4)
-> The four entries for A and the four entries for B are the four cycles, in order.
 (pause 0.4)
-> In the first two columns, each desk is still filling its window. The expected lines start in the third column.
 (pause 0.4)
-> The first trace checks A's alarm. The second checks that B sent nothing.
 (pause 0.9)

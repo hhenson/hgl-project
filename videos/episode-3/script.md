@@ -8,15 +8,14 @@ Code on screen comes from `hgl/`.
 Seen: the desk from episode 2 at price 52. Then the wiring of `desk` and the body of `last_three`.
 
 (pause 0.3)
-> [desk] A trading desk watches one price. It follows the value of its shares, keeps a running average, and raises an alarm when the price is more than three above that average.
+> [desk] The desk connects its boxes. [wire] The work gets done inside them.
 (pause 0.5)
-> [wire] Here is the function that connects the desk. Follow the price into the average. Follow the average into the alert. The return line connects the screen to the result of the desk.
+> [node] Open the average. The box that takes the prices has a when block. That makes it a node, and it handles each price as it arrives.
 (pause 0.6)
-> [node] Open the average and look at the box that takes prices. Its function contains a when block. That makes it a node. The graph connects it. The node handles prices as they arrive.
+> [window] This when has no condition beside it. A price arrives, and the block sends it into the window.
 (pause 0.6)
-> [window] Here, when has no condition written beside it. A price arrives, and the block sends it into the window. The window supplies the three prices the mean will read.
+> The graph is built once. The node runs again for every price.
 (pause 0.6)
-> When the graph is built, the price connection is already in place. The price itself arrives later, while the graph is running.
 (pause 1.0)
 
 ## wake: Which input wakes the node?
@@ -31,7 +30,7 @@ Seen: `value_on_price` and its test. The price and shares have separate paths in
 (pause 0.7)
 > [holding] Next the shares tick with {120|one hundred and twenty}. The holding is now available. The value node waits for a price tick.
 (pause 0.6)
-> Think of the empty price cell in this column as a gap in the arrivals. The price input still holds {52|fifty-two} from the column before.
+> The price input still holds {52|fifty-two} from the column before.
 (pause 0.6)
 > [quote] Then a price of {57|fifty-seven} arrives. The block reads {120|one hundred and twenty} from the shares input, and returns {6,840|six thousand eight hundred and forty}.
 (pause 0.6)
@@ -87,15 +86,15 @@ Seen: `session_note` above a timeline. The timeline moves from opening through t
 
 Seen: the updated graph and `open_desk`. Then the full desk test, column by column.
 
-> [connect] Here is the desk with the new nodes connected. The session note takes the price. The value node takes the price and shares. The alert takes the price and the average. The screen takes the value and the alert.
+> [connect] With these nodes in place, the screen no longer waits for the average.
 (pause 0.6)
-> [early] The first price gives the screen a value. [second] The second price updates it, and the window now has two prices.
+> [early] It speaks at the first price, [second] and at the second.
 (pause 0.5)
-> [third] On the third price the alert joins the value. [fourth] On the fourth, the value rises and the alert still says quiet. [fifth] On the fifth, the price reaches {57|fifty-seven} and the screen shows alarm.
+> [third] At the third the alert joins in. [fourth] The fourth is quiet, [fifth] and the fifth raises the alarm.
 (pause 0.6)
-> [buy] The purchase is the last column. The share count moves from {100|one hundred} to {120|one hundred and twenty}, and the screen has no new line. The price has held at {57|fifty-seven} since the previous column.
+> [buy] In the last column the desk buys twenty shares. No line comes out, because only a price wakes the value now.
 (pause 0.6)
-> [test] The underscore in the result list checks that silence. Each quoted line checks what the desk sent in its own cycle.
+> [test] The underscore checks that silence.
 (pause 1.0)
 
 ## next: What the node keeps
