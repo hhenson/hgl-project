@@ -45,36 +45,50 @@ test the_accounts {
     assert eval accounts() == [_, {"alpha", "beta"}]
 }
 
-# A publish: what each trader has bought.
+# A publish: what each trader holds.
 
-publish bought(shares: i64)
-feed total() -> i64
-
-adaptor position_desk serves bought, total {
-    total = sum_of(bought.shares)
+struct Position {
+    instrument: str
+    qty: i64
 }
 
-const fn sum_of(held: dict<requestor_id, i64>) -> i64 {
-    var sum = 0
-    for trader, shares in held { sum += shares }
-    return sum
+publish holding(position: atomic<Position>)
+feed totals() -> dict<str, i64>
+
+adaptor position_desk serves holding, totals {
+    totals = sums_of(holding.position)
 }
 
-fn trader(shares: i64) { bought(shares) }
+const fn sums_of(held: dict<requestor_id, Position>) -> dict<str, i64> {
+    var sums: dict<str, i64> = {:}
+    for trader, position in held {
+        let name = position.instrument
+        if get(sums, name) == null { sums[name] = 0 }
+        sums[name] += position.qty
+    }
+    return sums
+}
 
-fn trading(first: i64, second: i64) -> i64 {
+fn trader(position: atomic<Position>) { holding(position) }
+
+fn trading(first: atomic<Position>, second: atomic<Position>) -> dict<str, i64> {
     trader(first)
     trader(second)
-    return total()
+    return totals()
 }
 
-test two_traders_one_total {
+const fn pos(instrument: str, qty: i64) -> Position => Position(instrument: instrument, qty: qty)
+
+test two_traders {
     bind position_desk
-    assert eval trading(first: [100, _, 150], second: [_, 20])
-        == [0, 100, 120, 170]
+    assert eval trading(
+        first: [pos("ACME", 100), _, pos("ACME", 150)],
+        second: [_, pos("BOLT", 20)],
+    ) == [{:}, {"ACME": 100}, {"ACME": 100, "BOLT": 20}, {"ACME": 150, "BOLT": 20}]
 }
 
-test equal_numbers_stay_apart {
+test equal_positions_stay_apart {
     bind position_desk
-    assert eval trading(first: [100], second: [100]) == [0, 200]
+    assert eval trading(first: [pos("ACME", 100)], second: [pos("ACME", 100)])
+        == [{:}, {"ACME": 200}]
 }
