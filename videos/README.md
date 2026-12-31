@@ -1,6 +1,6 @@
 # The HGL videos
 
-Short videos that explain HGL with one small trading desk. [SERIES.md](SERIES.md) has the plan, the tone, the pace and the list of episodes. Read it first.
+Short videos that explain HGL with one small trading desk. [SERIES.md](SERIES.md) has the plan, the tone, the pace and the list of episodes. Read it first. The published episodes are in [one playlist](https://www.youtube.com/playlist?list=PLCOQ1sn-sg4A).
 
 An episode is a folder:
 
