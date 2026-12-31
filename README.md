@@ -6,6 +6,9 @@ specification, mandatory core, standard library, compiler, and Rust runtime toge
 **New to HGL?** [Build with HGL](docs/build-with-hgl.md) routes you to the right
 reference and gives you a small example to check and run.
 
+**Prefer to watch?** The [HGL videos](https://www.youtube.com/playlist?list=PLCOQ1sn-sg4A) explain the language in eleven
+short episodes, all with one small trading desk.
+
 | Repository | Owns |
 | --- | --- |
 | [hgl_spec](https://github.com/hhenson/hgl_spec) | Language, runtime concepts, and testing specifications; explanations |

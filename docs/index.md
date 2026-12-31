@@ -11,6 +11,7 @@ Historical projects and audit records are not part of the published
 specification.
 
 [Build with HGL](build-with-hgl.md) is the starting point for writing and testing programs.
+The [HGL videos](https://www.youtube.com/playlist?list=PLCOQ1sn-sg4A) explain the language in eleven short episodes.
 
 ```{toctree}
 :maxdepth: 3
